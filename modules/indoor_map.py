@@ -989,7 +989,7 @@ def create_indoor_map_figure(
     fig.update_layout(
         height=560,
         dragmode="pan",
-        margin=dict(l=20, r=20, t=35, b=25),
+        margin=dict(l=20, r=20, t=35, b=95),
         xaxis=dict(
             title="Schematic X Coordinate",
             range=x_range,
@@ -1013,8 +1013,8 @@ def create_indoor_map_figure(
         annotations=annotations,
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=-0.28,
+            yanchor="top",
+            y=-0.15,
             xanchor="center",
             x=0.5,
             font=dict(size=10.5, color="#F8FAFC"),

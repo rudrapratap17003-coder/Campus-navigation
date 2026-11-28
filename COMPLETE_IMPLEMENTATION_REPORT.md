@@ -13,7 +13,7 @@
 
 Following a comprehensive technical audit of the existing Accessible Campus Navigator codebase, database, graph datasets, routing algorithms, 2D/3D visualizations, and live UI, targeted corrective engineering and UX enhancements were implemented directly within the existing modular architecture without altering the core stack or compromising authentication controls.
 
-All **217 automated unit and integration tests** pass (`0` failures, `0` skipped, `80.378s`), live system diagnostics return `HEALTHY`, and **39 unique before/after verification screenshots** (`0` duplicates) confirm resolution of graph mismatches, dashboard KPI contradictions, empty card artifacts, missing 3D route metrics, and map clutter.
+All **217 automated unit and integration tests** pass (`0` failures, `0` skipped, `96.511s`), live system diagnostics return `HEALTHY`, and **45 unique after-fixes verification screenshots** (`0` duplicates) confirm resolution of graph mismatches, dashboard KPI contradictions, empty card artifacts, missing 3D route metrics, map clutter, and 2D legend axis overlap (`margin=dict(b=95)`, `legend.y=-0.15`).
 
 ---
 
