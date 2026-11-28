@@ -100,6 +100,19 @@ st.markdown(
         They are designed for topological pathfinding demonstration and <b>do not represent surveyed architectural CAD blueprints
         or physical building dimensions</b>.
     </div>
+    <style>
+    @media (max-width: 1100px) {
+        [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(iframe) {
+            flex-direction: column !important;
+            gap: 1rem !important;
+        }
+        [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has(iframe) > [data-testid="stColumn"] {
+            width: 100% !important;
+            min-width: 100% !important;
+            flex: 1 1 100% !important;
+        }
+    }
+    </style>
     """,
     unsafe_allow_html=True,
 )
@@ -279,15 +292,16 @@ with col_controls:
         )
         start_id = loc_options[start_label]
 
-        # Quick Destination Suggestions Pills
+        # Quick Destination Suggestions Pills (2x2 clean grid so laptops/tablets never clip labels)
         st.markdown("<div style='font-size: 11px; color: #9CAFA5; margin-bottom: 4px;'><b>Quick Destination Suggestions:</b></div>", unsafe_allow_html=True)
-        pill_cols = st.columns(4)
         quick_keywords = ["HPC Lab", "Library", "Dean", "Robotics"] if is_jain_twin else ["Classroom", "Lab", "Restroom", "Elevator"]
-        for i, kw in enumerate(quick_keywords):
-            with pill_cols[i]:
-                if st.button(kw, key=f"3d_pill_{kw}", width="stretch"):
-                    st.session_state["3d_dest_search_input"] = kw
-                    st.rerun()
+        for row_start in (0, 2):
+            pill_cols = st.columns(2)
+            for col_idx, kw in enumerate(quick_keywords[row_start : row_start + 2]):
+                with pill_cols[col_idx]:
+                    if st.button(kw, key=f"3d_pill_{kw}", width="stretch"):
+                        st.session_state["3d_dest_search_input"] = kw
+                        st.rerun()
 
         if "3d_dest_search_input" not in st.session_state:
             st.session_state["3d_dest_search_input"] = ""
@@ -636,6 +650,7 @@ if is_jain_twin:
         selected_location_id=selected_inspect_id,
         view_mode="all_floors",
         navigation_session=nav_session,
+        reduced_motion=pref_reduced_motion,
     )
     route_data = scene_payload.get("active_route")
     route_comparison = scene_payload.get("route_comparison")
