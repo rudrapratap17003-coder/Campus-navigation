@@ -285,6 +285,192 @@ def _compute_text_position(x: float, y: float, floor_filter: Optional[int]) -> s
     return "top left" if y >= 0 else "bottom left"
 
 
+def _anchor_box(
+    cx: float,
+    cy: float,
+    text: str,
+    pos: str,
+    span_x: float,
+    span_y: float,
+) -> Tuple[float, float, float, float]:
+    """Compute approximate text bounding box (x0, y0, x1, y1) in plot coordinates for a Plotly textposition."""
+    w = max(span_x * 0.06, min(span_x * 0.23, (len(text) + 2) * (span_x * 0.0072)))
+    h = span_y * 0.056
+    pad_x = span_x * 0.014
+    pad_y = span_y * 0.024
+
+    if "left" in pos:
+        x1 = cx - pad_x
+        x0 = x1 - w
+    elif "right" in pos:
+        x0 = cx + pad_x
+        x1 = x0 + w
+    else:
+        x0 = cx - w / 2.0
+        x1 = cx + w / 2.0
+
+    if "top" in pos:
+        y0 = cy + pad_y
+        y1 = y0 + h
+    elif "bottom" in pos:
+        y1 = cy - pad_y
+        y0 = y1 - h
+    else:
+        y0 = cy - h / 2.0
+        y1 = cy + h / 2.0
+
+    return (x0, y0, x1, y1)
+
+
+def _boxes_overlap(a: Tuple[float, float, float, float], b: Tuple[float, float, float, float]) -> bool:
+    """Return True if two axis-aligned bounding boxes intersect."""
+    return not (a[2] <= b[0] or a[0] >= b[2] or a[3] <= b[1] or a[1] >= b[3])
+
+
+def _resolve_non_overlapping_labels(
+    nodes: List[Dict[str, Any]],
+    coords: Dict[str, Tuple[float, float]],
+    category_icons: Dict[str, str],
+    floor_filter: Optional[int],
+    effective_show_all: bool,
+    highlight_route: Optional[List[str]],
+    selected_location_id: Optional[str],
+    is_jain_map: bool,
+) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """Assign collision-free label strings and Plotly textposition anchors across visible nodes."""
+    route_list = highlight_route or []
+    route_set = set(route_list)
+    endpoint_set = {route_list[0], route_list[-1]} if len(route_list) >= 1 else set()
+
+    if is_jain_map:
+        if floor_filter is None:
+            span_x, span_y = 825.0, 303.0
+        elif floor_filter == -1:
+            span_x, span_y = 200.0, 303.0
+        else:
+            span_x, span_y = 100.0, 83.0
+    else:
+        span_x, span_y = (135.0, 56.0) if floor_filter is None else (60.0, 47.0)
+
+    placed_boxes: List[Tuple[float, float, float, float]] = []
+
+    # Reserve marker dots slightly so labels avoid sitting on adjacent dots
+    dot_rx = span_x * 0.011
+    dot_ry = span_y * 0.018
+    for nid in coords:
+        if nid in {loc["id"] for loc in nodes}:
+            mx, my = coords[nid]
+            placed_boxes.append((mx - dot_rx, my - dot_ry, mx + dot_rx, my + dot_ry))
+
+    # Reserve static header / zone label zones on JAIN map views
+    if is_jain_map:
+        if floor_filter is not None and floor_filter >= 0:
+            static_centers = [
+                (0.0, 36.5, span_x * 0.62, span_y * 0.07),
+                (0.0, 30.5, span_x * 0.42, span_y * 0.055),
+                (0.0, -36.5, span_x * 0.36, span_y * 0.055),
+                (-27.0, 19.5, span_x * 0.16, span_y * 0.05),
+                (27.0, 19.5, span_x * 0.16, span_y * 0.05),
+                (0.0, -4.0, span_x * 0.28, span_y * 0.055),
+            ]
+        elif floor_filter is None:
+            static_centers = [
+                (35.0, 155.0, span_x * 0.18, span_y * 0.06),
+                (205.0, 42.0, span_x * 0.13, span_y * 0.055),
+                (325.0, 42.0, span_x * 0.12, span_y * 0.055),
+                (445.0, 42.0, span_x * 0.12, span_y * 0.055),
+                (565.0, 42.0, span_x * 0.12, span_y * 0.055),
+                (685.0, 42.0, span_x * 0.15, span_y * 0.055),
+            ]
+        else:
+            static_centers = [(35.0, 155.0, 75.0, 14.0), (40.0, -88.0, 80.0, 14.0)]
+        for sx, sy, sw, sh in static_centers:
+            placed_boxes.append((sx - sw / 2.0, sy - sh / 2.0, sx + sw / 2.0, sy + sh / 2.0))
+
+    # Reserve dedicated Origin/Destination pin label space so room labels don't collide with them
+    for eid in endpoint_set:
+        if eid in coords:
+            ex, ey = coords[eid]
+            placed_boxes.append(_anchor_box(ex, ey, "🏁 Destination", "bottom center", span_x, span_y))
+
+    def _priority(loc: Dict[str, Any]) -> Tuple[int, str]:
+        nid = loc["id"]
+        cat = loc.get("category", "other").lower()
+        if nid == selected_location_id:
+            return (0, nid)
+        if nid in endpoint_set:
+            return (1, nid)
+        if cat in ("gate", "ramp", "library", "auditorium", "entrance"):
+            return (2, nid)
+        if cat == "elevator":
+            # In All-Floors overview, prioritize ground elevator badge cleanly over repeated upper shafts
+            return (3 if (floor_filter is not None or loc.get("floor") == 0) else 6, nid)
+        if nid in route_set or cat == "stairs":
+            return (4, nid)
+        return (5, nid)
+
+    ordered = sorted(nodes, key=_priority)
+    label_map: Dict[str, str] = {}
+    pos_map: Dict[str, str] = {}
+    anchors = [
+        "top right",
+        "top left",
+        "bottom right",
+        "bottom left",
+        "middle right",
+        "middle left",
+        "top center",
+        "bottom center",
+    ]
+
+    for loc in ordered:
+        nid = loc["id"]
+        cat = loc.get("category", "other").lower()
+        icon = category_icons.get(cat, "📍")
+        raw_x = float(loc.get("x", 0.0) or 0.0)
+        raw_y = float(loc.get("y", 0.0) or 0.0)
+        pref = _compute_text_position(raw_x, raw_y, floor_filter)
+        pos_map[nid] = pref
+
+        # Origin/Destination already render dedicated clear pin badges
+        if nid in endpoint_set:
+            label_map[nid] = ""
+            continue
+
+        is_key = (
+            cat in ("gate", "library", "ramp")
+            or (cat == "elevator" and (floor_filter is not None or loc.get("floor") == 0))
+            or nid == selected_location_id
+        )
+        if not (effective_show_all or is_key):
+            label_map[nid] = ""
+            continue
+
+        # In All-Floors Overview (multi-building plate), avoid repeating elevator shaft labels on every stacked floor
+        if floor_filter is None and is_jain_map and cat == "elevator" and loc.get("floor", 0) != 0 and nid != selected_location_id:
+            label_map[nid] = ""
+            continue
+
+        candidate_text = f"{icon} {_format_short_map_label(loc)}"
+        cx, cy = coords[nid]
+        trial_order = [pref] + [a for a in anchors if a != pref]
+        placed_pos = None
+        for cand_pos in trial_order:
+            box = _anchor_box(cx, cy, candidate_text, cand_pos, span_x, span_y)
+            if not any(_boxes_overlap(box, existing) for existing in placed_boxes):
+                placed_boxes.append(box)
+                placed_pos = cand_pos
+                break
+
+        if placed_pos is not None:
+            label_map[nid] = candidate_text
+            pos_map[nid] = placed_pos
+        else:
+            label_map[nid] = ""
+
+    return label_map, pos_map
+
+
 def create_indoor_map_figure(
     campus_map: CampusMap,
     floor_filter: Optional[int] = None,
@@ -529,13 +715,25 @@ def create_indoor_map_figure(
     is_jain_map = len(campus_map.locations) > 20
     # Default label policy: concise readable labels on single floors; clean landmark-only labels on multi-plate overview
     effective_show_all = show_all_labels if show_all_labels is not None else (floor_filter is not None or not is_jain_map)
-    route_node_set = set(highlight_route or [])
+    visible_loc_list = [
+        loc for loc in campus_map.get_all_locations()
+        if loc["id"] in visible_nodes and loc["id"] in coords
+    ]
+    resolved_labels, resolved_positions = _resolve_non_overlapping_labels(
+        nodes=visible_loc_list,
+        coords=coords,
+        category_icons=category_icons,
+        floor_filter=floor_filter,
+        effective_show_all=effective_show_all,
+        highlight_route=highlight_route,
+        selected_location_id=selected_location_id,
+        is_jain_map=is_jain_map,
+    )
 
     for cat, loc_list in categorized_nodes.items():
         cat_xs = [coords[loc["id"]][0] for loc in loc_list]
         cat_ys = [coords[loc["id"]][1] for loc in loc_list]
         cat_color = category_colors.get(cat, "#4a5568")
-        icon = category_icons.get(cat, "📍")
 
         hover_texts = []
         display_labels = []
@@ -561,15 +759,8 @@ def create_indoor_map_figure(
             hover_texts.append(ht)
 
             nid = loc["id"]
-            is_key_landmark = cat in ("gate", "elevator", "library", "ramp") or nid in route_node_set or nid == selected_location_id
-            if effective_show_all or is_key_landmark:
-                display_labels.append(f"{icon} {_format_short_map_label(loc)}")
-            else:
-                display_labels.append("")
-
-            raw_x = float(loc.get("x", 0.0) or 0.0)
-            raw_y = float(loc.get("y", 0.0) or 0.0)
-            text_positions.append(_compute_text_position(raw_x, raw_y, floor_filter))
+            display_labels.append(resolved_labels.get(nid, ""))
+            text_positions.append(resolved_positions.get(nid, "top center"))
 
         fig.add_trace(
             go.Scatter(

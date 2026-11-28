@@ -2,8 +2,8 @@
 ## Accessible Campus Navigator — Completion Status by Priority & Requirement
 
 **Updated:** 2026-11-29  
-**Latest Full Test Run:** `217 / 217 passed` in `96.511s` (`unittest discover -s tests -v`)  
-**Health Check Status:** `HEALTHY` (`python -m modules.health`, `80.67 ms`)
+**Latest Full Test Run:** `217 / 217 passed` in `106.008s` (`unittest discover -s tests -v`)  
+**Health Check Status:** `HEALTHY` (`python -m modules.health`)
 
 ---
 
@@ -31,7 +31,7 @@
 | **P1** | Upgrade 2D floor plan readability (short labels, radial label placement, pan/zoom, layer filter, multi-floor route splits) | **COMPLETED** | `modules/indoor_map.py`, `pages/campus_map.py`; `03_Campus_2D_Map/ground_floor.png` .. `fourth_floor.png`, `map_overview.png` |
 | **P2** | Add detailed segment-level accessibility & ramp guidance warnings (`>= 35.0 m`) + step floor/access metadata | **COMPLETED** | `modules/accessibility.py`, `pages/navigation.py`; `02_Route_Planner/wheelchair_route.png`, `normal_route.png` |
 | **P2** | Add WebGL initialization fallback guard & keyboard `:focus-visible` / mobile `<=480px` CSS polish | **COMPLETED** | `modules/jain_digital_twin.py`, `modules/three_d_map.py`, `modules/ui_theme.py` |
-| **P0** | Full regression test suite passing after final code edit (`0` failures / `0` skipped) | **COMPLETED** | **217 / 217 tests passed** in `96.511s` (`test_master_fixes_and_validation.py` + 208 baseline tests) |
-| **P1** | After-fixes screenshot suite & verified ZIP archive with `0` duplicate images across views and responsive breakpoints | **COMPLETED** | `COMPLETE_WEBSITE_SCREENSHOTS_AFTER_FIXES/` (`45` unique PNGs, `45` unique MD5 hashes) + `COMPLETE_WEBSITE_SCREENSHOTS_AFTER_FIXES.zip` (`46` entries, CRC OK) |
+| **P0** | Full regression test suite passing after final code edit (`0` failures / `0` skipped) | **COMPLETED** | **217 / 217 tests passed** in `106.008s` (`test_master_fixes_and_validation.py` + 208 baseline tests) |
+| **P1** | After-fixes screenshot suite & verified ZIP archives with `0` duplicate images across views and responsive breakpoints | **COMPLETED** | `COMPLETE_WEBSITE_SCREENSHOTS_AFTER_FIXES/` (`47` unique PNGs, `47` unique MD5 hashes) + `FINAL_PRESENTATION_EVIDENCE.zip` (`48` entries, CRC OK) |
 | **P1** | Live authenticated screenshots of Admin Console tabs (`User Mgmt`, `Obstacle Moderation`, `Audit Logs`, `System Config`) & post-bootstrap Registration | **BLOCKED** | Gated by active RBAC + Admin Bootstrap requirement on `data/campus_navigation.db` (`demo_*` revoked); admin workflow behavior verified via `tests/test_auth_rbac.py` and `tests/test_security_audit.py` |
 | **P1** | Deliverable technical reports & GitHub commit/push on `main` | **COMPLETED** | `COMPLETE_IMPLEMENTATION_REPORT.md`, `FUNCTIONAL_TEST_REPORT.md`, `DATA_INTEGRITY_REPORT.md`, `FINAL_VERIFICATION_CHECKLIST.md` |

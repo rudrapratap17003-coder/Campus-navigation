@@ -1140,7 +1140,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       // 2. Material Palette (PBR Quality)
       const concreteMat = new THREE.MeshStandardMaterial({{ color: 0x274034, roughness: 0.75, metalness: 0.1 }});
       const slabMat = new THREE.MeshStandardMaterial({{ color: 0x163D2E, roughness: 0.45, metalness: 0.25 }});
-      const glassCurtainMat = new THREE.MeshStandardMaterial({{ color: 0x38BDF8, roughness: 0.1, metalness: 0.85, transparent: true, opacity: 0.28 }});
+      const glassCurtainMat = new THREE.MeshStandardMaterial({{ color: 0x38BDF8, roughness: 0.1, metalness: 0.85, transparent: true, opacity: 0.24, depthWrite: false }});
       const mullionMat = new THREE.MeshStandardMaterial({{ color: 0x1E293B, roughness: 0.3, metalness: 0.9 }});
       const parapetMat = new THREE.MeshStandardMaterial({{ color: 0x162A20, roughness: 0.7 }});
       const waterMat = new THREE.MeshStandardMaterial({{ color: 0x0284C7, roughness: 0.1, metalness: 0.8, transparent: true, opacity: 0.85 }});
@@ -2026,15 +2026,16 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         routeCurve = new THREE.CatmullRomCurve3(curvePoints, false, 'catmullrom', 0.2);
 
         // 1. Base Pathway Trajectory Tube (Amber Gold)
-        const tubeGeo = new THREE.TubeGeometry(routeCurve, Math.max(70, navWaypoints.length * 20), 0.38, 12, false);
+        const tubeGeo = new THREE.TubeGeometry(routeCurve, Math.max(70, navWaypoints.length * 20), 0.48, 12, false);
         const tubeMat = new THREE.MeshStandardMaterial({{
           color: 0xF59E0B,
-          emissive: 0xB45309,
-          emissiveIntensity: 0.8,
-          roughness: 0.3,
-          metalness: 0.7
+          emissive: 0xD97706,
+          emissiveIntensity: 1.05,
+          roughness: 0.2,
+          metalness: 0.6
         }});
         const routeTube = new THREE.Mesh(tubeGeo, tubeMat);
+        routeTube.renderOrder = 10;
         routeGroup.add(routeTube);
 
         // 2. Origin Beacon Pin

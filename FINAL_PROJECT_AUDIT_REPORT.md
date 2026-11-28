@@ -31,9 +31,9 @@
    - Both Dijkstra (`202.0 m`, `9` steps wheelchair vs `196.0 m`, `10` steps standard) and Breadth-First Search (`BFS`, `202.0 m`, `9` steps) were verified in the live UI and isolated routing probes, including automatic ramp-closure detouring (`476.0 m` via south campus loop) and clean unreachable-route handling (`No accessible route found...`).
 4. **2D Campus Map Improvements (`PASS`):**
    - Fixed the active graph mismatch in `pages/campus_map.py` that previously triggered false `does not exist in graph` errors and `0/0 Unknown Accessibility` readings.
-   - Added pan/zoom (`scrollZoom=True`), pathway layer filtering, landmark label decluttering, multi-floor route splits, and fixed a remaining Plotly bottom-legend collision with `"Schematic X Coordinate"` (`margin=dict(b=95)`, `legend.y=-0.15`, verified visually in `route_overlay.png`).
+   - Implemented priority-sorted 2D bounding-box collision avoidance (`_resolve_non_overlapping_labels`, `_anchor_box`) in `modules/indoor_map.py` while preserving all underlying coordinates, plus pan/zoom (`scrollZoom=True`), pathway layer filtering, multi-floor route splits, and Plotly bottom-legend margin spacing (`margin=dict(b=95)`, `legend.y=-0.15`), verified visually in `ground_floor.png`, `second_floor.png`, `map_overview.png`, and `route_overlay.png`.
 5. **3D Campus Map Improvements (`PASS`):**
-   - Resolved unrendered KPI card HTML in `pages/3d_campus_map.py`, fixed `haz.get('obstacle_category')`, added Three.js `WebGLRenderer` error fallback, and verified default, top-down, FET cutaway close-up, 5-floor exploded, Floor 2 isolated, route spline, and live HUD views in headless Edge WebGL.
+   - Resolved unrendered KPI card HTML in `pages/3d_campus_map.py`, fixed `haz.get('obstacle_category')`, set `depthWrite: false` on glass curtain walls and increased glowing route tube thickness/emissivity (`0.48`, `1.05`) in `modules/jain_digital_twin.py`, added Three.js `WebGLRenderer` error fallback, and verified default, top-down, FET cutaway close-up, west-angle cutaway trajectory (`route_visualization.png`), 5-floor exploded, Floor 2 isolated, and live HUD views in headless Edge WebGL.
 6. **Dashboard Improvements (`PASS`):**
    - Replaced split HTML `.ui-card` fragments with native bordered containers, resolved the `0` vs `1.3%` verification label contradiction, and rendered 5 data-driven Plotly analytics distributions from live SQLite + graph state (`8` reports: `4 Pending`, `4 Resolved`).
 7. **Obstacle Management (`PASS` / `BLOCKED` Live Admin Moderation):**
@@ -47,21 +47,21 @@
 
 | Category | Scope & Execution | Status | Observed Output |
 |---|---|---|---|
-| **Automated Unit & Integration Suite** | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASS** | **217 / 217 tests passed** in `96.511s` (`0` failures, `0` errors, `0` skipped) after the final code edit |
-| **Application Health Diagnostic** | `.\.venv\Scripts\python.exe -m modules.health` | **PASS** | `status = HEALTHY`, `total_latency_ms = 80.67`, SQLite `schema_version = 3`, `issues = []` |
+| **Automated Unit & Integration Suite** | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASS** | **217 / 217 tests passed** in `106.008s` (`0` failures, `0` errors, `0` skipped) after all code edits |
+| **Application Health Diagnostic** | `.\.venv\Scripts\python.exe -m modules.health` | **PASS** | `status = HEALTHY`, SQLite `schema_version = 3`, `issues = []` (captured in `final_application_health.png`) |
 | **HTTP Live Server Check** | `GET http://localhost:8501/_stcore/health` | **PASS** | `HTTP 200 ok` |
 | **Functional Route & Obstacle Probes** | Headless Edge browser + isolated temp-DB verification | **PASS** | Dijkstra/BFS/wheelchair/cross-floor/standard routes, ramp-detour (`476.0 m`), elevator-block unreachable error, and inspector consistency verified |
 | **Security & RBAC Tests** | `test_auth_rbac.py`, `test_security_audit.py`, `test_master_fixes_and_validation.py` + live `/login` & `/admin_management` probe | **PASS** (Unit) / **BLOCKED** (Live Admin Tabs) | Unauthenticated access denied cleanly; authenticated admin browser capture requires owner bootstrap |
-| **Responsive Viewport Tests** | `1920x1080`, `1366x768`, `768x1024`, `390x844`, `360x800` across 7 pages (`12` viewport checks) | **PASS** | `overflow_px = 0` on all 12 viewport/page combinations (`scrollWidth == clientWidth`) |
+| **Responsive Viewport Tests** | `1920x1080`, `1366x768`, `768x1024`, `390x844`, `360x800` across 7 pages (`12` viewport probes + interactive mobile captures) | **PASS** | `overflow_px = 0` on all 12 viewport/page checks; scrolled interactive mobile views captured cleanly |
 
 ---
 
 ## Section 4 — Visual Quality Comparison (`CORRECTED` vs `AFTER_FIXES`)
 
-Direct side-by-side inspection of `COMPLETE_WEBSITE_SCREENSHOTS_CORRECTED` (`47` files prior to fixes) vs `COMPLETE_WEBSITE_SCREENSHOTS_AFTER_FIXES` (`45` unique PNGs + `SCREENSHOT_INDEX.md`) confirms:
-- **Resolved:** Missing Dashboard visual charts (5 live charts now render cleanly), contradictory verification KPIs, broken `0/0 Unknown Accessibility` Inspector state and three false `"does not exist in graph"` warnings on 2D `route_overlay.png`, empty `.ui-card` pill containers across Route Planner / 3D / Dashboard, overlapping FET floor labels in 2D campus overview, missing 3D KPI cards on HUD view, and the Plotly bottom legend / X-axis title overlap fixed during this audit.
-- **Residual Minor UI Density Note:** On dense single-floor views (e.g., Ground Floor FET central elevator/stairwell cluster in `ground_floor.png`), enabling **Auto (Clean Landmarks)** keeps overview readable while individual close vertex labels near `x=0, y=20..-25` sit closely together due to symmetric octagon geometry.
-- **Archive Verification:** `45` PNG screenshots validated (`45` unique MD5 hashes, `0` duplicates, `0` invalid headers) and packaged into `COMPLETE_WEBSITE_SCREENSHOTS_AFTER_FIXES.zip` (`46` entries, `testzip() -> None`).
+Direct side-by-side inspection of `COMPLETE_WEBSITE_SCREENSHOTS_CORRECTED` (`47` files prior to fixes) vs `COMPLETE_WEBSITE_SCREENSHOTS_AFTER_FIXES` (`47` unique PNGs + `SCREENSHOT_INDEX.md`) confirms:
+- **Resolved:** Missing Dashboard visual charts (5 live charts now render cleanly), contradictory verification KPIs, broken `0/0 Unknown Accessibility` Inspector state and three false `"does not exist in graph"` warnings on 2D `route_overlay.png`, empty `.ui-card` pill containers across Route Planner / 3D / Dashboard, overlapping 2D floor labels (via bounding-box collision avoidance `_resolve_non_overlapping_labels`), missing 3D KPI cards on HUD view, Plotly bottom legend overlap with `"Schematic X Coordinate"`, blank `final_application_health.png` (now displaying full verbatim diagnostics & test counts), dashboard lower-view filename (`dashboard_lower_analytics.png`), and scrolled interactive mobile captures (`planner_mobile_route.png`, `map_mobile.png`, `map_mobile_inspector.png`, `campus_3d_mobile.png`, `accessibility_mobile.png`, `obstacles_mobile.png`).
+- **Residual Minor UI Density Note:** On `390px` narrow mobile **All Campus & Floors** horizontal overview (`map_mobile.png`), the 6 side-by-side floor plates compress horizontally so floor header text crowds closely; isolating any individual floor cleanly restores full separation. On `1920x1080` single floors, overlapping secondary labels gracefully suppress in favor of hover tooltips and Inspector selection.
+- **Archive Verification:** `47` PNG screenshots validated (`47` unique MD5 hashes, `0` duplicates, `0` invalid PNG headers) and packaged into `COMPLETE_WEBSITE_SCREENSHOTS_AFTER_FIXES.zip` (`48` entries, `testzip() -> None`) and `FINAL_PRESENTATION_EVIDENCE.zip`.
 - **Missing Authenticated Views (`7`):** Admin Console Landing, User Management, Obstacle Moderation, Audit Logs, System Configuration, post-bootstrap Normal Sign-In tab, and Standard Registration tab remain **BLOCKED** due to unbypassed RBAC security controls.
 
 ---
@@ -79,6 +79,6 @@ Direct side-by-side inspection of `COMPLETE_WEBSITE_SCREENSHOTS_CORRECTED` (`47`
 
 ## Section 6 — Final Assessment
 
-Based on independent execution of all **217 automated tests (`OK`)**, **`HEALTHY` diagnostic telemetry**, **live multi-viewport browser testing (`45` unique PNGs, `0` horizontal overflow)**, and verified **Git/GitHub state**, the **Accessible Campus Navigator** core application, algorithms, 2D/3D visualizations, and public reporting workflows are **PASS and READY for academic evaluation and live demonstration**.
+Based on independent execution of all **217 automated tests (`OK`)**, **`HEALTHY` diagnostic telemetry**, **live multi-viewport browser testing (`47` unique PNGs, `0` duplicates, `0` horizontal overflow)**, and verified **Git/GitHub state**, the **Accessible Campus Navigator** core application, algorithms, 2D/3D visualizations, and public reporting workflows are **PASS and READY for academic evaluation and live demonstration**.
 
 The **only incomplete evidence (`BLOCKED`)** consists of live authenticated browser screenshots for the Administrative Console and post-bootstrap login/registration tabs, which are intentionally withheld by intact RBAC bootstrap controls until the project owner initializes the first Administrator account through `/login`.
