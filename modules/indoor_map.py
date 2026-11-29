@@ -11,6 +11,7 @@ not represent surveyed architectural CAD blueprints or surveyed physical dimensi
 
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import networkx as nx
@@ -476,6 +477,68 @@ def _resolve_non_overlapping_labels(
     return label_map, pos_map
 
 
+def _build_route_polyline_coords(
+    sub_path: List[str],
+    coords: Dict[str, Tuple[float, float]],
+    visible_nodes: Set[str],
+    floor_filter: Optional[int],
+    campus_map: CampusMap,
+) -> Tuple[List[Optional[float]], List[Optional[float]], List[float], List[float], List[str]]:
+    """Build Plotly line segments and floor-transition markers for a route node slice."""
+    route_xs: List[Optional[float]] = []
+    route_ys: List[Optional[float]] = []
+    transition_xs: List[float] = []
+    transition_ys: List[float] = []
+    transition_texts: List[str] = []
+
+    for i in range(len(sub_path) - 1):
+        u, v = sub_path[i], sub_path[i + 1]
+        u_vis = u in coords and (floor_filter is None or u in visible_nodes)
+        v_vis = v in coords and (floor_filter is None or v in visible_nodes)
+        if u_vis and v_vis:
+            ux, uy = coords[u]
+            vx, vy = coords[v]
+            if route_xs and route_xs[-1] != ux:
+                route_xs.append(None)
+                route_ys.append(None)
+            if not route_xs or route_xs[-1] is None:
+                route_xs.extend([ux, vx])
+                route_ys.extend([uy, vy])
+            else:
+                route_xs.append(vx)
+                route_ys.append(vy)
+        elif floor_filter is not None and (u_vis ^ v_vis):
+            vis_id = u if u_vis else v
+            other_id = v if u_vis else u
+            tx, ty = coords[vis_id]
+            other_fl = (campus_map.get_location(other_id) or {}).get("floor", 0)
+            fl_lbl = "Outdoor" if other_fl == -1 else f"Floor {other_fl}"
+            direction = "to" if u_vis else "from"
+            transition_xs.append(tx)
+            transition_ys.append(ty)
+            transition_texts.append(f"Route continues {direction} {fl_lbl} ({other_id})")
+
+    return route_xs, route_ys, transition_xs, transition_ys, transition_texts
+
+
+def _resolve_floor_display_offset(
+    target_floor: int,
+    coords: Dict[str, Tuple[float, float]],
+    campus_map: CampusMap,
+    hint_node_id: Optional[str] = None,
+) -> Tuple[float, float]:
+    """Compute (dx, dy) plate translation for coordinates on `target_floor`."""
+    if hint_node_id and hint_node_id in coords:
+        loc = campus_map.get_location(hint_node_id)
+        if loc is not None:
+            return coords[hint_node_id][0] - float(loc.get("x", 0.0)), coords[hint_node_id][1] - float(loc.get("y", 0.0))
+    for loc in campus_map.get_all_locations():
+        nid = loc["id"]
+        if loc.get("floor") == target_floor and nid in coords:
+            return coords[nid][0] - float(loc.get("x", 0.0)), coords[nid][1] - float(loc.get("y", 0.0))
+    return 0.0, 0.0
+
+
 def create_indoor_map_figure(
     campus_map: CampusMap,
     floor_filter: Optional[int] = None,
@@ -485,6 +548,7 @@ def create_indoor_map_figure(
     accessibility_mode: str = "all",
     visible_layers: Optional[List[str]] = None,
     highlighted_building_id: Optional[str] = None,
+    live_nav_state: Optional[Dict[str, Any]] = None,
 ) -> go.Figure:
     """Construct an interactive Plotly figure representing the schematic indoor campus map.
 
@@ -501,6 +565,7 @@ def create_indoor_map_figure(
         floor_filter: None for All Floors (side-by-side), or 0 / 1 for isolated floor.
         highlight_route: Optional list of location IDs along calculated route.
         selected_location_id: Optional location ID to highlight on map.
+        live_nav_state: Optional Phase 19 live positioning/navigation overlay dict.
 
     Returns:
         Configured Plotly Figure.
@@ -533,6 +598,8 @@ def create_indoor_map_figure(
         keep_priority = set(highlight_route or [])
         if selected_location_id:
             keep_priority.add(selected_location_id)
+        if live_nav_state and live_nav_state.get("next_waypoint_id"):
+            keep_priority.add(str(live_nav_state["next_waypoint_id"]))
         visible_nodes = {nid for nid in visible_nodes if nid in layer_matched or nid in keep_priority}
 
     show_pedestrian_edges = active_layer_set is None or "pedestrian_pathways" in active_layer_set or (floor_filter is not None and floor_filter >= 0)
@@ -757,63 +824,56 @@ def create_indoor_map_figure(
             )
         )
 
-    # --- 2. RENDER HIGHLIGHTED ROUTE TRACE OVERLAY ---
+    # --- 2. RENDER HIGHLIGHTED ROUTE TRACE OVERLAY (WITH COMPLETED/REMAINING SPLIT) ---
     if highlight_route and len(highlight_route) > 1:
-        route_xs: List[Optional[float]] = []
-        route_ys: List[Optional[float]] = []
-        transition_xs: List[float] = []
-        transition_ys: List[float] = []
-        transition_texts: List[str] = []
+        completed_idx = 0
+        if live_nav_state and live_nav_state.get("completed_idx") is not None:
+            completed_idx = max(0, min(len(highlight_route) - 1, int(live_nav_state["completed_idx"])))
 
-        for i in range(len(highlight_route) - 1):
-            u, v = highlight_route[i], highlight_route[i + 1]
-            u_vis = u in coords and (floor_filter is None or u in visible_nodes)
-            v_vis = v in coords and (floor_filter is None or v in visible_nodes)
-            if u_vis and v_vis:
-                ux, uy = coords[u]
-                vx, vy = coords[v]
-                if route_xs and route_xs[-1] != ux:
-                    route_xs.append(None)
-                    route_ys.append(None)
-                if not route_xs or route_xs[-1] is None:
-                    route_xs.extend([ux, vx])
-                    route_ys.extend([uy, vy])
-                else:
-                    route_xs.append(vx)
-                    route_ys.append(vy)
-            elif floor_filter is not None and (u_vis ^ v_vis):
-                vis_id = u if u_vis else v
-                other_id = v if u_vis else u
-                tx, ty = coords[vis_id]
-                other_fl = (campus_map.get_location(other_id) or {}).get("floor", 0)
-                fl_lbl = "Outdoor" if other_fl == -1 else f"Floor {other_fl}"
-                direction = "to" if u_vis else "from"
-                transition_xs.append(tx)
-                transition_ys.append(ty)
-                transition_texts.append(f"Route continues {direction} {fl_lbl} ({other_id})")
+        route_slices = []
+        if 0 < completed_idx < len(highlight_route) - 1:
+            route_slices.append((highlight_route[: completed_idx + 1], "#10B981", 7.5, "Completed Route"))
+            route_slices.append((highlight_route[completed_idx:], "#F59E0B", 7.0, "Remaining Route"))
+        elif completed_idx >= len(highlight_route) - 1 and len(highlight_route) > 1 and live_nav_state and live_nav_state.get("active"):
+            route_slices.append((highlight_route, "#10B981", 7.5, "Completed Route"))
+        else:
+            route_slices.append((highlight_route, "#f59e0b", 7.0, "Active Navigation Route"))
 
-        if len(route_xs) > 1:
-            fig.add_trace(
-                go.Scatter(
-                    x=route_xs,
-                    y=route_ys,
-                    mode="lines",
-                    line=dict(color="#f59e0b", width=7.0),
-                    opacity=0.95,
-                    name="Active Navigation Route",
-                    hoverinfo="skip",
-                )
+        all_txs: List[float] = []
+        all_tys: List[float] = []
+        all_ttexts: List[str] = []
+        for sub_path, seg_color, seg_width, trace_name in route_slices:
+            if len(sub_path) < 2:
+                continue
+            r_xs, r_ys, t_xs, t_ys, t_texts = _build_route_polyline_coords(
+                sub_path, coords, visible_nodes, floor_filter, campus_map
             )
-        if transition_xs:
+            all_txs.extend(t_xs)
+            all_tys.extend(t_ys)
+            all_ttexts.extend(t_texts)
+            if len(r_xs) > 1:
+                fig.add_trace(
+                    go.Scatter(
+                        x=r_xs,
+                        y=r_ys,
+                        mode="lines",
+                        line=dict(color=seg_color, width=seg_width),
+                        opacity=0.95,
+                        name=trace_name,
+                        hoverinfo="skip",
+                    )
+                )
+
+        if all_txs:
             fig.add_trace(
                 go.Scatter(
-                    x=transition_xs,
-                    y=transition_ys,
+                    x=all_txs,
+                    y=all_tys,
                     mode="markers",
                     marker=dict(size=22, color="rgba(245, 158, 11, 0.28)", symbol="diamond", line=dict(width=2.5, color="#F59E0B")),
                     name="Floor Transition Point",
                     hoverinfo="text",
-                    hovertext=transition_texts,
+                    hovertext=all_ttexts,
                 )
             )
 
@@ -1008,6 +1068,98 @@ def create_indoor_map_figure(
                     hovertext=f"<b>Selected Inspector Target:</b> {sel_name}",
                 )
             )
+
+    # --- 4B. RENDER PHASE 19 LIVE POSITION MARKER, ACCURACY CIRCLE & NEXT WAYPOINT ---
+    if live_nav_state:
+        next_wp_id = live_nav_state.get("next_waypoint_id")
+        if next_wp_id and next_wp_id in coords and (floor_filter is None or next_wp_id in visible_nodes):
+            nx, ny = coords[next_wp_id]
+            next_loc = campus_map.get_location(next_wp_id)
+            next_name = next_loc["name"] if next_loc else next_wp_id
+            fig.add_trace(
+                go.Scatter(
+                    x=[nx],
+                    y=[ny],
+                    mode="markers",
+                    marker=dict(
+                        size=24,
+                        color="rgba(56, 189, 248, 0.22)",
+                        symbol="diamond",
+                        line=dict(width=2.5, color="#38BDF8"),
+                    ),
+                    name="Next Waypoint",
+                    hoverinfo="text",
+                    hovertext=f"<b>Next Waypoint:</b> {next_name} ({next_wp_id})",
+                )
+            )
+
+        fix_data = live_nav_state.get("fix")
+        if isinstance(fix_data, dict):
+            raw_x = fix_data.get("campus_x", fix_data.get("x"))
+            raw_y = fix_data.get("campus_z", fix_data.get("y"))
+            if raw_x is not None and raw_y is not None:
+                fix_floor = int(fix_data.get("floor", -1))
+                if floor_filter is None or floor_filter == fix_floor:
+                    nearest_id = fix_data.get("matched_location_id") or fix_data.get("nearest_node_id")
+                    dx, dy = _resolve_floor_display_offset(
+                        fix_floor, coords, campus_map, nearest_id
+                    )
+                    ux = float(raw_x) + dx
+                    uy = float(raw_y) + dy
+                    acc_m = fix_data.get("accuracy_m")
+                    simulated = bool(fix_data.get("is_simulated", fix_data.get("simulated", False)))
+                    src_type = str(fix_data.get("source_type", "NONE")).upper()
+                    badge = str(fix_data.get("status_badge") or fix_data.get("status") or "LIVE POSITION")
+
+                    if acc_m is not None:
+                        try:
+                            acc_val = float(acc_m)
+                        except (TypeError, ValueError):
+                            acc_val = 0.0
+                        if acc_val > 0.0:
+                            draw_r = max(2.5, min(95.0, acc_val))
+                            angles = [2.0 * math.pi * k / 36.0 for k in range(37)]
+                            cxs = [ux + draw_r * math.cos(a) for a in angles]
+                            cys = [uy + draw_r * math.sin(a) for a in angles]
+                            fig.add_trace(
+                                go.Scatter(
+                                    x=cxs,
+                                    y=cys,
+                                    mode="lines",
+                                    fill="toself",
+                                    fillcolor="rgba(56, 189, 248, 0.14)" if not simulated else "rgba(192, 132, 252, 0.14)",
+                                    line=dict(color="#38BDF8" if not simulated else "#C084FC", width=1.6, dash="dot"),
+                                    name=f"Accuracy (±{acc_val:.0f} m)",
+                                    hoverinfo="text",
+                                    hovertext=f"<b>Position Accuracy</b><br>±{acc_val:.1f} m reported ({badge})",
+                                )
+                            )
+
+                    marker_color = "#C084FC" if simulated else ("#38BDF8" if src_type in ("GPS", "QR", "QR_CHECKPOINT") else "#F59E0B")
+                    label_txt = "🧪 SIM TEST POS" if simulated else f"📍 {src_type or 'POS'}"
+                    fig.add_trace(
+                        go.Scatter(
+                            x=[ux],
+                            y=[uy],
+                            mode="markers+text",
+                            text=[label_txt],
+                            textposition="top center",
+                            textfont=dict(size=10, color="#F8FAFC"),
+                            marker=dict(
+                                size=17,
+                                color=marker_color,
+                                symbol="circle",
+                                line=dict(width=3, color="#FFFFFF"),
+                            ),
+                            name="Live User Position",
+                            hoverinfo="text",
+                            hovertext=(
+                                f"<b>{badge}</b><br>"
+                                f"Nearest Node: {nearest_id or 'Uncertain'}<br>"
+                                f"Confidence: {fix_data.get('confidence', 'UNKNOWN')}"
+                            ),
+                        )
+                    )
 
     # --- 5. RENDER ARCHITECTURAL FLOOR BOUNDARIES & ZONES ---
     annotations = []

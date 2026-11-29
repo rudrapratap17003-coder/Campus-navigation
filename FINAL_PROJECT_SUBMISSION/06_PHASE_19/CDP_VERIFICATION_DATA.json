@@ -1,0 +1,199 @@
+{
+  "base_url": "http://127.0.0.1:8501",
+  "screenshot_count": 22,
+  "unique_md5_count": 22,
+  "console_errors": [],
+  "exceptions": [],
+  "layout_checks": [
+    {
+      "viewport": "390x844",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "360x800",
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "412x915",
+      "clientWidth": 412,
+      "scrollWidth": 412,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "844x390",
+      "clientWidth": 844,
+      "scrollWidth": 844,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "768x1024",
+      "clientWidth": 768,
+      "scrollWidth": 768,
+      "overflowPx": 0
+    }
+  ],
+  "cam_follow_clicked": {
+    "via": "contentDocument",
+    "active": true
+  },
+  "screenshots": [
+    {
+      "filename": "01_live_navigation_dashboard.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 521634,
+      "md5": "f49ecddb2343fd635d8390f3ba55dff3"
+    },
+    {
+      "filename": "02_gps_permission_prompt_and_bridge.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 518600,
+      "md5": "a572e6df545092f47b0bca74f5222f68"
+    },
+    {
+      "filename": "03_gps_simulated_active_tracking.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 495350,
+      "md5": "abafd8112128617d2d821e68c39f28be"
+    },
+    {
+      "filename": "04_gps_permission_denied_fallback.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 495196,
+      "md5": "f520e9be63fc218100660a3c55ed5aae"
+    },
+    {
+      "filename": "05_gps_stopped_cleanup.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 498668,
+      "md5": "910230eb9b089f71bc67156c3fcdeaec"
+    },
+    {
+      "filename": "06_qr_scanner_camera_fallback_ui.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 474286,
+      "md5": "843b60e87b4d7b5c2e0532ee18ab355a"
+    },
+    {
+      "filename": "07_qr_checkpoint_confirmed.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 489914,
+      "md5": "d52fc90720e36981f1ebf77ed6f42b6b"
+    },
+    {
+      "filename": "08_qr_checkpoint_printable_card.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 607898,
+      "md5": "39f8f169d709521ca7c4c185c57fba25"
+    },
+    {
+      "filename": "09_manual_position_fallback.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 481914,
+      "md5": "b86bdacc5b5ae3cbc2e8be0e06b7da8b"
+    },
+    {
+      "filename": "10_turn_by_turn_active_guidance.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 629410,
+      "md5": "2fb845fe6cffefe46112a439c0fb727a"
+    },
+    {
+      "filename": "11_wheelchair_step_free_route.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 630123,
+      "md5": "ae2170f3ac92c8809a15147bbeaf297e"
+    },
+    {
+      "filename": "12_canteen_unverified_disclosure.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 540935,
+      "md5": "fa0f781d4c1ec1cd7bbabc9d20d21ec2"
+    },
+    {
+      "filename": "13_off_route_rerouting_new_route.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 523104,
+      "md5": "578857af5d3638a6bbbba7afa01be343"
+    },
+    {
+      "filename": "14_waypoint_step_progression.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 607697,
+      "md5": "3e5008e6d63944e1624431aa7a86a533"
+    },
+    {
+      "filename": "15_live_2d_synced_preview.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 628264,
+      "md5": "1816693c807ab088a413340d7958ab4f"
+    },
+    {
+      "filename": "16_2d_campus_map_live_overlay.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 478043,
+      "md5": "b6be6b55ae7b3df40588b72e5ae838fa"
+    },
+    {
+      "filename": "17_3d_digital_twin_live_beacon.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 634099,
+      "md5": "03f2fe862e9403a46bb7a2af30d99e80"
+    },
+    {
+      "filename": "18_3d_follow_user_and_dest_camera.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 638632,
+      "md5": "408aaefab496dc25ba2e546f55db7ede"
+    },
+    {
+      "filename": "19_mobile_390x844_portrait.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 137685,
+      "md5": "a0b4328f551330e334b06816b0710813"
+    },
+    {
+      "filename": "20_mobile_360x800_and_landscape.png",
+      "width": 360,
+      "height": 800,
+      "bytes": 130970,
+      "md5": "096d54b910b48de2cba0b40f0d8c9174"
+    },
+    {
+      "filename": "21_tablet_768x1024_layout.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 264190,
+      "md5": "08513e101c751076c473323acbda0665"
+    },
+    {
+      "filename": "22_destination_search.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 563041,
+      "md5": "7ba1dd1fc6afc458a56ee7b83b2e2119"
+    }
+  ]
+}

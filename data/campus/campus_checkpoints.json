@@ -1,0 +1,150 @@
+{
+  "schema_version": "19.0.0",
+  "deployment_notice": "Checkpoints are registered and QR-generatable software identifiers linked to verified campus graph nodes. Physical wall plaque installation is NOT completed until physically audited on campus.",
+  "checkpoints": [
+    {
+      "checkpoint_id": "CHK_MAIN_GATE",
+      "qr_token": "ACN1:JAIN-GATE-NH948",
+      "location_id": "OUT_GATE_MAIN",
+      "building_id": null,
+      "floor": -1,
+      "name": "Main Campus Entrance Gate (NH-948)",
+      "placement_description": "Security gatehouse pedestrian archway pillar facing Kanakapura Highway approach.",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_FET_PORTICO",
+      "qr_token": "ACN1:JAIN-FET-G-PORTICO",
+      "location_id": "OUT_FET_FRONT_PORTICO",
+      "building_id": "BLD_FET",
+      "floor": -1,
+      "name": "FET Main Front Portico Approach",
+      "placement_description": "Stepped entrance colonnade column beside the FET grand staircase approach (stepped barrier for wheelchairs).",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_FET_WEST_RAMP",
+      "qr_token": "ACN1:JAIN-FET-G-RAMP",
+      "location_id": "OUT_FET_WEST_RAMP",
+      "building_id": "BLD_FET",
+      "floor": -1,
+      "name": "FET West Accessible Entrance Ramp",
+      "placement_description": "Bottom and top handrail landing bollard along the West barrier-free 1:14 access ramp.",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_FET_LOBBY_0F",
+      "qr_token": "ACN1:JAIN-FET-0F-LOBBY",
+      "location_id": "FET_G_ENTRANCE_FOYER",
+      "building_id": "BLD_FET",
+      "floor": 0,
+      "name": "FET Ground Floor Entrance Foyer",
+      "placement_description": "Indoor reception wall inside FET Ground Floor double glazed entrance vestibule.",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_FET_ELV_0F",
+      "qr_token": "ACN1:JAIN-FET-0F-ELV",
+      "location_id": "FET_0F_ELEVATOR",
+      "building_id": "BLD_FET",
+      "floor": 0,
+      "name": "FET Ground Floor Elevator Lobby",
+      "placement_description": "Call-button jamb plate beside Ground Floor accessible elevator doors (BLD_FET 0F).",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_FET_1F_CORR",
+      "qr_token": "ACN1:JAIN-FET-1F-CORR",
+      "location_id": "FET_1F_CONCOURSE",
+      "building_id": "BLD_FET",
+      "floor": 1,
+      "name": "FET First Floor Corridor Concourse",
+      "placement_description": "Atrium balustrade pillar overlooking the First Floor student concourse and CS/Data labs wing.",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_FET_2F_CORR",
+      "qr_token": "ACN1:JAIN-FET-2F-CORR",
+      "location_id": "FET_2F_CONCOURSE",
+      "building_id": "BLD_FET",
+      "floor": 2,
+      "name": "FET Second Floor Corridor Concourse",
+      "placement_description": "Second Floor concourse directory board serving AI Research, Cyber Lab, and CSE HOD suite.",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_FET_3F_CORR",
+      "qr_token": "ACN1:JAIN-FET-3F-CORR",
+      "location_id": "FET_3F_CONCOURSE",
+      "building_id": "BLD_FET",
+      "floor": 3,
+      "name": "FET Third Floor Corridor Concourse",
+      "placement_description": "Third Floor concourse column serving Robotics Lab, Avionics Lab, and Dean Suite.",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_FET_4F_CORR",
+      "qr_token": "ACN1:JAIN-FET-4F-CORR",
+      "location_id": "FET_4F_CONCOURSE",
+      "building_id": "BLD_FET",
+      "floor": 4,
+      "name": "FET Fourth Floor Corridor Concourse",
+      "placement_description": "Fourth Floor landing board leading to HPC Supercomputing Cluster and Conference Hall.",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_CANTEEN_ENTRY",
+      "qr_token": "ACN1:JAIN-DINING-ENTRY",
+      "location_id": "OUT_DINING_COMPLEX",
+      "building_id": "BLD_DINING",
+      "floor": -1,
+      "name": "SBMJCE Canteen Entrance Colonnade",
+      "placement_description": "Colonnade pier beside south double doors and schematic ramp landing (ramp slope UNVERIFIED).",
+      "verification_status": "UNVERIFIED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_CANTEEN_DINING",
+      "qr_token": "ACN1:JAIN-DINING-HALL",
+      "location_id": "OUT_DINING_COMPLEX",
+      "building_id": "BLD_DINING",
+      "floor": -1,
+      "name": "Canteen Dining Area Entry Vestibule",
+      "placement_description": "Conceptual vestibule kiosk beside central dining aisle and 1.5m wheelchair turning zone (layout APPROXIMATE).",
+      "verification_status": "APPROXIMATE",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    },
+    {
+      "checkpoint_id": "CHK_HOSTEL_ENTRY",
+      "qr_token": "ACN1:JAIN-HOSTELS-ENTRY",
+      "location_id": "OUT_HOSTEL_BLOCKS",
+      "building_id": "BLD_HOSTELS",
+      "floor": -1,
+      "name": "Residential Hostels Plaza Entry",
+      "placement_description": "Central entry walkway separating Twin Courtyard Residential Hostel Wings.",
+      "verification_status": "IMAGE_DERIVED",
+      "installation_status": "PROPOSED_NOT_INSTALLED",
+      "last_validated_date": "2026-11-30"
+    }
+  ]
+}

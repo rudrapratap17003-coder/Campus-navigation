@@ -718,6 +718,7 @@ if is_jain_twin:
         reduced_motion=pref_reduced_motion,
         focus_target_id=st.session_state.get("selected_campus_target"),
         explicit_focus=bool(st.session_state.pop("sync_focus_requested", False)),
+        live_nav_state=st.session_state.get("phase19_live_nav"),
     )
     route_data = scene_payload.get("active_route")
     route_comparison = scene_payload.get("route_comparison")

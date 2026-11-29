@@ -644,6 +644,7 @@ with map_col:
         accessibility_mode=acc_mode_key,
         visible_layers=selected_layer_ids,
         highlighted_building_id=highlighted_building_id,
+        live_nav_state=st.session_state.get("phase19_live_nav"),
     )
     st.plotly_chart(fig_map, width="stretch", config={"scrollZoom": True, "displayModeBar": True})
 

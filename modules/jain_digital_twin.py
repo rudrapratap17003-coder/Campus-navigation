@@ -470,6 +470,7 @@ def build_jain_digital_twin_payload(
     reduced_motion: bool = False,
     focus_target_id: Optional[str] = None,
     explicit_focus: bool = False,
+    live_nav_state: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Assemble complete consolidated JSON payload for JAIN Global Campus and FET 5-Floor Twin."""
     from modules.campus_expansion import load_campus_expansion_bundle
@@ -521,6 +522,19 @@ def build_jain_digital_twin_payload(
     if navigation_session and hasattr(navigation_session, "to_dict"):
         nav_session_dict = navigation_session.to_dict()
 
+    live_nav_payload: Optional[Dict[str, Any]] = None
+    if isinstance(live_nav_state, dict):
+        live_nav_payload = dict(live_nav_state)
+        fix_obj = live_nav_payload.get("fix")
+        if isinstance(fix_obj, dict):
+            fix_copy = dict(fix_obj)
+            fix_fl = int(fix_copy.get("floor", -1))
+            fix_copy["x"] = fix_copy.get("campus_x", fix_copy.get("x"))
+            fix_copy["y"] = fix_copy.get("campus_z", fix_copy.get("y"))
+            fix_copy["simulated"] = bool(fix_copy.get("is_simulated", fix_copy.get("simulated", False)))
+            fix_copy["y_elev"] = float(FLOOR_ELEVATIONS.get(fix_fl, 0.5))
+            live_nav_payload["fix"] = fix_copy
+
     payload = {
         "metadata": {
             "name": "JAIN Global Campus 3D Digital Twin",
@@ -528,6 +542,7 @@ def build_jain_digital_twin_payload(
             "location": "Jakkasandra Post, Kanakapura Road, Ramanagara District, Karnataka, India - 562112",
             "floors_count": 5,
             "palette": PALETTE,
+            "floor_elevations": {str(k): v for k, v in FLOOR_ELEVATIONS.items()},
         },
         "config": {
             "initial_view_mode": view_mode,
@@ -535,6 +550,7 @@ def build_jain_digital_twin_payload(
             "focus_target_id": focus_target_id or selected_location_id,
             "explicit_focus": bool(explicit_focus),
             "has_active_route": bool(active_route and active_route.get("success")),
+            "has_live_navigation": bool(live_nav_payload and (live_nav_payload.get("active") or live_nav_payload.get("fix"))),
             "reduced_motion": bool(reduced_motion),
         },
         "buildings": buildings,
@@ -547,6 +563,7 @@ def build_jain_digital_twin_payload(
         "route_comparison": route_comparison,
         "active_obstacles": active_obstacles,
         "navigation_session": nav_session_dict,
+        "live_navigation": live_nav_payload,
         "architecture": get_phase18_architecture_spec(campus_map),
     }
 
@@ -607,6 +624,8 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
     }}
     .hud-group {{
       display: inline-flex;
+      flex-wrap: wrap;
+      max-width: 100%;
       align-items: center;
       gap: 3px;
       background: rgba(13, 31, 24, 0.94);
@@ -1122,6 +1141,10 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         <button class="hud-btn" id="btn-cam-canteen-dining" title="Focus on Canteen Dining Area & Seating Aisles">Dining</button>
         <button class="hud-btn" id="btn-cam-canteen-counter" title="Focus on Canteen Food Serving Counter & Kitchen Bay">Counter</button>
         <button class="hud-btn" id="btn-cam-selected" title="Focus Camera on Selected Facility">Selected</button>
+        <button class="hud-btn" id="btn-cam-follow-user" title="Follow Confirmed Live User Position">📍 Follow User</button>
+        <button class="hud-btn" id="btn-cam-follow-route" title="Follow Active Navigation Route">🧭 Follow Route</button>
+        <button class="hud-btn" id="btn-cam-dest" title="Focus Route Destination">🎯 Dest View</button>
+        <button class="hud-btn" id="btn-cam-free" title="Free Manual Orbit Camera">🖐️ Free Cam</button>
         <button class="hud-btn" id="btn-cam-rotate" title="Toggle Smooth Campus Auto-Rotation">🔄 Rotate</button>
         <button class="hud-btn" id="btn-cam-fit" title="Fit Entire Campus Inside Frame">📐 Fit</button>
         <button class="hud-btn" id="btn-cam-reset" title="Reset View">Reset</button>
@@ -2730,6 +2753,9 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         }} else if (stepData && stepData.from_floor === -1 && stepData.to_floor >= 0) {{
           navBadge.className = 'nav-hud-badge';
           navBadge.innerText = 'ENTRANCE';
+        }} else if (DATA.live_navigation && DATA.live_navigation.reroute_state && DATA.live_navigation.active) {{
+          navBadge.className = 'nav-hud-badge';
+          navBadge.innerText = DATA.live_navigation.reroute_state;
         }} else {{
           navBadge.className = 'nav-hud-badge';
           navBadge.innerText = isNavigationActive ? 'NAVIGATING' : 'PAUSED';
@@ -2814,7 +2840,15 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 
         routeGroup.add(navAvatarGroup);
 
-        if (DATA.navigation_session) {{
+        if (DATA.live_navigation && typeof DATA.live_navigation.completed_idx === 'number') {{
+          currentNavStepIndex = Math.min(
+            Math.max(0, DATA.live_navigation.completed_idx),
+            navWaypoints.length - 1
+          );
+          if (DATA.live_navigation.active) {{
+            isNavigationActive = !isReducedMotion;
+          }}
+        }} else if (DATA.navigation_session) {{
           currentNavStepIndex = Math.min(
             DATA.navigation_session.current_step_index || 0,
             navWaypoints.length - 1
@@ -2887,7 +2921,95 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           btnNavFollow.addEventListener('click', () => {{
             isCameraFollowingNav = !isCameraFollowingNav;
             btnNavFollow.classList.toggle('active', isCameraFollowingNav);
+            liveCameraMode = isCameraFollowingNav ? 'follow_route' : 'free';
           }});
+        }}
+      }}
+
+      // Phase 19 Live User Beacon, Accuracy Disk & Camera Mode Controller
+      let liveUserBeaconGroup = null;
+      let liveUserAccMesh = null;
+      let liveNextWaypointHalo = null;
+      let liveCameraMode = 'free';
+
+      function getFixWorldPos(fixObj) {{
+        if (!fixObj || typeof fixObj.x !== 'number' || typeof fixObj.y !== 'number') return null;
+        const fl = (typeof fixObj.floor === 'number') ? fixObj.floor : -1;
+        const baseElev = (typeof fixObj.y_elev === 'number')
+          ? fixObj.y_elev
+          : ((fl >= 0 && fl < 5) ? floorElevations[fl] : 0.5);
+        const extraY = (fl >= 0 && fl < 5 && fetFloorGroups[fl]) ? fetFloorGroups[fl].position.y : 0.0;
+        return new THREE.Vector3(fixObj.x, baseElev + extraY, fixObj.y);
+      }}
+
+      if (DATA.live_navigation && DATA.live_navigation.fix) {{
+        const fixPos = getFixWorldPos(DATA.live_navigation.fix);
+        if (fixPos) {{
+          const isSim = !!DATA.live_navigation.fix.simulated;
+          const beaconHex = isSim ? 0xC084FC : 0x38BDF8;
+          liveUserBeaconGroup = new THREE.Group();
+          liveUserBeaconGroup.position.copy(fixPos);
+
+          const accM = Number(DATA.live_navigation.fix.accuracy_m || 0);
+          if (accM > 0) {{
+            const accRadius = Math.max(2.2, Math.min(75.0, accM));
+            const accDiskGeo = new THREE.CircleGeometry(accRadius, 40);
+            accDiskGeo.rotateX(-Math.PI / 2);
+            const accDiskMat = new THREE.MeshBasicMaterial({{
+              color: beaconHex,
+              transparent: true,
+              opacity: 0.16,
+              side: THREE.DoubleSide,
+              depthWrite: false
+            }});
+            const accDisk = new THREE.Mesh(accDiskGeo, accDiskMat);
+            accDisk.position.y = 0.08;
+            liveUserBeaconGroup.add(accDisk);
+
+            const accRingGeo = new THREE.RingGeometry(Math.max(0.5, accRadius - 0.35), accRadius, 40);
+            accRingGeo.rotateX(-Math.PI / 2);
+            const accRingMat = new THREE.MeshBasicMaterial({{
+              color: beaconHex,
+              transparent: true,
+              opacity: 0.72,
+              side: THREE.DoubleSide
+            }});
+            liveUserAccMesh = new THREE.Mesh(accRingGeo, accRingMat);
+            liveUserAccMesh.position.y = 0.11;
+            liveUserBeaconGroup.add(liveUserAccMesh);
+          }}
+
+          const mastGeo = new THREE.CylinderGeometry(0.18, 0.45, 3.8, 12);
+          const mastMat = new THREE.MeshStandardMaterial({{
+            color: beaconHex, emissive: beaconHex, emissiveIntensity: 0.75
+          }});
+          const mast = new THREE.Mesh(mastGeo, mastMat);
+          mast.position.y = 1.9;
+          liveUserBeaconGroup.add(mast);
+
+          const orbMesh = new THREE.Mesh(
+            new THREE.SphereGeometry(0.95, 18, 18),
+            new THREE.MeshBasicMaterial({{ color: 0xFFFFFF }})
+          );
+          orbMesh.position.y = 4.1;
+          liveUserBeaconGroup.add(orbMesh);
+
+          routeGroup.add(liveUserBeaconGroup);
+        }}
+
+        const nextWpId = DATA.live_navigation.next_waypoint_id;
+        if (nextWpId && locationMeshMap[nextWpId]) {{
+          const wpMesh = locationMeshMap[nextWpId];
+          const wpLoc = wpMesh.userData.locationData;
+          const fl = wpLoc.floor;
+          const extraY = (fl >= 0 && fl < 5 && fetFloorGroups[fl]) ? fetFloorGroups[fl].position.y : 0.0;
+          liveNextWaypointHalo = new THREE.Mesh(
+            new THREE.RingGeometry(2.1, 2.8, 28),
+            new THREE.MeshBasicMaterial({{ color: 0x38BDF8, side: THREE.DoubleSide, transparent: true, opacity: 0.88 }})
+          );
+          liveNextWaypointHalo.rotation.x = -Math.PI / 2;
+          liveNextWaypointHalo.position.set(wpLoc.pos.x, wpLoc.pos.y + extraY + 0.25, wpLoc.pos.z);
+          routeGroup.add(liveNextWaypointHalo);
         }}
       }}
 
@@ -3439,6 +3561,40 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         }});
       }}
 
+      function setLiveCameraMode(mode, triggerBtn) {{
+        liveCameraMode = mode || 'free';
+        if (triggerBtn) setActiveBtnInGroup(triggerBtn);
+        isCameraFollowingNav = (liveCameraMode === 'follow_route');
+        if (btnNavFollow) btnNavFollow.classList.toggle('active', isCameraFollowingNav);
+        if (liveCameraMode !== 'free') {{
+          isAutoRotating = false;
+          controls.autoRotate = false;
+          if (btnCamRotate) btnCamRotate.classList.remove('active');
+          if (locationCard) locationCard.classList.add('hidden');
+        }}
+        if (liveCameraMode === 'follow_user') {{
+          const targetPt = liveUserBeaconGroup
+            ? liveUserBeaconGroup.position.clone()
+            : (navAvatarGroup ? navAvatarGroup.position.clone() : defaultTarget.clone());
+          const offset = new THREE.Vector3(28, 36, 40);
+          tweenCamera(getFramedCamPos(targetPt.clone().add(offset), targetPt), targetPt.clone().add(new THREE.Vector3(0, 1.5, 0)), 650);
+        }} else if (liveCameraMode === 'dest') {{
+          const destPt = (navWaypoints && navWaypoints.length > 0)
+            ? getWaypointDynamicPos(navWaypoints[navWaypoints.length - 1])
+            : defaultTarget.clone();
+          tweenCamera(getFramedCamPos(destPt.clone().add(new THREE.Vector3(28, 32, 38)), destPt), destPt.clone().add(new THREE.Vector3(0, 1.5, 0)), 650);
+        }}
+      }}
+
+      const btnCamFollowUser = document.getElementById('btn-cam-follow-user');
+      const btnCamFollowRoute = document.getElementById('btn-cam-follow-route');
+      const btnCamDest = document.getElementById('btn-cam-dest');
+      const btnCamFree = document.getElementById('btn-cam-free');
+      if (btnCamFollowUser) btnCamFollowUser.addEventListener('click', (e) => setLiveCameraMode('follow_user', e.currentTarget));
+      if (btnCamFollowRoute) btnCamFollowRoute.addEventListener('click', (e) => setLiveCameraMode('follow_route', e.currentTarget));
+      if (btnCamDest) btnCamDest.addEventListener('click', (e) => setLiveCameraMode('dest', e.currentTarget));
+      if (btnCamFree) btnCamFree.addEventListener('click', (e) => setLiveCameraMode('free', e.currentTarget));
+
       const btnCamFit = document.getElementById('btn-cam-fit');
       if (btnCamFit) {{
         btnCamFit.addEventListener('click', (e) => {{
@@ -3684,6 +3840,14 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       controls.addEventListener('change', () => {{
         needsLabelUpdate = true;
       }});
+      controls.addEventListener('start', () => {{
+        if (liveCameraMode !== 'free') {{
+          liveCameraMode = 'free';
+          isCameraFollowingNav = false;
+          if (btnNavFollow) btnNavFollow.classList.remove('active');
+          if (btnCamFree) setActiveBtnInGroup(btnCamFree);
+        }}
+      }});
 
       updateSmartLabels();
 
@@ -3806,6 +3970,19 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
               navAvatarGroup.position.lerpVectors(pCurr, pNext, navStepInterpolation);
             }}
           }}
+        }}
+
+        if (liveUserBeaconGroup && liveUserAccMesh && !isReducedMotion) {{
+          const pScale = 1.0 + Math.sin(time * 2.8) * 0.06;
+          liveUserAccMesh.scale.set(pScale, pScale, 1.0);
+        }}
+        if (liveNextWaypointHalo && !isReducedMotion) {{
+          const nScale = 1.0 + Math.sin(time * 3.4) * 0.12;
+          liveNextWaypointHalo.scale.set(nScale, nScale, 1.0);
+        }}
+        if (liveCameraMode === 'follow_user' && liveUserBeaconGroup) {{
+          const uTarget = liveUserBeaconGroup.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+          controls.target.lerp(uTarget, 0.08);
         }}
 
         renderer.render(scene, camera);

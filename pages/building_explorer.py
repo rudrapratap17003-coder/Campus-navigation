@@ -213,7 +213,7 @@ else:
                         """,
                         unsafe_allow_html=True,
                     )
-                    b_act1, b_act2, b_act3 = st.columns(3)
+                    b_act1, b_act2, b_act3, b_act4 = st.columns(4)
                     with b_act1:
                         if st.button("🗺️ 2D Map", key=f"dir_2d_{bld['id']}", width="stretch"):
                             st.session_state["selected_campus_target"] = bld["id"]
@@ -237,6 +237,13 @@ else:
                                     "wheelchair": True,
                                 }
                             st.switch_page("pages/navigation.py")
+                    with b_act4:
+                        if st.button("📡 Live Nav", key=f"dir_live_{bld['id']}", width="stretch"):
+                            target_nid = bld.get("primary_node_id")
+                            if target_nid:
+                                st.session_state["phase19_prefill_dest"] = target_nid
+                            st.session_state["selected_campus_target"] = bld["id"]
+                            st.switch_page("pages/live_navigation.py")
 
 st.markdown("---")
 
