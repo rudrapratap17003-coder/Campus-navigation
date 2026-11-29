@@ -1,0 +1,41 @@
+{
+  "status": "HEALTHY",
+  "timestamp": "2026-11-29T00:08:33.755138+00:00",
+  "total_latency_ms": 13.3,
+  "app": {
+    "name": "Accessible Campus Navigator",
+    "version": "2.1.0",
+    "environment": "development"
+  },
+  "system": {
+    "python_version": "3.14.0",
+    "os": "Windows"
+  },
+  "checks": {
+    "database": {
+      "status": "healthy",
+      "latency_ms": 5.94,
+      "schema_version": 3
+    },
+    "spatial_graphs": {
+      "status": "healthy",
+      "latency_ms": 7.32,
+      "jain_digital_twin": {
+        "locations_count": 79,
+        "pathways_count": 106
+      },
+      "benchmark_model": {
+        "locations_count": 15,
+        "pathways_count": 17
+      }
+    },
+    "configuration": {
+      "status": "healthy",
+      "environment": "development",
+      "debug_mode": false,
+      "port": 8501,
+      "log_level": "INFO"
+    }
+  },
+  "issues": []
+}

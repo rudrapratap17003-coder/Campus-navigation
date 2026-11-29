@@ -11,7 +11,7 @@
 
 | Check | Command | Result | Details |
 |---|---|---|---|
-| Full Test Suite | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASS** | **217 / 217 tests passed** in `106.008s` (`0` failures, `0` errors, `0` skipped) |
+| Full Test Suite | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASS** | **222 / 222 tests passed** in `34.540s` (`0` failures, `0` errors, `0` skipped) |
 | CLI System Health | `.\.venv\Scripts\python.exe -m modules.health` | **PASS** | `status = HEALTHY`, DB `schema_version = 3`, JAIN (`79`/`106`), Benchmark (`15`/`17`), `issues = []` |
 | HTTP Health Endpoint | `GET http://localhost:8501/_stcore/health` | **PASS** | Returned `HTTP 200 ok` (diagnostic card & JSON rendered in `10_Validation_Evidence/final_application_health.png`) |
 | Screenshot & ZIP Audit | `scripts/collect_after_fixes_screenshots.py` + `zipfile.ZipFile.testzip()` | **PASS** | `47` PNG screenshots captured, `47` unique MD5 hashes, `0` duplicates, `0` invalid PNG headers |

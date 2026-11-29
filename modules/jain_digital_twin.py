@@ -765,6 +765,11 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       align-items: center;
       gap: 6px;
       cursor: pointer;
+      transition: opacity 0.18s ease;
+    }}
+    .legend-item.layer-off {{
+      opacity: 0.38;
+      text-decoration: line-through;
     }}
     .legend-item:hover span {{
       color: #F8FAFC;
@@ -860,6 +865,17 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       font-size: 12.5px;
       font-weight: 600;
       color: #F8FAFC;
+    }}
+    .nav-transition-meta {{
+      font-size: 10.5px;
+      color: #A7F3D0;
+      background: rgba(18, 40, 32, 0.92);
+      border: 1px solid rgba(53, 217, 154, 0.28);
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+      line-height: 1.35;
+      display: none;
     }}
     .nav-hud-progress-bg {{
       width: 100%;
@@ -999,6 +1015,8 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         bottom: auto;
         width: auto;
         max-width: none;
+        max-height: calc(100% - 215px);
+        overflow-y: auto;
         z-index: 25;
       }}
     }}
@@ -1054,7 +1072,8 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         <button class="hud-btn" id="btn-cam-front" title="Front Architectural Elevation">Front</button>
         <button class="hud-btn" id="btn-cam-side" title="West Accessible Ramp & Side Elevation">Side</button>
         <button class="hud-btn" id="btn-cam-rotate" title="Toggle Smooth Campus Auto-Rotation">🔄 Rotate</button>
-        <button class="hud-btn" id="btn-cam-reset" title="Reset View and Frame Building">Reset</button>
+        <button class="hud-btn" id="btn-cam-fit" title="Fit Active Campus / Building View Inside Frame">📐 Fit</button>
+        <button class="hud-btn" id="btn-cam-reset" title="Reset View to Default Isometric">Reset</button>
       </div>
 
       <!-- Display Options -->
@@ -1136,6 +1155,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         <span class="nav-hud-icon" id="nav-hud-icon">🧭</span>
         <span class="nav-hud-text" id="nav-hud-text">Starting navigation...</span>
       </div>
+      <div class="nav-transition-meta" id="nav-transition-meta"></div>
       <div class="nav-hud-progress-bg">
         <div class="nav-hud-progress-fill" id="nav-hud-progress" style="width: 0%;"></div>
       </div>
@@ -1332,31 +1352,35 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         outdoorGroup.add(dash);
       }}
 
-      // Main Gate Entrance Arch & Zebra Crosswalk
-      for (let zx = -6; zx <= 6; zx += 1.6) {{
-        const zebraGeo = new THREE.PlaneGeometry(0.9, 12);
+      // Main Gate Entrance Arch & Zebra Crosswalk (Aligned to OUT_GATE_MAIN at x=20, z=140)
+      for (let zx = 13; zx <= 27; zx += 1.75) {{
+        const zebraGeo = new THREE.PlaneGeometry(0.95, 11);
         const zebraMat = new THREE.MeshBasicMaterial({{ color: 0xF8FAFC }});
         const zebra = new THREE.Mesh(zebraGeo, zebraMat);
         zebra.rotation.x = -Math.PI / 2;
-        zebra.position.set(zx, 0.03, 144);
+        zebra.position.set(zx, 0.03, 145);
         outdoorGroup.add(zebra);
       }}
 
-      const gateArchMat = new THREE.MeshStandardMaterial({{ color: 0x1E3B2F, metalness: 0.6, roughness: 0.3 }});
-      const p1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7, 1.4), gateArchMat);
-      p1.position.set(-8, 3.5, 140);
-      const p2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7, 1.4), gateArchMat);
-      p2.position.set(8, 3.5, 140);
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(18, 1.2, 1.6), gateArchMat);
-      beam.position.set(0, 7.5, 140);
-      outdoorGroup.add(p1, p2, beam);
+      const gateArchMat = new THREE.MeshStandardMaterial({{ color: 0x1E3B2F, metalness: 0.65, roughness: 0.3 }});
+      const gateTrimMat = new THREE.MeshStandardMaterial({{ color: 0x35D99A, metalness: 0.4, roughness: 0.35 }});
+      const p1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 8.2, 1.8), gateArchMat);
+      p1.position.set(11.5, 4.1, 140);
+      const p2 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 8.2, 1.8), gateArchMat);
+      p2.position.set(28.5, 4.1, 140);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(20, 1.5, 2.2), gateArchMat);
+      beam.position.set(20, 8.4, 140);
+      const accentBar = new THREE.Mesh(new THREE.BoxGeometry(18, 0.25, 2.3), gateTrimMat);
+      accentBar.position.set(20, 7.65, 140);
+      outdoorGroup.add(p1, p2, beam, accentBar);
 
-      // Paved Main Avenue Walkways with Curbs
+      // Paved Main Avenue Walkways with Curbs (aligned from Main Gate apron toward Quadrangle)
       const aveGeo = new THREE.PlaneGeometry(16, 95);
       const aveMat = new THREE.MeshStandardMaterial({{ color: 0x1F2E27, roughness: 0.8 }});
       const aveMesh = new THREE.Mesh(aveGeo, aveMat);
       aveMesh.rotation.x = -Math.PI / 2;
-      aveMesh.position.set(0, 0.02, 92);
+      aveMesh.position.set(6, 0.02, 92);
+      aveMesh.rotation.z = -0.15;
       aveMesh.receiveShadow = true;
       outdoorGroup.add(aveMesh);
 
@@ -1657,7 +1681,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         const corrGeo = createCorridorRingGeometry(19.0, 24.5, 0.08);
         const corrMesh = new THREE.Mesh(corrGeo, corridorRingMat);
         corrMesh.rotation.x = -Math.PI / 2;
-        corrMesh.position.set(0, floorElevations[fl] + 0.04, 0);
+        corrMesh.position.set(0, floorElevations[fl] + 0.74, 0);
         corrMesh.receiveShadow = true;
         fetFloorGroups[fl].add(corrMesh);
 
@@ -1705,28 +1729,36 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           fetFloorGroups[fl].add(col);
         }}
 
-        // Stepped Architectural Stair Flights Inside This Floor Segment
+        // Stepped Architectural Stair Flights Inside This Floor Segment (aligned slab-to-slab + metallic handrails)
         if (fl < 4) {{
+          const stairRailMat = new THREE.MeshStandardMaterial({{ color: 0x94A3B8, roughness: 0.28, metalness: 0.82 }});
           [{{ x: 6.0, z: 20.0, rot: 0 }}, {{ x: 0.0, z: -22.0, rot: Math.PI }}, {{ x: 22.0, z: 0.0, rot: Math.PI / 2 }}, {{ x: -22.0, z: 0.0, rot: -Math.PI / 2 }}].forEach(sp => {{
             const stairRun = new THREE.Group();
-            stairRun.position.set(sp.x, floorElevations[fl], sp.z);
+            stairRun.position.set(sp.x, floorElevations[fl] + 0.74, sp.z);
             stairRun.rotation.y = sp.rot;
             const numSteps = 8;
-            const stepRise = 6.0 / numSteps;
+            const flightRise = 5.26;
+            const stepRise = flightRise / numSteps;
             const stepRun = 3.2 / numSteps;
             for (let st = 0; st < numSteps; st++) {{
               const tread = new THREE.Mesh(
-                new THREE.BoxGeometry(2.6, 0.25, stepRun + 0.1),
-                new THREE.MeshStandardMaterial({{ color: 0xF5B942, roughness: 0.5, metalness: 0.2 }})
+                new THREE.BoxGeometry(2.6, 0.22, stepRun + 0.08),
+                new THREE.MeshStandardMaterial({{ color: 0xF5B942, roughness: 0.45, metalness: 0.22 }})
               );
-              tread.position.set(0, st * stepRise + 0.2, -1.4 + st * stepRun);
+              tread.position.set(0, st * stepRise + 0.14, -1.4 + st * stepRun);
               stairRun.add(tread);
             }}
+            [-1.32, 1.32].forEach(hx => {{
+              const stringer = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 6.2), stairRailMat);
+              stringer.position.set(hx, flightRise * 0.5 + 0.65, 0.0);
+              stringer.rotation.x = -Math.atan2(flightRise, 3.2);
+              stairRun.add(stringer);
+            }});
             fetFloorGroups[fl].add(stairRun);
           }});
         }}
 
-        // Ground Floor Entrance Portico, Gate Arch & West ADA Ramp
+        // Ground Floor Entrance Portico & West ADA Ramp (aligned cleanly to OUT_FET_WEST_RAMP & entrance foyer)
         if (fl === 0) {{
           // Grand Entrance Portico Canopy & Entrance Plinth Steps
           const portico = new THREE.Mesh(new THREE.BoxGeometry(18, 1.0, 11), concreteMat);
@@ -1745,18 +1777,19 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
             fetFloorGroups[0].add(col);
           }});
 
-          // Dedicated West Accessible Entrance Ramp with Metallic ADA Handrails
-          const rampGeo = new THREE.BoxGeometry(4.2, 0.42, 26);
-          const rampMat = new THREE.MeshStandardMaterial({{ color: 0x35D99A, roughness: 0.5 }});
+          // Dedicated West Accessible Entrance Ramp with Metallic ADA Handrails (passing through (-18, 22))
+          const rampGeo = new THREE.BoxGeometry(4.2, 0.36, 22);
+          const rampMat = new THREE.MeshStandardMaterial({{ color: 0x35D99A, roughness: 0.45, metalness: 0.12 }});
+          const adaRailMat = new THREE.MeshStandardMaterial({{ color: 0xCBD5E1, roughness: 0.26, metalness: 0.85 }});
           const rampMesh = new THREE.Mesh(rampGeo, rampMat);
-          rampMesh.position.set(-28, 0.35, 24);
-          rampMesh.rotation.x = 0.05;
+          rampMesh.position.set(-18.0, 0.42, 24.0);
+          rampMesh.rotation.x = 0.035;
           fetFloorGroups[0].add(rampMesh);
 
           [-1.95, 1.95].forEach(rx => {{
-            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.95, 26), mullionMat);
-            rail.position.set(-28 + rx, 0.85, 24);
-            rail.rotation.x = 0.05;
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.92, 22), adaRailMat);
+            rail.position.set(-18.0 + rx, 0.92, 24.0);
+            rail.rotation.x = 0.035;
             fetFloorGroups[0].add(rail);
           }});
 
@@ -1772,19 +1805,6 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           const stage = new THREE.Mesh(new THREE.BoxGeometry(10, 0.6, 7), concreteMat);
           stage.position.set(0, 0.4, -4);
           fetFloorGroups[0].add(stage);
-
-          // Main Campus Entrance Arch Gantry at OUT_GATE_MAIN (Kanakapura Rd)
-          const gateArch = new THREE.Group();
-          gateArch.position.set(0, 0, 140);
-          [-9, 9].forEach(gx => {{
-            const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 9.0, 2.2), parapetMat);
-            pillar.position.set(gx, 4.5, 0);
-            gateArch.add(pillar);
-          }});
-          const lintel = new THREE.Mesh(new THREE.BoxGeometry(21, 1.8, 2.6), concreteMat);
-          lintel.position.set(0, 9.2, 0);
-          gateArch.add(lintel);
-          outdoorGroup.add(gateArch);
         }}
 
         // Top Roof Parapet Trim on 4th Floor
@@ -2274,6 +2294,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       const navDistText = document.getElementById('nav-hud-dist');
       const navIcon = document.getElementById('nav-hud-icon');
       const navInstructionText = document.getElementById('nav-hud-text');
+      const navTransitionMeta = document.getElementById('nav-transition-meta');
       const navProgressBar = document.getElementById('nav-hud-progress');
       const navStepCountText = document.getElementById('nav-hud-step-count');
 
@@ -2329,6 +2350,8 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           const segDist = pA.distanceTo(pB);
           const stepInfo = (navSteps && navSteps[i]) ? navSteps[i] : null;
           const isVertical = (stepInfo && stepInfo.from_floor !== stepInfo.to_floor) || (Math.abs(pB.y - pA.y) > 2.0);
+          const isOutdoorToIndoor = (navWaypoints[i].floor === -1 && navWaypoints[i + 1].floor >= 0) ||
+            (navWaypoints[i].floor >= 0 && navWaypoints[i + 1].floor === -1);
 
           // Intermediate waypoint bead
           if (i > 0) {{
@@ -2350,9 +2373,9 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
             // Distinct Vertical Floor Transfer Ring (Cyan for Elevator, Amber for Stairway)
             const isElev = stepInfo && stepInfo.has_elevator;
             const transRing = new THREE.Mesh(
-              new THREE.TorusGeometry(1.15, 0.16, 10, 24),
+              new THREE.TorusGeometry(1.18, 0.16, 10, 24),
               new THREE.MeshStandardMaterial({{
-                color: isElev ? 0x38BDF8 : 0xF59E0B,
+                color: isElev ? 0x38BDF8 : 0xF5B942,
                 emissive: isElev ? 0x0284C7 : 0xD97706,
                 emissiveIntensity: 0.55
               }})
@@ -2360,17 +2383,37 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
             transRing.rotation.x = Math.PI / 2;
             transRing.position.set(pA.x, (pA.y + pB.y) / 2, pA.z);
             routeStaticGroup.add(transRing);
-          }} else if (segDist > 5.0) {{
-            const arrowMesh = new THREE.Mesh(arrowGeo, arrowMat);
-            const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
-            arrowMesh.position.set(mid.x, mid.y + 0.35, mid.z);
-            arrowMesh.lookAt(pB.x, pB.y + 0.35, pB.z);
-            arrowMesh.renderOrder = 11;
-            routeStaticGroup.add(arrowMesh);
+          }} else {{
+            if (isOutdoorToIndoor) {{
+              // Upright Emerald Entrance Threshold Collar marking Outdoor <-> FET transition
+              const portalCollar = new THREE.Mesh(
+                new THREE.TorusGeometry(1.38, 0.16, 10, 24),
+                new THREE.MeshStandardMaterial({{
+                  color: 0x35D99A,
+                  emissive: 0x16A36A,
+                  emissiveIntensity: 0.65
+                }})
+              );
+              const midEnt = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+              portalCollar.position.set(midEnt.x, midEnt.y + 0.5, midEnt.z);
+              portalCollar.lookAt(pB.x, pB.y + 0.5, pB.z);
+              routeStaticGroup.add(portalCollar);
+            }}
+            if (segDist > 5.0) {{
+              const segArrowMat = (stepInfo && stepInfo.has_ramp)
+                ? new THREE.MeshStandardMaterial({{ color: 0x35D99A, emissive: 0x16A36A, emissiveIntensity: 0.45 }})
+                : arrowMat;
+              const arrowMesh = new THREE.Mesh(arrowGeo, segArrowMat);
+              const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+              arrowMesh.position.set(mid.x, mid.y + 0.35, mid.z);
+              arrowMesh.lookAt(pB.x, pB.y + 0.35, pB.z);
+              arrowMesh.renderOrder = 11;
+              routeStaticGroup.add(arrowMesh);
+            }}
           }}
         }}
 
-        // 3. Origin Beacon Pin
+        // 3. Origin Beacon Pin (Green Base + Beacon Ring)
         const startPt = curvePoints[0];
         const startPin = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 1.05, 3.6, 16), new THREE.MeshStandardMaterial({{
           color: 0x35D99A, emissive: 0x16A36A, emissiveIntensity: 0.8
@@ -2387,6 +2430,12 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         routeStaticGroup.add(destPin);
       }}
 
+      function formatFloorShort(fl) {{
+        if (fl === -1) return 'Outdoor Grounds';
+        if (fl === 0) return 'Ground (0F)';
+        return 'Level ' + fl + ' (' + fl + 'F)';
+      }}
+
       function updateNavHUD() {{
         if (!navCard || navWaypoints.length < 2) return;
         navCard.classList.remove('hidden');
@@ -2399,8 +2448,13 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           navBadge.className = 'nav-hud-badge arrived';
           navBadge.innerText = 'ARRIVED';
           navIcon.innerText = '🎯';
-          const destName = navWaypoints[navWaypoints.length - 1].name || 'Destination';
+          const lastWp = navWaypoints[navWaypoints.length - 1];
+          const destName = lastWp.name || 'Destination';
           navInstructionText.innerText = 'You have arrived at ' + destName + '!';
+          if (navTransitionMeta) {{
+            navTransitionMeta.style.display = 'block';
+            navTransitionMeta.innerText = '🎯 Arrived · ' + formatFloorShort(lastWp.floor) + ' · ' + destName;
+          }}
           navDistText.innerText = '0 m remaining';
           navProgressBar.style.width = '100%';
           navStepCountText.innerText = 'Completed (' + totalSteps + '/' + totalSteps + ')';
@@ -2414,6 +2468,9 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         }} else if (stepData && stepData.has_stairs) {{
           navBadge.className = 'nav-hud-badge';
           navBadge.innerText = 'STAIRWAY';
+        }} else if (stepData && stepData.from_floor === -1 && stepData.to_floor >= 0) {{
+          navBadge.className = 'nav-hud-badge';
+          navBadge.innerText = 'ENTRANCE';
         }} else {{
           navBadge.className = 'nav-hud-badge';
           navBadge.innerText = isNavigationActive ? 'NAVIGATING' : 'PAUSED';
@@ -2423,9 +2480,23 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           navIcon.innerText = stepData.has_elevator ? '🛗' : (stepData.has_stairs ? '🪜' : (stepData.has_ramp ? '♿' : '🚶'));
           navInstructionText.innerText = stepData.instruction || ('Head to ' + stepData.to_name);
           navDistText.innerText = stepData.distance + ' m segment';
+          if (navTransitionMeta) {{
+            let tLabel = 'Step-Free Corridor';
+            if (stepData.has_elevator) tLabel = 'Elevator Transfer';
+            else if (stepData.has_stairs) tLabel = 'Staircase Transition';
+            else if (stepData.from_floor === -1 && stepData.to_floor >= 0) tLabel = 'Outdoor → Indoor Entrance';
+            else if (stepData.from_floor >= 0 && stepData.to_floor === -1) tLabel = 'Indoor → Outdoor Exit';
+            else if (stepData.has_ramp) tLabel = 'ADA Accessible Ramp';
+            const floorSpan = (stepData.from_floor === stepData.to_floor)
+              ? formatFloorShort(stepData.from_floor)
+              : (formatFloorShort(stepData.from_floor) + ' → ' + formatFloorShort(stepData.to_floor));
+            navTransitionMeta.style.display = 'block';
+            navTransitionMeta.innerText = tLabel + ' · ' + floorSpan + ' · ' + (stepData.to_name || '');
+          }}
         }} else {{
           navIcon.innerText = '🧭';
           navInstructionText.innerText = 'Proceed along active route.';
+          if (navTransitionMeta) navTransitionMeta.style.display = 'none';
         }}
 
         const overallPct = Math.min(100, Math.round(((currIdx + navStepInterpolation) / totalSteps) * 100));
@@ -2839,6 +2910,27 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         }});
       }}
 
+      const btnCamFit = document.getElementById('btn-cam-fit');
+      if (btnCamFit) {{
+        btnCamFit.addEventListener('click', (e) => {{
+          setActiveBtnInGroup(e.target);
+          isCameraFollowingNav = false;
+          if (btnNavFollow) btnNavFollow.classList.remove('active');
+          if (isExploded) {{
+            const expTgt = new THREE.Vector3(0, 2.0 * currentExplodeGap + 8, 0);
+            tweenCamera(getFramedCamPos(new THREE.Vector3(82, 64 + currentExplodeGap * 2.2, 110), expTgt), expTgt);
+          }} else if (activeFloorFilter >= 0) {{
+            const flTgt = new THREE.Vector3(0, floorElevations[activeFloorFilter] + 1.5, 0);
+            tweenCamera(getFramedCamPos(new THREE.Vector3(46, floorElevations[activeFloorFilter] + 24, 52), flTgt), flTgt);
+          }} else if (!outdoorGroup.visible) {{
+            const fetTgt = new THREE.Vector3(0, 12, 0);
+            tweenCamera(getFramedCamPos(new THREE.Vector3(56, 40, 68), fetTgt), fetTgt);
+          }} else {{
+            tweenCamera(getFramedCamPos(defaultBaseCam, defaultTarget), defaultTarget);
+          }}
+        }});
+      }}
+
       const btnCamReset = document.getElementById('btn-cam-reset');
       if (btnCamReset) {{
         btnCamReset.addEventListener('click', () => {{
@@ -2846,6 +2938,31 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           isCameraFollowingNav = false;
           if (btnNavFollow) btnNavFollow.classList.remove('active');
           tweenCamera(getFramedCamPos(defaultBaseCam, defaultTarget), defaultTarget);
+        }});
+      }}
+
+      // Interactive Legend Layer Toggles (Phase 16)
+      [
+        ['toggle-layer-stepfree', 'stepfree'],
+        ['toggle-layer-ramp', 'ramp'],
+        ['toggle-layer-elevator', 'elevator'],
+        ['toggle-layer-stairs', 'stairs'],
+        ['toggle-layer-blocked', 'blocked']
+      ].forEach(([domId, layerKey]) => {{
+        const el = document.getElementById(domId);
+        if (el) {{
+          el.addEventListener('click', () => {{
+            const list = pathwayMeshes[layerKey] || [];
+            const currentlyOff = el.classList.toggle('layer-off');
+            list.forEach(m => {{ m.visible = !currentlyOff; }});
+          }});
+        }}
+      }});
+      const legendRouteToggle = document.getElementById('legend-route');
+      if (legendRouteToggle) {{
+        legendRouteToggle.addEventListener('click', () => {{
+          const off = legendRouteToggle.classList.toggle('layer-off');
+          routeGroup.visible = !off;
         }});
       }}
 

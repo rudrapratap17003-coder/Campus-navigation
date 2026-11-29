@@ -1,0 +1,353 @@
+﻿{
+  "desktop_3d": {
+    "initial_canvas": {
+      "w": 999,
+      "h": 760,
+      "cw": 999,
+      "ch": 760
+    },
+    "dom_check": {
+      "missing": [],
+      "bodyTextLen": 813
+    },
+    "layer_toggle_verified": true,
+    "raycast_selection": false,
+    "live_nav_transition_hud": {
+      "badge": "ELEVATOR",
+      "instr": "Take the elevator from Third Floor - Main Accessible Elevator Bank (Floor 3) to Fourth Floor - Main Accessible Elevator Bank (Floor 4).",
+      "transMeta": "Elevator Transfer \u00b7 Level 3 (3F) \u2192 Level 4 (4F) \u00b7 Fourth Floor - Main Accessible Elevator Bank",
+      "speed": "1.5x",
+      "followOn": true,
+      "steps": "Step 7 of 9"
+    }
+  },
+  "screenshots": {
+    "default_view": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\default_view.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 587644,
+      "stddev_rgb": [
+        38.82,
+        51.33,
+        46.6
+      ]
+    },
+    "overview_view": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\overview_view.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 572720,
+      "stddev_rgb": [
+        34.4,
+        44.91,
+        39.34
+      ]
+    },
+    "side_view": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\side_view.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 574343,
+      "stddev_rgb": [
+        32.56,
+        43.95,
+        37.81
+      ]
+    },
+    "top_down_view": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\top_down_view.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 550641,
+      "stddev_rgb": [
+        39.06,
+        50.52,
+        44.47
+      ]
+    },
+    "individual_floor": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\individual_floor.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 606006,
+      "stddev_rgb": [
+        39.97,
+        52.47,
+        46.87
+      ]
+    },
+    "exploded_view": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\exploded_view.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 665308,
+      "stddev_rgb": [
+        38.69,
+        50.49,
+        45.65
+      ]
+    },
+    "close_up_view": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\close_up_view.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 585696,
+      "stddev_rgb": [
+        32.87,
+        42.12,
+        36.65
+      ]
+    },
+    "route_visualization": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\route_visualization.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 685754,
+      "stddev_rgb": [
+        40.88,
+        52.61,
+        47.27
+      ]
+    },
+    "exploded_route_view": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\exploded_route_view.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 699528,
+      "stddev_rgb": [
+        37.89,
+        48.64,
+        43.12
+      ]
+    },
+    "navigation_hud": {
+      "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\navigation_hud.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 562677,
+      "stddev_rgb": [
+        37.43,
+        49.99,
+        45.23
+      ]
+    }
+  },
+  "responsive_5_viewports": {
+    "desktop_1920x1080": {
+      "main": {
+        "innerWidth": 1920,
+        "scrollWidth": 1920,
+        "overflow": 0
+      },
+      "iframe": {
+        "innerWidth": 999,
+        "scrollWidth": 999,
+        "overflow": 0,
+        "canvasW": 999,
+        "canvasH": 760,
+        "barH": 66
+      },
+      "exceptions": [],
+      "console_errors": [],
+      "screenshot": null
+    },
+    "laptop_1366x768": {
+      "main": {
+        "innerWidth": 1366,
+        "scrollWidth": 1366,
+        "overflow": 0
+      },
+      "iframe": {
+        "innerWidth": 611,
+        "scrollWidth": 611,
+        "overflow": 0,
+        "canvasW": 611,
+        "canvasH": 760,
+        "barH": 38
+      },
+      "exceptions": [],
+      "console_errors": [],
+      "screenshot": {
+        "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\campus_3d_laptop_1366x768.png",
+        "size": [
+          1366,
+          768
+        ],
+        "bytes": 340739,
+        "stddev_rgb": [
+          39.59,
+          51.03,
+          47.64
+        ]
+      }
+    },
+    "tablet_768x1024": {
+      "main": {
+        "innerWidth": 768,
+        "scrollWidth": 768,
+        "overflow": 0
+      },
+      "iframe": {
+        "innerWidth": 735,
+        "scrollWidth": 735,
+        "overflow": 0,
+        "canvasW": 735,
+        "canvasH": 760,
+        "barH": 38
+      },
+      "exceptions": [],
+      "console_errors": [],
+      "screenshot": {
+        "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\campus_3d_tablet_768x1024.png",
+        "size": [
+          768,
+          1024
+        ],
+        "bytes": 190714,
+        "stddev_rgb": [
+          38.87,
+          48.21,
+          44.94
+        ]
+      }
+    },
+    "mobile_390x844": {
+      "main": {
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "overflow": 0
+      },
+      "iframe": {
+        "innerWidth": 358,
+        "scrollWidth": 358,
+        "overflow": 0,
+        "canvasW": 358,
+        "canvasH": 760,
+        "barH": 38
+      },
+      "exceptions": [],
+      "console_errors": [],
+      "screenshot": {
+        "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\campus_3d_mobile.png",
+        "size": [
+          390,
+          844
+        ],
+        "bytes": 106050,
+        "stddev_rgb": [
+          38.69,
+          48.98,
+          45.99
+        ]
+      }
+    },
+    "small_mobile_360x800": {
+      "main": {
+        "innerWidth": 360,
+        "scrollWidth": 360,
+        "overflow": 0
+      },
+      "iframe": {
+        "innerWidth": 328,
+        "scrollWidth": 328,
+        "overflow": 0,
+        "canvasW": 328,
+        "canvasH": 760,
+        "barH": 38
+      },
+      "exceptions": [],
+      "console_errors": [],
+      "screenshot": {
+        "file": "C:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\03_Test_Evidence\\PHASE_16_3D_AUDIT\\after\\campus_3d_small_mobile_360x800.png",
+        "size": [
+          360,
+          800
+        ],
+        "bytes": 97787,
+        "stddev_rgb": [
+          39.51,
+          49.82,
+          47.11
+        ]
+      }
+    }
+  },
+  "app_regression": {
+    "dashboard": {
+      "ok": true,
+      "sample_len": 592,
+      "exceptions": [],
+      "console_errors": []
+    },
+    "route_planner": {
+      "ok": true,
+      "sample_len": 592,
+      "exceptions": [],
+      "console_errors": []
+    },
+    "campus_2d_map": {
+      "ok": true,
+      "sample_len": 592,
+      "exceptions": [],
+      "console_errors": []
+    },
+    "accessibility": {
+      "ok": true,
+      "sample_len": 592,
+      "exceptions": [],
+      "console_errors": []
+    },
+    "obstacles": {
+      "ok": true,
+      "sample_len": 592,
+      "exceptions": [],
+      "console_errors": []
+    },
+    "login": {
+      "ok": true,
+      "sample_len": 592,
+      "exceptions": [],
+      "console_errors": []
+    },
+    "rbac_admin_probe": {
+      "blocked_cleanly": true,
+      "expected_http_errors": [
+        "404 http://localhost:8501/admin_management/_stcore/health",
+        "404 http://localhost:8501/admin_management/_stcore/host-config"
+      ],
+      "console_errors": [
+        "[Log] Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "[Log] Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "The page that you have requested does not seem to exist. Running the app's main page."
+      ]
+    }
+  },
+  "browser_logs_summary": {
+    "desktop_3d": {
+      "exceptions": [],
+      "console_errors": [],
+      "http_errors": []
+    }
+  }
+}

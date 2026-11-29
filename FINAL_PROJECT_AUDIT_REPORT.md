@@ -47,7 +47,7 @@
 
 | Category | Scope & Execution | Status | Observed Output |
 |---|---|---|---|
-| **Automated Unit & Integration Suite** | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASS** | **217 / 217 tests passed** in `106.008s` (`0` failures, `0` errors, `0` skipped) after all code edits |
+| **Automated Unit & Integration Suite** | `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` | **PASS** | **222 / 222 tests passed** in `34.540s` (`0` failures, `0` errors, `0` skipped) after all code edits |
 | **Application Health Diagnostic** | `.\.venv\Scripts\python.exe -m modules.health` | **PASS** | `status = HEALTHY`, SQLite `schema_version = 3`, `issues = []` (captured in `final_application_health.png`) |
 | **HTTP Live Server Check** | `GET http://localhost:8501/_stcore/health` | **PASS** | `HTTP 200 ok` |
 | **Functional Route & Obstacle Probes** | Headless Edge browser + isolated temp-DB verification | **PASS** | Dijkstra/BFS/wheelchair/cross-floor/standard routes, ramp-detour (`476.0 m`), elevator-block unreachable error, and inspector consistency verified |
@@ -79,6 +79,6 @@ Direct side-by-side inspection of `COMPLETE_WEBSITE_SCREENSHOTS_CORRECTED` (`47`
 
 ## Section 6 — Final Assessment
 
-Based on independent execution of all **217 automated tests (`OK`)**, **`HEALTHY` diagnostic telemetry**, **live multi-viewport browser testing (`47` unique PNGs, `0` duplicates, `0` horizontal overflow)**, and verified **Git/GitHub state**, the **Accessible Campus Navigator** core application, algorithms, 2D/3D visualizations, and public reporting workflows are **PASS and READY for academic evaluation and live demonstration**.
+Based on independent execution of all **222 automated tests (`OK`)**, **`HEALTHY` diagnostic telemetry**, **live multi-viewport browser testing (`47` unique PNGs, `0` duplicates, `0` horizontal overflow)**, and verified **Git/GitHub state**, the **Accessible Campus Navigator** core application, algorithms, 2D/3D visualizations, and public reporting workflows are **PASS and READY for academic evaluation and live demonstration**.
 
 The **only incomplete evidence (`BLOCKED`)** consists of live authenticated browser screenshots for the Administrative Console and post-bootstrap login/registration tabs, which are intentionally withheld by intact RBAC bootstrap controls until the project owner initializes the first Administrator account through `/login`.
