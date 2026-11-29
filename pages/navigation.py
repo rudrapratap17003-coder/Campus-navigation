@@ -278,7 +278,7 @@ if calculate_btn:
                 f"Optimal route computed via **{algorithm}** from **{start_info.get('name', source_id)}** "
                 f"to **{dest_info.get('name', dest_id)}**."
             )
-            nav_sync1, nav_sync2 = st.columns(2)
+            nav_sync1, nav_sync2, nav_sync3 = st.columns(3)
             with nav_sync1:
                 if st.button("🗺️ Visualize Synced Route in 2D Map", key="nav_sync_open_2d", width="stretch"):
                     st.session_state["sync_focus_requested"] = True
@@ -286,6 +286,13 @@ if calculate_btn:
             with nav_sync2:
                 if st.button("🏢 Visualize Synced Route in 3D Twin", key="nav_sync_open_3d", width="stretch"):
                     st.session_state["sync_focus_requested"] = True
+                    st.switch_page("pages/3d_campus_map.py")
+            with nav_sync3:
+                if st.button("👁️ Enter First-Person 3D", key="nav_sync_open_fpp", width="stretch"):
+                    st.session_state["fpp_auto_enter"] = True
+                    st.session_state["fpp_camera_mode"] = "first_person"
+                    st.session_state["fpp_walkthrough_state"] = "READY_TO_WALK"
+                    st.session_state["sync_focus_requested"] = False
                     st.switch_page("pages/3d_campus_map.py")
 
             # --- ROUTE SUMMARY METRICS (5-COL CARDS) ---

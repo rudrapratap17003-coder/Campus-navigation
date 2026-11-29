@@ -433,7 +433,13 @@ with col_controls:
             help="Strictly avoids stairs and utilizes elevator vertical connections.",
         )
 
-    calculate_btn = st.button("🚀 Calculate 3D Route", type="primary", width="stretch")
+    calculate_btn = st.button(
+        "🚀 START CALCULATING",
+        type="primary",
+        width="stretch",
+        key="btn_start_calculating",
+        help="Calculate route using the campus navigation engine and enter First-Person 3D view automatically.",
+    )
 
     # Phase 18: Bookmark Destination & Saved Places
     if current_user and db_manager and hasattr(db_manager, "save_place"):
@@ -502,10 +508,22 @@ with col_controls:
         or nav_session.algorithm != algo_choice.lower()
     )
 
-    if session_needs_update and nav_session.state in (
-        NavigationState.IDLE,
-        NavigationState.ROUTE_PREVIEW,
-        NavigationState.NO_ACCESSIBLE_ROUTE,
+    if (
+        not calculate_btn
+        and nav_session.origin_id is not None
+        and (nav_session.origin_id != start_id or nav_session.destination_id != dest_id)
+    ):
+        st.session_state["fpp_auto_enter"] = False
+        st.session_state["fpp_camera_mode"] = "overview"
+        st.session_state["fpp_walkthrough_state"] = "READY_TO_WALK"
+
+    if session_needs_update and (
+        calculate_btn
+        or nav_session.state in (
+            NavigationState.IDLE,
+            NavigationState.ROUTE_PREVIEW,
+            NavigationState.NO_ACCESSIBLE_ROUTE,
+        )
     ):
         nav_session.start_preview(
             origin_id=start_id,
@@ -524,6 +542,11 @@ with col_controls:
                 "wheelchair": bool(wheelchair_only),
             }
             st.session_state["_map3d_last_route_spec"] = dict(st.session_state["shared_route_spec"])
+            if nav_session.route and nav_session.route.success:
+                st.session_state["fpp_auto_enter"] = True
+                st.session_state["fpp_camera_mode"] = "first_person"
+                st.session_state["fpp_walkthrough_state"] = "READY_TO_WALK"
+                st.session_state["sync_focus_requested"] = False
 
     # Real-Time Obstacle Detection & Automatic Rerouting
     if nav_session.state in (NavigationState.NAVIGATING, NavigationState.PAUSED):
@@ -535,12 +558,16 @@ with col_controls:
 
     # Real-Time Wayfinding Session Controller
     st.markdown("---")
-    st.markdown("##### 🚶 Real-Time Wayfinding Controller")
+    st.markdown("##### 🚶 Real-Time Wayfinding & First-Person Controller")
 
     if nav_session.state in (NavigationState.IDLE, NavigationState.ROUTE_PREVIEW):
-        if st.button("🚀 Start Live Navigation", type="primary", width="stretch", key="btn_start_nav"):
+        if st.button("🚶 Start Walking / Live Navigation", type="primary", width="stretch", key="btn_start_nav"):
             nav_session.user_id = current_user_id
             nav_session.start_navigation(db_manager=db_manager)
+            st.session_state["fpp_auto_enter"] = True
+            st.session_state["fpp_camera_mode"] = "first_person"
+            st.session_state["fpp_walkthrough_state"] = "WALKING"
+            st.session_state["sync_focus_requested"] = False
             st.rerun()
     elif nav_session.state == NavigationState.NAVIGATING:
         c1, c2, c3 = st.columns([1, 1, 1])
@@ -548,6 +575,7 @@ with col_controls:
             if st.button("⏸️ Pause", width="stretch", key="btn_pause_nav"):
                 nav_session.pause_navigation()
                 nav_session.persist_session_state(db_manager)
+                st.session_state["fpp_walkthrough_state"] = "PAUSED"
                 st.rerun()
         with c2:
             if st.button("⏭️ Next Step", width="stretch", key="btn_step_nav"):
@@ -556,6 +584,9 @@ with col_controls:
         with c3:
             if st.button("⏹️ Cancel", width="stretch", key="btn_cancel_nav"):
                 nav_session.cancel_navigation(db_manager=db_manager)
+                st.session_state["fpp_auto_enter"] = False
+                st.session_state["fpp_camera_mode"] = "overview"
+                st.session_state["fpp_walkthrough_state"] = "ENDED"
                 st.rerun()
     elif nav_session.state in (NavigationState.PAUSED, NavigationState.FLOOR_TRANSITION):
         c1, c2, c3 = st.columns([1, 1, 1])
@@ -563,6 +594,7 @@ with col_controls:
             if st.button("▶️ Resume", type="primary", width="stretch", key="btn_resume_nav"):
                 nav_session.resume_navigation()
                 nav_session.persist_session_state(db_manager)
+                st.session_state["fpp_walkthrough_state"] = "WALKING"
                 st.rerun()
         with c2:
             if st.button("⏭️ Next Step", width="stretch", key="btn_step_nav_p"):
@@ -572,11 +604,17 @@ with col_controls:
             if st.button("🔄 Restart", width="stretch", key="btn_restart_nav"):
                 nav_session.restart_navigation()
                 nav_session.persist_session_state(db_manager)
+                st.session_state["fpp_auto_enter"] = True
+                st.session_state["fpp_camera_mode"] = "first_person"
+                st.session_state["fpp_walkthrough_state"] = "WALKING"
                 st.rerun()
     elif nav_session.state == NavigationState.ARRIVED:
         st.success("🎉 You have arrived at your destination!")
         if st.button("🔄 Start New Navigation", type="primary", width="stretch", key="btn_arrived_new"):
             nav_session.restart_navigation()
+            st.session_state["fpp_auto_enter"] = True
+            st.session_state["fpp_camera_mode"] = "first_person"
+            st.session_state["fpp_walkthrough_state"] = "WALKING"
             st.rerun()
     elif nav_session.state == NavigationState.NO_ACCESSIBLE_ROUTE:
         st.warning("⚠️ No accessible route currently available.")
@@ -704,6 +742,25 @@ with col_controls:
 
 # Build authoritative scene payload based on model choice
 if is_jain_twin:
+    live_nav_3d = st.session_state.get("phase19_live_nav")
+    has_real_live_fix = bool(
+        isinstance(live_nav_3d, dict)
+        and live_nav_3d.get("active")
+        and isinstance(live_nav_3d.get("fix"), dict)
+        and not live_nav_3d["fix"].get("is_simulated", live_nav_3d["fix"].get("simulated", False))
+        and live_nav_3d["fix"].get("source_type") in ("gps", "qr_checkpoint")
+    )
+    fpp_walk_state_resolved = (
+        "WALKING"
+        if nav_session.state == NavigationState.NAVIGATING
+        else ("PAUSED" if nav_session.state == NavigationState.PAUSED else st.session_state.get("fpp_walkthrough_state", "READY_TO_WALK"))
+    )
+    fpp_cfg_payload = {
+        "auto_enter_fpp": bool(st.session_state.get("fpp_auto_enter", False)),
+        "initial_camera_mode": st.session_state.get("fpp_camera_mode", "overview"),
+        "walkthrough_state": fpp_walk_state_resolved,
+        "position_mode": "LIVE_POSITIONING" if has_real_live_fix and not st.session_state.get("fpp_auto_enter") else "SIMULATED_WALKTHROUGH",
+    }
     scene_payload = build_jain_digital_twin_payload(
         campus_map=active_cmap,
         route_finder=active_rf,
@@ -718,7 +775,8 @@ if is_jain_twin:
         reduced_motion=pref_reduced_motion,
         focus_target_id=st.session_state.get("selected_campus_target"),
         explicit_focus=bool(st.session_state.pop("sync_focus_requested", False)),
-        live_nav_state=st.session_state.get("phase19_live_nav"),
+        live_nav_state=live_nav_3d,
+        fpp_config=fpp_cfg_payload,
     )
     route_data = scene_payload.get("active_route")
     route_comparison = scene_payload.get("route_comparison")

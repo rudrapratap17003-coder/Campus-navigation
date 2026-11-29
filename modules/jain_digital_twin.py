@@ -45,6 +45,12 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from modules.campus_architecture import get_phase18_architecture_js, get_phase18_architecture_spec
 from modules.campus_map import CampusMap, invalidate_cache
+from modules.first_person_navigation import (
+    build_first_person_route_plan,
+    get_first_person_hud_css,
+    get_first_person_hud_html,
+    get_first_person_threejs_code,
+)
 from modules.navigation_instructions import compute_bearing_and_cardinal
 from modules.obstacle_manager import ObstacleManager
 from modules.route_finder import RouteFinder, RouteResult
@@ -471,6 +477,7 @@ def build_jain_digital_twin_payload(
     focus_target_id: Optional[str] = None,
     explicit_focus: bool = False,
     live_nav_state: Optional[Dict[str, Any]] = None,
+    fpp_config: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Assemble complete consolidated JSON payload for JAIN Global Campus and FET 5-Floor Twin."""
     from modules.campus_expansion import load_campus_expansion_bundle
@@ -535,6 +542,18 @@ def build_jain_digital_twin_payload(
             fix_copy["y_elev"] = float(FLOOR_ELEVATIONS.get(fix_fl, 0.5))
             live_nav_payload["fix"] = fix_copy
 
+    fpp_cfg = fpp_config if isinstance(fpp_config, dict) else {}
+    fpp_plan = build_first_person_route_plan(
+        campus_map=campus_map,
+        active_route=active_route,
+        floor_elevations=FLOOR_ELEVATIONS,
+        auto_enter_fpp=bool(fpp_cfg.get("auto_enter_fpp", False)),
+        initial_camera_mode=str(fpp_cfg.get("initial_camera_mode", "overview")),
+        walkthrough_state=str(fpp_cfg.get("walkthrough_state", "READY_TO_WALK")),
+        position_mode=str(fpp_cfg.get("position_mode", "SIMULATED_WALKTHROUGH")),
+        reduced_motion=bool(reduced_motion),
+    )
+
     payload = {
         "metadata": {
             "name": "JAIN Global Campus 3D Digital Twin",
@@ -551,6 +570,7 @@ def build_jain_digital_twin_payload(
             "explicit_focus": bool(explicit_focus),
             "has_active_route": bool(active_route and active_route.get("success")),
             "has_live_navigation": bool(live_nav_payload and (live_nav_payload.get("active") or live_nav_payload.get("fix"))),
+            "has_first_person_nav": bool(fpp_plan.get("enabled")),
             "reduced_motion": bool(reduced_motion),
         },
         "buildings": buildings,
@@ -564,6 +584,7 @@ def build_jain_digital_twin_payload(
         "active_obstacles": active_obstacles,
         "navigation_session": nav_session_dict,
         "live_navigation": live_nav_payload,
+        "first_person_navigation": fpp_plan,
         "architecture": get_phase18_architecture_spec(campus_map),
     }
 
@@ -1096,6 +1117,18 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       color: #F8FAFC;
       z-index: 100;
     }}
+    body.fpp-ui-active #group-cameras {{
+      display: none;
+    }}
+    body.fpp-ui-immersive .hud-legend {{
+      display: none;
+    }}
+    @media (max-width: 768px) {{
+      body.fpp-ui-active .hud-bar-top {{
+        display: none;
+      }}
+    }}
+/*__FIRST_PERSON_CSS__*/
   </style>
 </head>
 <body>
@@ -1141,6 +1174,8 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         <button class="hud-btn" id="btn-cam-canteen-dining" title="Focus on Canteen Dining Area & Seating Aisles">Dining</button>
         <button class="hud-btn" id="btn-cam-canteen-counter" title="Focus on Canteen Food Serving Counter & Kitchen Bay">Counter</button>
         <button class="hud-btn" id="btn-cam-selected" title="Focus Camera on Selected Facility">Selected</button>
+        <button class="hud-btn" id="btn-cam-fpp" title="First-Person Walking Perspective (1.68 m Eye Height)">👁️ First Person</button>
+        <button class="hud-btn" id="btn-cam-tpp" title="Third-Person Chasing Camera">🧍 Third Person</button>
         <button class="hud-btn" id="btn-cam-follow-user" title="Follow Confirmed Live User Position">📍 Follow User</button>
         <button class="hud-btn" id="btn-cam-follow-route" title="Follow Active Navigation Route">🧭 Follow Route</button>
         <button class="hud-btn" id="btn-cam-dest" title="Focus Route Destination">🎯 Dest View</button>
@@ -1255,6 +1290,8 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         </div>
       </div>
     </div>
+
+<!--__FIRST_PERSON_HUD__-->
 
     <div id="canteen-audit-pill" class="canteen-audit-pill">🍽️ Canteen Interior: APPROXIMATE · 1:14 Ramp &amp; Doors: UNVERIFIED Physical Audit</div>
     <div id="hover-tooltip"></div>
@@ -2429,11 +2466,22 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 
         allLabelSprites.forEach(sprite => {{
           const u = sprite.userData;
+          const isImmersiveCam = document.body.classList.contains('fpp-ui-immersive');
+          const spriteDistCam = sprite.position.distanceTo(camera.position);
 
-          // Priority 1: Selected target, route origin, route destination ALWAYS stay visible!
+          if (isImmersiveCam && spriteDistCam < 16.5) {{
+            sprite.visible = false;
+            return;
+          }}
+
+          // Priority 1: Selected target, route origin, route destination ALWAYS stay visible (outside close FPP lens bubble)!
           if (u.isSelected || u.isOrigin || u.isDest) {{
             sprite.visible = true;
-            sprite.scale.set(6.8, 1.7, 1);
+            if (isImmersiveCam) {{
+              sprite.scale.set(4.6, 1.15, 1);
+            }} else {{
+              sprite.scale.set(6.8, 1.7, 1);
+            }}
             return;
           }}
 
@@ -2557,6 +2605,8 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       let navAvatarGroup = null;
       let navRingMesh = null;
       let navConeMesh = null;
+      let routeStartPinMesh = null;
+      let routeDestPinMesh = null;
       let isRouteAnimating = true;
       let isCameraFollowingNav = false;
       const speedOptions = [1.0, 1.5, 2.0, 0.5];
@@ -2701,6 +2751,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           color: 0x35D99A, emissive: 0x16A36A, emissiveIntensity: 0.8
         }}));
         startPin.position.set(startPt.x, startPt.y + 1.8, startPt.z);
+        routeStartPinMesh = startPin;
         routeStaticGroup.add(startPin);
 
         // 4. Destination Target Beacon
@@ -2709,6 +2760,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           color: 0xEF4444, emissive: 0xB91C1C, emissiveIntensity: 0.85
         }}));
         destPin.position.set(destPt.x, destPt.y + 1.5, destPt.z);
+        routeDestPinMesh = destPin;
         routeStaticGroup.add(destPin);
       }}
 
@@ -3292,7 +3344,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 
       // Subtle pre-highlight & initial framing from synchronized 2D/Explorer target if set
       const initFocusId = DATA.config && (DATA.config.focus_target_id || DATA.config.selected_location_id);
-      const isExplicitFocus = !!(DATA.config && DATA.config.explicit_focus);
+      const isExplicitFocus = !!(DATA.config && DATA.config.explicit_focus) && !(DATA.first_person_navigation && DATA.first_person_navigation.auto_enter_fpp);
       if (initFocusId && locationMeshMap[initFocusId]) {{
         selectedNode = locationMeshMap[initFocusId];
         updateSelectionHalo();
@@ -3342,6 +3394,19 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         if (!targetBtn || !targetBtn.parentElement) return;
         targetBtn.parentElement.querySelectorAll('.hud-btn').forEach(b => b.classList.remove('active'));
         targetBtn.classList.add('active');
+        if (typeof fppState !== 'undefined' && targetBtn.id && !['btn-cam-fpp', 'btn-cam-tpp', 'btn-cam-follow-route'].includes(targetBtn.id)) {{
+          if (fppState.mode === 'first_person' || fppState.mode === 'third_person') {{
+            fppState.mode = 'overview';
+            controls.enabled = true;
+            if (camera.fov !== fppState.defaultFov) {{
+              camera.fov = fppState.defaultFov;
+              camera.updateProjectionMatrix();
+            }}
+            if (typeof fppHud !== 'undefined' && fppHud) fppHud.classList.remove('visible');
+            if (typeof navigatorRig !== 'undefined' && navigatorRig.fpHandsGroup) navigatorRig.fpHandsGroup.visible = false;
+            if (typeof navigatorRig !== 'undefined' && navigatorRig.bodyGroup) navigatorRig.bodyGroup.visible = fppTrackRaw.length > 1;
+          }}
+        }}
         if (typeof canteenAuditPill !== 'undefined' && canteenAuditPill && targetBtn.id && !targetBtn.id.includes('canteen')) {{
           canteenAuditPill.style.display = 'none';
           if (typeof canteenCutawayActive !== 'undefined' && canteenCutawayActive && typeof toggleCanteenCutaway === 'function') {{
@@ -3860,15 +3925,23 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       }}
       window.addEventListener('resize', onWindowResize);
 
+/*__FIRST_PERSON_JS__*/
+
       const clock = new THREE.Clock();
 
       function animate() {{
         requestAnimationFrame(animate);
-        const delta = clock.getDelta();
-        controls.update();
-        clampCameraBounds(camera, controls);
+        const delta = Math.min(0.08, clock.getDelta());
+        const isOrbitCam = (typeof fppState === 'undefined') || (fppState.mode !== 'first_person' && fppState.mode !== 'third_person');
+        if (isOrbitCam) {{
+          controls.update();
+          clampCameraBounds(camera, controls);
+        }}
 
         const time = clock.getElapsedTime();
+        if (typeof updateFppPerFrame === 'function') {{
+          updateFppPerFrame(delta, time);
+        }}
 
         // Smooth architectural door open/close swing animation
         if (Math.abs(targetDoorsOpen - doorsOpenProgress) > 0.004) {{
@@ -4002,4 +4075,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 </body>
 </html>"""
     html_code = html_code.replace("/*__PHASE18_ARCH_HELPERS__*/", get_phase18_architecture_js())
+    html_code = html_code.replace("/*__FIRST_PERSON_CSS__*/", get_first_person_hud_css())
+    html_code = html_code.replace("<!--__FIRST_PERSON_HUD__-->", get_first_person_hud_html())
+    html_code = html_code.replace("/*__FIRST_PERSON_JS__*/", get_first_person_threejs_code())
     return html_code

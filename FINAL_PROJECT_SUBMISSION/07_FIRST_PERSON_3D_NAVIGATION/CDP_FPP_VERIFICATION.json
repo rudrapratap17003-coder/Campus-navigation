@@ -1,0 +1,503 @@
+{
+  "base_url": "http://127.0.0.1:8501",
+  "screenshot_count": 18,
+  "unique_md5_count": 18,
+  "console_errors": [],
+  "exceptions": [],
+  "responsive_checks": [
+    {
+      "viewport": "1366x768",
+      "clientWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "768x1024",
+      "clientWidth": 768,
+      "scrollWidth": 768,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "360x800",
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "390x844",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0
+    }
+  ],
+  "states_log": {
+    "01_overview": {
+      "mode": "overview",
+      "walkState": "READY_TO_WALK",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 45,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 28.48,
+        "y": 169.76,
+        "z": 195
+      },
+      "navPos": {
+        "x": 20,
+        "y": 0.12,
+        "z": 140
+      },
+      "yaw": 0.616,
+      "distTraveledM": 0,
+      "totalDistM": 204.74,
+      "trackPointCount": 11,
+      "hudVisible": false,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "navigatorBodyVisible": true,
+      "shadowDiscVisible": true
+    },
+    "calc_clicked": true,
+    "03_auto_fpp": null,
+    "16_walking_active": {
+      "mode": "first_person",
+      "walkState": "WALKING",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 23.21,
+        "y": 1.77,
+        "z": 114.3
+      },
+      "navPos": {
+        "x": 23.21,
+        "y": 0.12,
+        "z": 114.3
+      },
+      "yaw": -0.124,
+      "distTraveledM": 25.9,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
+    "15_paused": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 23.39,
+        "y": 1.8,
+        "z": 112.85
+      },
+      "navPos": {
+        "x": 23.39,
+        "y": 0.12,
+        "z": 112.85
+      },
+      "yaw": -0.124,
+      "distTraveledM": 27.36,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
+    "12_tpp": {
+      "mode": "third_person",
+      "walkState": "WALKING",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 58,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 26.63,
+        "y": 4.26,
+        "z": 87
+      },
+      "navPos": {
+        "x": 27.83,
+        "y": 0.12,
+        "z": 77.37
+      },
+      "yaw": -0.124,
+      "distTraveledM": 63.12,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "navigatorBodyVisible": true,
+      "shadowDiscVisible": true
+    },
+    "13_follow_route": {
+      "mode": "follow_route",
+      "walkState": "WALKING",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 45,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 42.64,
+        "y": 20.23,
+        "z": 96.96
+      },
+      "navPos": {
+        "x": 28.06,
+        "y": 0.12,
+        "z": 75.53
+      },
+      "yaw": -0.124,
+      "distTraveledM": 64.98,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "navigatorBodyVisible": true,
+      "shadowDiscVisible": true
+    },
+    "14_junction": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 36.66,
+        "y": 1.81,
+        "z": 55.28
+      },
+      "navPos": {
+        "x": 36.66,
+        "y": 0.13,
+        "z": 55.28
+      },
+      "yaw": -0.954,
+      "distTraveledM": 88.78,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
+    "08_canteen_entrance": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 65,
+        "y": 1.93,
+        "z": 36.2
+      },
+      "navPos": {
+        "x": 65,
+        "y": 0.25,
+        "z": 36.2
+      },
+      "yaw": 0,
+      "distTraveledM": 88.78,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
+    "09_canteen_interior": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 65,
+        "y": 2.04,
+        "z": 27.2
+      },
+      "navPos": {
+        "x": 65,
+        "y": 0.36,
+        "z": 27.2
+      },
+      "yaw": 0,
+      "distTraveledM": 88.78,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
+    "11_food_counter": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 65,
+        "y": 2.04,
+        "z": 20.5
+      },
+      "navPos": {
+        "x": 65,
+        "y": 0.36,
+        "z": 20.5
+      },
+      "yaw": 0,
+      "distTraveledM": 88.78,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
+    "17_arrived": {
+      "mode": "first_person",
+      "walkState": "ARRIVED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 65,
+        "y": 2.04,
+        "z": 20
+      },
+      "navPos": {
+        "x": 65,
+        "y": 0.36,
+        "z": 20
+      },
+      "yaw": 0,
+      "distTraveledM": 138.72,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": true,
+      "canteenOpenDoors": true,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
+    "04_fet_calc": {
+      "mode": "first_person",
+      "walkState": "READY_TO_WALK",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 20,
+        "y": 1.8,
+        "z": 140
+      },
+      "navPos": {
+        "x": 20,
+        "y": 0.12,
+        "z": 140
+      },
+      "yaw": 0.616,
+      "distTraveledM": 0,
+      "totalDistM": 192.74,
+      "trackPointCount": 9,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
+    "06_fet_2f_corridor": {
+      "mode": "first_person",
+      "walkState": "READY_TO_WALK",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": -14.38,
+        "y": 14.3,
+        "z": 8.57
+      },
+      "navPos": {
+        "x": -14.38,
+        "y": 12.62,
+        "z": 8.57
+      },
+      "yaw": 0.727,
+      "distTraveledM": 169.61,
+      "totalDistM": 192.74,
+      "trackPointCount": 9,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
+    "07_fet_elevator": {
+      "mode": "first_person",
+      "walkState": "READY_TO_WALK",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": -6,
+        "y": 8.61,
+        "z": 18
+      },
+      "navPos": {
+        "x": -6,
+        "y": 6.93,
+        "z": 18
+      },
+      "yaw": 0.15,
+      "distTraveledM": 151.3,
+      "totalDistM": 192.74,
+      "trackPointCount": 9,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    }
+  },
+  "screenshots": [
+    {
+      "filename": "01_normal_campus_overview.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 628880,
+      "md5": "f2fdbadf3ef174c47495e93c41b584ba"
+    },
+    {
+      "filename": "02_route_calculated.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 516992,
+      "md5": "f579a7287daab10d23ef10fea3d048ea"
+    },
+    {
+      "filename": "03_automatic_fpp_transition.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 549370,
+      "md5": "d96e2693e189f20f97aff607bfefd137"
+    },
+    {
+      "filename": "04_fpp_fet_exterior_view.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 555891,
+      "md5": "89a84fedc34a414c13f68cac393d2832"
+    },
+    {
+      "filename": "05_fpp_fet_entrance.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 536088,
+      "md5": "ae3256c217a50db0e03f66bc021e0c17"
+    },
+    {
+      "filename": "06_fpp_fet_corridor_view.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 564887,
+      "md5": "a9ef279f481a0737a512e7ae9dca7638"
+    },
+    {
+      "filename": "07_fpp_elevator_transition.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 535655,
+      "md5": "e8ad74ee040567d56a81d73c0850bc72"
+    },
+    {
+      "filename": "08_fpp_canteen_entrance.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 523363,
+      "md5": "1702360a4af5e7a3c4db9ba8818c10a0"
+    },
+    {
+      "filename": "09_fpp_canteen_interior.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 579208,
+      "md5": "98144a368d6a8ef3e83b6c2e97dd2d32"
+    },
+    {
+      "filename": "10_fpp_dining_tables_chairs.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 575131,
+      "md5": "b5ad62511cb8176d986ef00a2c44b00f"
+    },
+    {
+      "filename": "11_fpp_food_counter_view.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 524358,
+      "md5": "0183d638ea5263d982a453f9cb938512"
+    },
+    {
+      "filename": "12_third_person_walking_view.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 585435,
+      "md5": "532190b436dec6ef260ffa95051ad7d0"
+    },
+    {
+      "filename": "13_follow_route_view.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 608870,
+      "md5": "5b0db927361e31c5222e7a372b2ad0c8"
+    },
+    {
+      "filename": "14_junction_turning_camera.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 641084,
+      "md5": "e377c0b2aa113d7ab4a0a69bd154c520"
+    },
+    {
+      "filename": "15_paused_navigation.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 576863,
+      "md5": "767a34a8eebdfd259d61f57392127402"
+    },
+    {
+      "filename": "16_resumed_navigation.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 579047,
+      "md5": "3188ad5571ee8c3bcf15594fbb3639cd"
+    },
+    {
+      "filename": "17_destination_arrival.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 527941,
+      "md5": "9ac261307ba0eefec9c3745a214eb445"
+    },
+    {
+      "filename": "18_mobile_first_person_view.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 107116,
+      "md5": "70ac0bc667512406c193df408e0d4bea"
+    }
+  ]
+}
