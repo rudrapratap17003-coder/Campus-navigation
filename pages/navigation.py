@@ -9,7 +9,11 @@ from typing import Any, Dict
 import streamlit as st
 
 from modules.accessibility import AccessibilityEngine
-from modules.campus_expansion import load_expanded_campus_map
+from modules.campus_expansion import (
+    find_matching_dropdown_label,
+    load_expanded_campus_map,
+    resolve_sync_target_ids,
+)
 from modules.destination_search import search_destinations
 from modules.route_finder import RouteFinder
 from modules.ui_theme import (
@@ -130,6 +134,23 @@ with st.container(border=True):
         else:
             st.caption("ℹ️ No exact keyword matches found.")
 
+    if is_jain:
+        prefill_id = st.session_state.pop("nav_prefill_dest", None)
+        shared_spec = st.session_state.get("shared_route_spec")
+        if prefill_id:
+            res_p = resolve_sync_target_ids(prefill_id, cmap)
+            lbl_p = find_matching_dropdown_label(res_p["location_id"], loc_labels)
+            if lbl_p:
+                st.session_state["nav_dest_loc_select"] = lbl_p
+        elif isinstance(shared_spec, dict) and shared_spec != st.session_state.get("_nav_last_synced_route"):
+            lbl_s = find_matching_dropdown_label(shared_spec.get("start_id"), loc_labels)
+            lbl_d = find_matching_dropdown_label(shared_spec.get("dest_id"), loc_labels)
+            if lbl_s:
+                st.session_state["nav_start_loc_select"] = lbl_s
+            if lbl_d:
+                st.session_state["nav_dest_loc_select"] = lbl_d
+            st.session_state["_nav_last_synced_route"] = dict(shared_spec)
+
     c1, c2 = st.columns(2)
 
     with c1:
@@ -153,11 +174,9 @@ with st.container(border=True):
             st.markdown(f"<div style='font-size: 12px; color: #35D99A; margin-top: 28px;'><b>Selected Target:</b> {matched_dest_id}</div>", unsafe_allow_html=True)
         else:
             default_dest_idx = min(len(loc_labels) - 1, 13)
-            prefill_id = st.session_state.pop("nav_prefill_dest", None) if is_jain else None
             if is_jain:
-                target_match = prefill_id or "FET_4F_HPC_CLUSTER"
                 for idx, label in enumerate(loc_labels):
-                    if f"({target_match})" in label:
+                    if "(FET_4F_HPC_CLUSTER)" in label:
                         default_dest_idx = idx
                         break
             dest_label = st.selectbox(
@@ -222,6 +241,18 @@ if calculate_btn:
                     "a strictly step-free route may be impossible. Check Obstacle Reports or uncheck wheelchair restriction to view emergency stairs."
                 )
         else:
+            if is_jain:
+                st.session_state["shared_route_spec"] = {
+                    "start_id": source_id,
+                    "dest_id": dest_id,
+                    "algorithm": algo_key,
+                    "optimize_for": opt_key,
+                    "wheelchair": bool(wheelchair_mode),
+                }
+                st.session_state["selected_campus_target"] = dest_id
+                st.session_state["sync_focus_requested"] = True
+                st.session_state["_nav_last_synced_route"] = dict(st.session_state["shared_route_spec"])
+
             acc_eval = acc_engine.evaluate_route_accessibility(route_result)
             start_info = cmap.get_location(source_id) or {}
             dest_info = cmap.get_location(dest_id) or {}
@@ -247,6 +278,15 @@ if calculate_btn:
                 f"Optimal route computed via **{algorithm}** from **{start_info.get('name', source_id)}** "
                 f"to **{dest_info.get('name', dest_id)}**."
             )
+            nav_sync1, nav_sync2 = st.columns(2)
+            with nav_sync1:
+                if st.button("🗺️ Visualize Synced Route in 2D Map", key="nav_sync_open_2d", width="stretch"):
+                    st.session_state["sync_focus_requested"] = True
+                    st.switch_page("pages/campus_map.py")
+            with nav_sync2:
+                if st.button("🏢 Visualize Synced Route in 3D Twin", key="nav_sync_open_3d", width="stretch"):
+                    st.session_state["sync_focus_requested"] = True
+                    st.switch_page("pages/3d_campus_map.py")
 
             # --- ROUTE SUMMARY METRICS (5-COL CARDS) ---
             m1, m2, m3, m4, m5 = st.columns(5)

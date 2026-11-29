@@ -217,14 +217,25 @@ else:
                     with b_act1:
                         if st.button("🗺️ 2D Map", key=f"dir_2d_{bld['id']}", width="stretch"):
                             st.session_state["selected_campus_target"] = bld["id"]
+                            st.session_state["sync_focus_requested"] = True
                             st.switch_page("pages/campus_map.py")
                     with b_act2:
                         if st.button("🏢 3D Twin", key=f"dir_3d_{bld['id']}", width="stretch"):
                             st.session_state["selected_campus_target"] = bld["id"]
+                            st.session_state["sync_focus_requested"] = True
                             st.switch_page("pages/3d_campus_map.py")
                     with b_act3:
                         if st.button("🧭 Route", key=f"dir_nav_{bld['id']}", width="stretch"):
-                            st.session_state["nav_prefill_dest"] = bld.get("primary_node_id")
+                            target_nid = bld.get("primary_node_id")
+                            st.session_state["nav_prefill_dest"] = target_nid
+                            st.session_state["selected_campus_target"] = bld["id"]
+                            if target_nid:
+                                st.session_state["shared_route_spec"] = {
+                                    "start_id": "OUT_GATE_MAIN",
+                                    "dest_id": target_nid,
+                                    "algorithm": "dijkstra",
+                                    "wheelchair": True,
+                                }
                             st.switch_page("pages/navigation.py")
 
 st.markdown("---")
@@ -273,16 +284,25 @@ if filtered_matches:
         st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
         if st.button("🗺️ 2D Map", key="dir_jump_2d", width="stretch"):
             st.session_state["selected_campus_target"] = chosen_id
+            st.session_state["sync_focus_requested"] = True
             st.switch_page("pages/campus_map.py")
     with q_col3:
         st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
         if st.button("🏢 3D Twin", key="dir_jump_3d", width="stretch"):
             st.session_state["selected_campus_target"] = chosen_id
+            st.session_state["sync_focus_requested"] = True
             st.switch_page("pages/3d_campus_map.py")
     with q_col4:
         st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
         if st.button("🧭 Navigate", key="dir_jump_nav", width="stretch", type="primary"):
             st.session_state["nav_prefill_dest"] = chosen_id
+            st.session_state["selected_campus_target"] = chosen_id
+            st.session_state["shared_route_spec"] = {
+                "start_id": "OUT_GATE_MAIN",
+                "dest_id": chosen_id,
+                "algorithm": "dijkstra",
+                "wheelchair": True,
+            }
             st.switch_page("pages/navigation.py")
 else:
     st.warning("No destinations match the selected query, level, and accessibility filters.")

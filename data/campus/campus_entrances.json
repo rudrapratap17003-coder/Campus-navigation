@@ -33,8 +33,9 @@
       "building_id": "BLD_DINING",
       "name": "SBMJCE Dining Complex Entry Plaza",
       "wheelchair_accessible": true,
-      "entrance_type": "level_entry",
-      "features": ["Flush Terrace Entry", "Shaded Porch"]
+      "entrance_type": "level_entry_with_schematic_ramp",
+      "features": ["Flush Terrace Entry", "Shaded Porch", "Double Entrance Doors", "1:14 Schematic Access Ramp"],
+      "physical_audit_status": "UNVERIFIED — Physical slope & door width pending on-site measurement"
     },
     {
       "id": "ENT_HOSTEL",

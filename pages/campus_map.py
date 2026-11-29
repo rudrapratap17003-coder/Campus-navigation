@@ -14,9 +14,11 @@ import streamlit as st
 from modules.accessibility import AccessibilityEngine
 from modules.campus_expansion import (
     MAP_LAYER_CATALOG,
+    find_matching_dropdown_label,
     get_building_details,
     get_campus_buildings,
     load_expanded_campus_map,
+    resolve_sync_target_ids,
 )
 from modules.campus_map import CampusMap
 from modules.destination_search import get_search_suggestions, search_destinations
@@ -96,6 +98,7 @@ is_jain = "JAIN" in campus_model_choice
 with c_env2:
     st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
     if st.button("🏢 Open in 3D Campus Digital Twin", width="stretch", help="Open the 3D WebGL Digital Twin synchronized to your current selection"):
+        st.session_state["sync_focus_requested"] = True
         st.switch_page("pages/3d_campus_map.py")
 
 # Load appropriate CampusMap, RouteFinder, and AccessibilityEngine from Single Source of Truth
@@ -118,6 +121,69 @@ def format_loc_option(loc: Dict[str, Any]) -> str:
 
 loc_label_to_id = {format_loc_option(loc): loc["id"] for loc in all_locations}
 loc_labels = list(loc_label_to_id.keys())
+
+# Pre-widget Phase 18 Two-Way Synchronization (Explorer / Navigation / 3D Map <-> 2D Map)
+buildings_list = get_campus_buildings(cmap) if is_jain else []
+bld_options = ["All Buildings (Fit Full Campus)"] + [
+    f"{b['short_label']} [{b['id']}]" for b in buildings_list
+]
+floor_options_jain = [
+    "🌳 Complete Campus Overview (Outdoor & Buildings)",
+    "All Campus & 5 FET Floors (Combined)",
+    "Level 0 — FET Ground Floor",
+    "Level 1 — FET First Floor",
+    "Level 2 — FET Second Floor",
+    "Level 3 — FET Third Floor",
+    "Level 4 — FET Fourth Floor (HPC)",
+]
+if is_jain:
+    incoming_target = st.session_state.get("selected_campus_target")
+    if incoming_target and incoming_target != st.session_state.get("_map2d_last_synced_target"):
+        resolved_tgt = resolve_sync_target_ids(incoming_target, cmap)
+        loc_lbl_match = find_matching_dropdown_label(resolved_tgt.get("location_id"), loc_labels)
+        if loc_lbl_match:
+            st.session_state["inspect_loc_selector"] = loc_lbl_match
+            st.session_state["_map2d_prev_inspect_lbl"] = loc_lbl_match
+        bld_lbl_match = find_matching_dropdown_label(resolved_tgt.get("building_id"), bld_options)
+        if bld_lbl_match:
+            st.session_state["campus_map_building_focus"] = bld_lbl_match
+            st.session_state["_map2d_prev_bld_sel"] = bld_lbl_match
+        else:
+            st.session_state["campus_map_building_focus"] = bld_options[0]
+            st.session_state["_map2d_prev_bld_sel"] = bld_options[0]
+        res_loc_obj = cmap.get_location(resolved_tgt.get("location_id") or "")
+        if res_loc_obj and int(res_loc_obj.get("floor", -1)) >= 0:
+            fl_idx = int(res_loc_obj.get("floor", 0))
+            if 0 <= fl_idx <= 4:
+                st.session_state["jain_floor_filter_radio"] = floor_options_jain[fl_idx + 2]
+        st.session_state["_map2d_last_synced_target"] = incoming_target
+
+    shared_route_2d = st.session_state.get("shared_route_spec")
+    if isinstance(shared_route_2d, dict) and shared_route_2d != st.session_state.get("_map2d_last_route_spec"):
+        s_lbl = find_matching_dropdown_label(shared_route_2d.get("start_id"), loc_labels)
+        d_lbl = find_matching_dropdown_label(shared_route_2d.get("dest_id"), loc_labels)
+        if s_lbl:
+            st.session_state["map_start_loc"] = s_lbl
+        if d_lbl:
+            st.session_state["map_dest_loc"] = d_lbl
+            st.session_state["map_dest_search_query"] = ""
+        st.session_state["map_algo_choice"] = (
+            "Breadth-First Search (BFS)"
+            if str(shared_route_2d.get("algorithm", "")).lower() == "bfs"
+            else "Dijkstra's Algorithm"
+        )
+        st.session_state["map_wheelchair_check"] = bool(shared_route_2d.get("wheelchair", True))
+        if shared_route_2d.get("start_id") and shared_route_2d.get("dest_id"):
+            sync_res = route_finder.find_route(
+                source=shared_route_2d["start_id"],
+                destination=shared_route_2d["dest_id"],
+                algorithm=str(shared_route_2d.get("algorithm", "dijkstra")).lower(),
+                optimize_for=str(shared_route_2d.get("optimize_for", "distance")).lower(),
+                wheelchair_accessible=bool(shared_route_2d.get("wheelchair", True)),
+            )
+            if sync_res.success:
+                st.session_state.active_map_route = sync_res
+        st.session_state["_map2d_last_route_spec"] = dict(shared_route_2d)
 
 # --- CONTROLS: FLOOR SELECTOR & IN-MAP ROUTE PLANNER ---
 ctrl_c1, ctrl_c2 = st.columns([1.1, 2.0], gap="medium")
@@ -160,10 +226,6 @@ with ctrl_c1:
             floor_filter = None
 
         st.markdown("##### 🏛️ Campus Building / Zone Focus")
-        buildings_list = get_campus_buildings(cmap)
-        bld_options = ["All Buildings (Fit Full Campus)"] + [
-            f"{b['short_label']} [{b['id']}]" for b in buildings_list
-        ]
         selected_bld_str = st.selectbox(
             "Focus Building:",
             options=bld_options,
@@ -173,7 +235,12 @@ with ctrl_c1:
         highlighted_building_id: str | None = None
         if "[" in selected_bld_str and selected_bld_str.endswith("]"):
             highlighted_building_id = selected_bld_str.split("[")[-1].rstrip("]")
-            st.session_state["selected_campus_target"] = highlighted_building_id
+        if selected_bld_str != st.session_state.get("_map2d_prev_bld_sel"):
+            st.session_state["_map2d_prev_bld_sel"] = selected_bld_str
+            if highlighted_building_id:
+                st.session_state["selected_campus_target"] = highlighted_building_id
+                st.session_state["_map2d_last_synced_target"] = None
+                st.rerun()
     else:
         highlighted_building_id = None
         floor_options = ["All Floors (Side-by-Side)"] + [
@@ -319,6 +386,15 @@ if calc_route_click:
         if calc_res.success:
             st.session_state.active_map_route = calc_res
             st.session_state.active_map_route_algo = map_algo
+            if is_jain:
+                st.session_state["shared_route_spec"] = {
+                    "start_id": map_source,
+                    "dest_id": map_dest,
+                    "algorithm": algo_k,
+                    "optimize_for": opt_k,
+                    "wheelchair": bool(map_wheelchair),
+                }
+                st.session_state["_map2d_last_route_spec"] = dict(st.session_state["shared_route_spec"])
         else:
             st.error(f"Route calculation failed: {calc_res.error_message}")
             st.session_state.active_map_route = None
@@ -383,8 +459,10 @@ with inspect_col:
         key="inspect_loc_selector",
     )
     inspected_loc_id = loc_label_to_id[selected_loc_label]
-    if is_jain:
+    if is_jain and selected_loc_label != st.session_state.get("_map2d_prev_inspect_lbl"):
+        st.session_state["_map2d_prev_inspect_lbl"] = selected_loc_label
         st.session_state["selected_campus_target"] = inspected_loc_id
+        st.session_state["_map2d_last_synced_target"] = inspected_loc_id
     loc_data = cmap.get_location(inspected_loc_id) or {}
     loc_acc = acc_engine.check_location_accessibility(inspected_loc_id)
     inspect_target_id = highlighted_building_id or inspected_loc_id

@@ -9,7 +9,8 @@
     {"id": "ACC_WC_1F", "node_id": "FET_1F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET First Floor Accessible Restroom", "specs": "Grab rails, low mirror", "wheelchair_accessible": true},
     {"id": "ACC_WC_2F", "node_id": "FET_2F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET Second Floor Accessible Restroom", "specs": "Grab rails, emergency pull cord", "wheelchair_accessible": true},
     {"id": "ACC_WC_3F", "node_id": "FET_3F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET Third Floor Accessible Restroom", "specs": "Grab rails, support rails", "wheelchair_accessible": true},
-    {"id": "ACC_WC_4F", "node_id": "FET_4F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET Fourth Floor Accessible Restroom", "specs": "Grab rails, tactile signage", "wheelchair_accessible": true}
+    {"id": "ACC_WC_4F", "node_id": "FET_4F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET Fourth Floor Accessible Restroom", "specs": "Grab rails, tactile signage", "wheelchair_accessible": true},
+    {"id": "ACC_DINING_RAMP", "node_id": "OUT_DINING_COMPLEX", "type": "ramp", "name": "SBMJCE Dining Complex Schematic Entry Ramp", "specs": "1:14 schematic slope with dual handrails & landing (UNVERIFIED — physical slope and door width pending audit)", "wheelchair_accessible": true, "verification_status": "UNVERIFIED"}
   ],
   "stepped_barriers": [
     {"node_id": "OUT_FET_FRONT_PORTICO", "reason": "Monumental entrance steps without integrated ramp — wheelchair users are routed via OUT_FET_WEST_RAMP."},

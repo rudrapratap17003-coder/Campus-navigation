@@ -26,7 +26,30 @@
       "description": "Primary 5-floor octagonal annular engineering complex housing labs, lecture halls, library, Dean's suite, seminar/conference halls, and central amphitheater courtyard.",
       "verification_status": "IMAGE_DERIVED",
       "verification_source": "Screenshot 2026-11-21 132059.png + 5 Official FET Evacuation Route Plans",
-      "confidence_level": "High"
+      "confidence_level": "High",
+      "phase18_architecture": {
+        "detail_tier": "flagship_tier_1",
+        "door_inventory": {
+          "main_portico_double_doors": true,
+          "fire_exit_double_doors": ["FET_G_FIRE_EXIT_EAST", "FET_G_FIRE_EXIT_NORTH"],
+          "elevator_bi_parting_doors": 5,
+          "interior_room_doors": "procedural_aligned_corridor_facing",
+          "door_animation_supported": true
+        },
+        "window_inventory": {
+          "divided_curtain_wall_bays": 8,
+          "courtyard_clerestory_bays": 8,
+          "window_frames_and_sills": true
+        },
+        "architectural_elements": [
+          "6-column grand front portico with recessed entrance vestibule",
+          "Continuous stainless stair handrails on all 4 vertical stair cores",
+          "Tempered-glass atrium balustrade railings on floors 1F-4F",
+          "FACULTY OF ENGINEERING & TECHNOLOGY facade signboard",
+          "Instanced recessed corridor ceiling lighting fixtures"
+        ],
+        "verification_note": "Room positions and exit coordinates derived from official FET evacuation plans; procedural door swings and mullions are architectural visualization detail."
+      }
     },
     {
       "id": "BLD_COLOSSEUM",
@@ -129,7 +152,40 @@
       "description": "Multi-bay central student & staff dining hall (Sbmjce Dinning Hall) with skylight roof ridges and south access plaza.",
       "verification_status": "IMAGE_DERIVED",
       "verification_source": "Screenshot 2026-11-21 132418.png, 132358.png",
-      "confidence_level": "Moderate"
+      "confidence_level": "Moderate",
+      "phase18_architecture": {
+        "detail_tier": "featured_interior_tier_2",
+        "exterior_features": [
+          "Shaded colonnade porch & stepped front plaza",
+          "CANTEEN / DINING COMPLEX illuminated signboard",
+          "Wide double glazed entrance doors",
+          "Window bays & sills across perimeter walls",
+          "Toggleable cutaway skylight roof"
+        ],
+        "interior_layout": {
+          "zones": [
+            "Accessible Entry & 1.5m Wheelchair Turning Bay",
+            "Main Dining Seating Area",
+            "Food Serving Counter & Sneeze Guard",
+            "Staff Prep & Kitchen Service Bay",
+            "Waste Sorting Station"
+          ],
+          "dining_tables": 10,
+          "seating_capacity": 40,
+          "exterior_patio_tables": 3,
+          "aisle_width_m": 1.8,
+          "turning_circle_m": 1.5,
+          "menu_board_label": "MENU BOARD (UNVERIFIED PLACEHOLDER)",
+          "contains_unverified_brands": false,
+          "interior_verification": "APPROXIMATE — Conceptual functional zoning modeled for campus usability; verified interior floor plan unavailable."
+        },
+        "accessibility_status": {
+          "wheelchair_ramp_modeled": true,
+          "schematic_slope_ratio": "1:14",
+          "ramp_verification": "UNVERIFIED — Physical ramp slope and clear door width pending field audit",
+          "clear_door_width_cm": null
+        }
+      }
     },
     {
       "id": "BLD_HOSTELS",
@@ -158,7 +214,16 @@
       "description": "Twin multi-storey symmetrical rectangular courtyard dormitory wings east of the playground plaza. Note: Boys'/Girls' wing designation is unlabelled in source aerial imagery.",
       "verification_status": "IMAGE_DERIVED",
       "verification_source": "Screenshot 2026-11-21 132418.png, 132358.png",
-      "confidence_level": "Moderate"
+      "confidence_level": "Moderate",
+      "phase18_architecture": {
+        "detail_tier": "secondary_tier_2",
+        "exterior_features": [
+          "Symmetrical twin courtyard dormitory wings",
+          "Multi-storey glazed window bays & sills",
+          "Covered residential porch & double entrance doors",
+          "RESIDENTIAL HOSTELS wing identification signage"
+        ]
+      }
     },
     {
       "id": "BLD_ADMIN",

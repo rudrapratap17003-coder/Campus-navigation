@@ -440,3 +440,54 @@ def validate_coordinate_consistency(campus_map: Optional[CampusMap] = None) -> D
 def load_baseline_jain_map() -> CampusMap:
     """Explicit alias returning the strict 79-node JAIN Global Campus baseline."""
     return CampusMap(JAIN_BASE_DATA_FILE)
+
+
+def resolve_sync_target_ids(
+    target_id: Optional[str],
+    campus_map: Optional[CampusMap] = None,
+) -> Dict[str, Optional[str]]:
+    """Resolve either a building ID or location ID into canonical synchronized IDs."""
+    if not target_id:
+        return {"target_id": None, "location_id": None, "building_id": None}
+    cmap = campus_map or load_expanded_campus_map()
+    details = get_building_details(str(target_id), cmap)
+    loc = cmap.get_location(str(target_id))
+
+    building_id: Optional[str] = None
+    location_id: Optional[str] = None
+    if details:
+        bid = str(details.get("id", ""))
+        if bid.startswith("BLD_"):
+            building_id = bid
+        location_id = str(details.get("primary_node_id") or target_id)
+    if loc is not None:
+        location_id = loc["id"]
+        if not building_id and loc.get("building_id"):
+            building_id = str(loc.get("building_id"))
+        elif not building_id and int(loc.get("floor", -1)) >= 0:
+            building_id = "BLD_FET"
+
+    return {
+        "target_id": str(target_id),
+        "location_id": location_id,
+        "building_id": building_id,
+    }
+
+
+def find_matching_dropdown_label(
+    token: Optional[str],
+    options: Sequence[str],
+) -> Optional[str]:
+    """Match a canonical ID token cleanly against formatted Streamlit selectbox labels."""
+    if not token or not options:
+        return None
+    clean_tok = str(token).strip()
+    exact_patterns = (f"({clean_tok})", f"[{clean_tok}]")
+    for lbl in options:
+        if any(pat in lbl for pat in exact_patterns):
+            return lbl
+    for lbl in options:
+        if clean_tok in lbl:
+            return lbl
+    return None
+

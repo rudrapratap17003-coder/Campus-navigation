@@ -43,6 +43,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from modules.campus_architecture import get_phase18_architecture_js, get_phase18_architecture_spec
 from modules.campus_map import CampusMap, invalidate_cache
 from modules.navigation_instructions import compute_bearing_and_cardinal
 from modules.obstacle_manager import ObstacleManager
@@ -468,6 +469,7 @@ def build_jain_digital_twin_payload(
     navigation_session: Optional[Any] = None,
     reduced_motion: bool = False,
     focus_target_id: Optional[str] = None,
+    explicit_focus: bool = False,
 ) -> Dict[str, Any]:
     """Assemble complete consolidated JSON payload for JAIN Global Campus and FET 5-Floor Twin."""
     from modules.campus_expansion import load_campus_expansion_bundle
@@ -531,6 +533,7 @@ def build_jain_digital_twin_payload(
             "initial_view_mode": view_mode,
             "selected_location_id": selected_location_id,
             "focus_target_id": focus_target_id or selected_location_id,
+            "explicit_focus": bool(explicit_focus),
             "has_active_route": bool(active_route and active_route.get("success")),
             "reduced_motion": bool(reduced_motion),
         },
@@ -544,6 +547,7 @@ def build_jain_digital_twin_payload(
         "route_comparison": route_comparison,
         "active_obstacles": active_obstacles,
         "navigation_session": nav_session_dict,
+        "architecture": get_phase18_architecture_spec(campus_map),
     }
 
     return payload
@@ -652,22 +656,40 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
     /* Location Inspector Drawer */
     #location-card {{
       position: absolute;
-      top: 94px;
-      right: 16px;
+      top: 96px;
+      right: 14px;
       bottom: auto;
       left: auto;
-      width: 316px;
-      max-width: calc(100% - 32px);
-      background: rgba(13, 31, 24, 0.96);
+      width: 272px;
+      max-width: calc(100% - 28px);
+      max-height: calc(100% - 175px);
+      overflow-y: auto;
+      background: rgba(13, 31, 24, 0.94);
       border: 1px solid rgba(53, 217, 154, 0.4);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       backdrop-filter: blur(12px);
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
       z-index: 15;
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       transform: translateY(0);
       opacity: 1;
+    }}
+    .canteen-audit-pill {{
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      background: rgba(9, 26, 20, 0.9);
+      border: 1px solid rgba(245, 185, 66, 0.65);
+      color: #FDE68A;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 12;
+      display: none;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
     }}
     #location-card.hidden {{
       transform: translateY(20px);
@@ -1035,6 +1057,11 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         z-index: 25;
       }}
     }}
+    @media (max-width: 480px) {{
+      .hud-legend {{
+        display: none;
+      }}
+    }}
     #webgl-fallback {{
       display: none;
       position: absolute;
@@ -1089,18 +1116,30 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         <button class="hud-btn" id="btn-cam-fet" title="Focus on Main 5-Floor FET Building">FET</button>
         <button class="hud-btn" id="btn-cam-hostel" title="Focus on Student Residential Hostels">Hostel</button>
         <button class="hud-btn" id="btn-cam-playground" title="Focus on Sports Playground & Courts">Playground</button>
-        <button class="hud-btn" id="btn-cam-canteen" title="Focus on SBMJCE Dining Hall / Canteen">Canteen</button>
+        <button class="hud-btn" id="btn-cam-canteen" title="Focus on SBMJCE Dining Hall / Canteen Exterior">Canteen</button>
+        <button class="hud-btn" id="btn-cam-canteen-entrance" title="Inspect Canteen Double Entrance Doors & 1:14 Schematic Ramp">Canteen Entry</button>
+        <button class="hud-btn" id="btn-cam-canteen-interior" title="Inspect Canteen Cutaway Interior, Tables & Serving Counter">Canteen Interior</button>
+        <button class="hud-btn" id="btn-cam-canteen-dining" title="Focus on Canteen Dining Area & Seating Aisles">Dining</button>
+        <button class="hud-btn" id="btn-cam-canteen-counter" title="Focus on Canteen Food Serving Counter & Kitchen Bay">Counter</button>
         <button class="hud-btn" id="btn-cam-selected" title="Focus Camera on Selected Facility">Selected</button>
         <button class="hud-btn" id="btn-cam-rotate" title="Toggle Smooth Campus Auto-Rotation">🔄 Rotate</button>
         <button class="hud-btn" id="btn-cam-fit" title="Fit Entire Campus Inside Frame">📐 Fit</button>
         <button class="hud-btn" id="btn-cam-reset" title="Reset View">Reset</button>
       </div>
 
-      <!-- Display Options -->
+      <!-- Display Options, Doors & Lighting Modes -->
       <div class="hud-group">
         <button class="hud-btn active" id="btn-labels-toggle" title="Intelligent Room Labels (Smart LOD / Off)">🏷️ Labels</button>
         <button class="hud-btn active" id="btn-anim-toggle" title="Play / Pause Route Traversal">⏯️ Route</button>
         <button class="hud-btn" id="btn-view-cutaway" title="Toggle Cutaway Interior Corridor Mode">🏢 Cutaway</button>
+        <button class="hud-btn" id="btn-canteen-cutaway" title="Toggle Canteen Cutaway Roof (Reveal Interior)">🍽️ Canteen Cutaway</button>
+        <button class="hud-btn" id="btn-doors-toggle" title="Animate Doors Open / Closed">🚪 Doors</button>
+      </div>
+      <div class="hud-group" id="group-lighting">
+        <span class="hud-title">☀️ Light:</span>
+        <button class="hud-btn lighting-preset-btn" id="btn-light-morning" data-lighting="morning" title="Morning Daylight Lighting">Morning</button>
+        <button class="hud-btn lighting-preset-btn active" id="btn-light-afternoon" data-lighting="afternoon" title="Crisp Afternoon Lighting">Afternoon</button>
+        <button class="hud-btn lighting-preset-btn" id="btn-light-evening" data-lighting="evening" title="Warm Evening Campus Lighting">Evening</button>
       </div>
 
       <!-- Exploded Vertical Separation Control (Inline Flex Group inside HUD Bar) -->
@@ -1194,6 +1233,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       </div>
     </div>
 
+    <div id="canteen-audit-pill" class="canteen-audit-pill">🍽️ Canteen Interior: APPROXIMATE · 1:14 Ramp &amp; Doors: UNVERIFIED Physical Audit</div>
     <div id="hover-tooltip"></div>
 
     <div id="webgl-fallback">
@@ -1500,6 +1540,9 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       accentBar.position.set(20, 7.65, 140);
       outdoorGroup.add(p1, p2, beam, accentBar);
 
+/*__PHASE18_ARCH_HELPERS__*/
+      buildCampusEnvironmentInfra(outdoorGroup, stripeMat, mullionMat);
+
       // 4. Distinct Outdoor Campus Buildings (All 11 Aerial-Matched Structures)
       const buildingMeshes = [];
       const buildingGroupMap = {{}};
@@ -1608,19 +1651,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           bGroup.add(stand);
 
         }} else if (bld.id === 'BLD_DINING') {{
-          const dBase = new THREE.Mesh(new THREE.BoxGeometry(34, 8.2, 20), sandWallMat);
-          dBase.position.y = 4.1;
-          dBase.castShadow = true;
-          bGroup.add(dBase);
-
-          const dGlass = new THREE.Mesh(new THREE.BoxGeometry(31, 3.6, 20.4), windowGlowMat);
-          dGlass.position.y = 3.2;
-          bGroup.add(dGlass);
-
-          const terrace = new THREE.Mesh(new THREE.BoxGeometry(36, 0.9, 22), terracottaRoofMat);
-          terrace.position.y = 8.6;
-          bGroup.add(terrace);
-
+          buildCanteenComplex(bld, bGroup);
         }} else if (bld.id === 'BLD_HOSTELS') {{
           // Twin Symmetrical Multi-Wing Courtyard Hostels (Screenshot 132418.png)
           [-11.5, 11.5].forEach((ox) => {{
@@ -1723,6 +1754,8 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           obj.userData.parentBuildingGroup = bGroup;
         }});
 
+        enhanceSecondaryBuildings(bld, bGroup);
+
         // Rooftop Building Tag Sprite
         const roofTag = createBuildingTagSprite(bld.short_label || bld.name, bld.category === 'residential' ? '#FBBF24' : (bld.category === 'dining' ? '#FB923C' : '#35D99A'));
         roofTag.position.set(0, (bld.height || 10) + 5.5, 0);
@@ -1779,7 +1812,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 
       const usedTreeCount = Math.min(treeCount, treeCoords.length);
       for (let i = 0; i < treeCount; i++) {{
-        if (i < usedTreeCount) {{
+        if (i < usedTreeCount && isClearForLandscaping(treeCoords[i].x, treeCoords[i].z, 2.8)) {{
           const c = treeCoords[i];
           const scale = 0.85 + ((i * 37) % 10) * 0.035;
           dummy.position.set(c.x, 1.75 * scale, c.z);
@@ -2350,6 +2383,13 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 
         interactiveLocations.push(nodeMesh);
         locationMeshMap[loc.id] = nodeMesh;
+      }});
+
+      enhanceFetArchitecture({{
+        fetFloorGroups,
+        floorElevations,
+        verticalConnectorsGroup,
+        fetBuildingGroup
       }});
 
       // Intelligent Label Visibility & Screen-Space Decluttering
@@ -2940,15 +2980,34 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         cardId.innerText = bld.primary_node_id || bld.id;
         cardBuilding.innerText = (bld.floors || 1) + ' Floor(s) · ' + (bld.indoor_navigation_supported ? 'Indoor Nav Ready' : 'Outdoor Entrance Only');
         cardCategory.innerText = (bld.category || 'Building').toUpperCase();
-        cardAccess.innerText = 'Exterior Approach Accessible';
-        cardAccess.style.color = '#35D99A';
-        if (cardVerif) cardVerif.innerText = (bld.verification_status || 'IMAGE_DERIVED') + ' (' + (bld.confidence_level || 'Moderate') + ')';
+        const arch = bld.phase18_architecture || {{}};
+        const accStatus = arch.accessibility_status || {{}};
+        if (accStatus.ramp_verification) {{
+          cardAccess.innerText = 'Schematic Ramp (UNVERIFIED Physical Audit)';
+          cardAccess.style.color = '#F5B942';
+        }} else {{
+          cardAccess.innerText = 'Exterior Approach Accessible';
+          cardAccess.style.color = '#35D99A';
+        }}
+        if (cardVerif) {{
+          const extraStatus = (arch.interior_layout && arch.interior_layout.interior_verification)
+            ? ' · Interior: APPROXIMATE'
+            : '';
+          cardVerif.innerText = (bld.verification_status || 'IMAGE_DERIVED') + ' (' + (bld.confidence_level || 'Moderate') + ')' + extraStatus;
+        }}
         cardConnections.innerText = (bld.entrance_node_ids || [bld.id]).length + ' verified entrance(s)';
         cardAmenities.innerHTML = '';
         const span = document.createElement('span');
         span.className = 'amenity-tag';
         span.innerText = bld.description || bld.short_label || bld.name;
         cardAmenities.appendChild(span);
+        if (accStatus.ramp_verification) {{
+          const rampTag = document.createElement('span');
+          rampTag.className = 'amenity-tag';
+          rampTag.style.borderColor = 'rgba(245, 185, 66, 0.55)';
+          rampTag.innerText = accStatus.ramp_verification;
+          cardAmenities.appendChild(rampTag);
+        }}
         computeNearbyHTML(bld.center_x || 0, bld.center_z || 0, bld.primary_node_id || bld.id);
         if (cardFeedback) cardFeedback.style.display = 'none';
         locationCard.classList.remove('hidden');
@@ -3111,12 +3170,21 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 
       // Subtle pre-highlight & initial framing from synchronized 2D/Explorer target if set
       const initFocusId = DATA.config && (DATA.config.focus_target_id || DATA.config.selected_location_id);
+      const isExplicitFocus = !!(DATA.config && DATA.config.explicit_focus);
       if (initFocusId && locationMeshMap[initFocusId]) {{
         selectedNode = locationMeshMap[initFocusId];
         updateSelectionHalo();
+        if (isExplicitFocus) {{
+          showLocationCard(selectedNode);
+          requestAnimationFrame(() => focusOnActiveSelection());
+        }}
       }} else if (initFocusId && buildingGroupMap[initFocusId]) {{
         selectedBuildingData = buildingGroupMap[initFocusId].userData.buildingData;
         updateSelectionHalo();
+        if (isExplicitFocus) {{
+          showBuildingCard(selectedBuildingData);
+          requestAnimationFrame(() => focusOnActiveSelection());
+        }}
       }}
 
       // 12. Camera Tweens, Responsive Framing & Exploded Transitions
@@ -3152,6 +3220,12 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         if (!targetBtn || !targetBtn.parentElement) return;
         targetBtn.parentElement.querySelectorAll('.hud-btn').forEach(b => b.classList.remove('active'));
         targetBtn.classList.add('active');
+        if (typeof canteenAuditPill !== 'undefined' && canteenAuditPill && targetBtn.id && !targetBtn.id.includes('canteen')) {{
+          canteenAuditPill.style.display = 'none';
+          if (typeof canteenCutawayActive !== 'undefined' && canteenCutawayActive && typeof toggleCanteenCutaway === 'function') {{
+            toggleCanteenCutaway(false);
+          }}
+        }}
       }}
 
       // Camera Presets (Campus Overview + Architectural + Facility Quick Focus)
@@ -3216,6 +3290,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           fetBuildingGroup.visible = true;
           isCameraFollowingNav = false;
           if (btnNavFollow) btnNavFollow.classList.remove('active');
+          setCanteenPillVisible(false);
           const bGrp = buildingGroupMap[bldOrLocId];
           const lMesh = locationMeshMap[bldOrLocId];
           let tx = 0, tz = 0;
@@ -3244,7 +3319,103 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       }}
       bindQuickTargetCam('btn-cam-hostel', 'BLD_HOSTELS', [46, 44, 52], 7);
       bindQuickTargetCam('btn-cam-playground', 'OUT_SPORTS_PLAZA', [32, 34, 40], 2);
-      bindQuickTargetCam('btn-cam-canteen', 'BLD_DINING', [36, 32, 42], 5);
+      const canteenAuditPill = document.getElementById('canteen-audit-pill');
+      function setCanteenPillVisible(show) {{
+        if (canteenAuditPill) canteenAuditPill.style.display = show ? 'block' : 'none';
+      }}
+
+      const btnCamCanteen = document.getElementById('btn-cam-canteen');
+      if (btnCamCanteen) {{
+        btnCamCanteen.addEventListener('click', (e) => {{
+          setActiveBtnInGroup(e.target);
+          outdoorGroup.visible = true;
+          fetBuildingGroup.visible = true;
+          isCameraFollowingNav = false;
+          if (btnNavFollow) btnNavFollow.classList.remove('active');
+          toggleCanteenCutaway(false);
+          if (locationCard) locationCard.classList.add('hidden');
+          if (typeof navCard !== 'undefined' && navCard) navCard.classList.add('hidden');
+          setCanteenPillVisible(true);
+          const tgt = new THREE.Vector3(65, 3.2, 24);
+          tweenCamera(getFramedCamPos(new THREE.Vector3(58, 17, 50), tgt), tgt);
+        }});
+      }}
+
+      const btnCamCanteenEntrance = document.getElementById('btn-cam-canteen-entrance');
+      if (btnCamCanteenEntrance) {{
+        btnCamCanteenEntrance.addEventListener('click', (e) => {{
+          setActiveBtnInGroup(e.target);
+          outdoorGroup.visible = true;
+          fetBuildingGroup.visible = true;
+          isCameraFollowingNav = false;
+          if (btnNavFollow) btnNavFollow.classList.remove('active');
+          toggleCanteenCutaway(false);
+          if (locationCard) locationCard.classList.add('hidden');
+          if (typeof navCard !== 'undefined' && navCard) navCard.classList.add('hidden');
+          setCanteenPillVisible(true);
+          const tgt = new THREE.Vector3(56.2, 1.9, 32.2);
+          tweenCamera(getFramedCamPos(new THREE.Vector3(46.5, 7.6, 46.5), tgt), tgt);
+        }});
+      }}
+
+      function focusCanteenInteriorPreset(btnEl, camVec, lookVec) {{
+        setActiveBtnInGroup(btnEl);
+        outdoorGroup.visible = true;
+        fetBuildingGroup.visible = true;
+        isCameraFollowingNav = false;
+        if (btnNavFollow) btnNavFollow.classList.remove('active');
+        toggleCanteenCutaway(true);
+        if (locationCard) locationCard.classList.add('hidden');
+        if (typeof navCard !== 'undefined' && navCard) navCard.classList.add('hidden');
+        setCanteenPillVisible(true);
+        tweenCamera(getFramedCamPos(camVec, lookVec), lookVec);
+      }}
+
+      const btnCanteenInterior = document.getElementById('btn-cam-canteen-interior');
+      if (btnCanteenInterior) {{
+        btnCanteenInterior.addEventListener('click', (e) => {{
+          focusCanteenInteriorPreset(e.target, new THREE.Vector3(65, 22, 36), new THREE.Vector3(65, 2.0, 20));
+        }});
+      }}
+      const btnCanteenDining = document.getElementById('btn-cam-canteen-dining');
+      if (btnCanteenDining) {{
+        btnCanteenDining.addEventListener('click', (e) => {{
+          focusCanteenInteriorPreset(e.target, new THREE.Vector3(58, 12.5, 32.5), new THREE.Vector3(63.5, 1.4, 21.8));
+        }});
+      }}
+      const btnCanteenCounter = document.getElementById('btn-cam-canteen-counter');
+      if (btnCanteenCounter) {{
+        btnCanteenCounter.addEventListener('click', (e) => {{
+          focusCanteenInteriorPreset(e.target, new THREE.Vector3(65, 10.2, 27.2), new THREE.Vector3(65, 2.2, 13.8));
+        }});
+      }}
+
+      const btnCanteenCutaway = document.getElementById('btn-canteen-cutaway');
+      if (btnCanteenCutaway) {{
+        btnCanteenCutaway.addEventListener('click', () => {{
+          toggleCanteenCutaway();
+        }});
+      }}
+
+      const btnDoorsToggle = document.getElementById('btn-doors-toggle');
+      if (btnDoorsToggle) {{
+        btnDoorsToggle.addEventListener('click', (e) => {{
+          targetDoorsOpen = targetDoorsOpen > 0.5 ? 0.0 : 1.0;
+          e.target.classList.toggle('active', targetDoorsOpen > 0.5);
+          if (isReducedMotion) {{
+            doorsOpenProgress = targetDoorsOpen;
+            animatedDoorsList.forEach(p => {{
+              p.rotation.y = (p.userData.baseRotY || 0) + (p.userData.openAngle || 1.1) * doorsOpenProgress;
+            }});
+          }}
+        }});
+      }}
+
+      document.querySelectorAll('.lighting-preset-btn').forEach(btn => {{
+        btn.addEventListener('click', () => {{
+          applyLightingPreset(btn.dataset.lighting || 'afternoon', {{ scene, sunLight, hemiLight, ambientLight, renderer }});
+        }});
+      }});
 
       const btnCamSelected = document.getElementById('btn-cam-selected');
       if (btnCamSelected) {{
@@ -3531,8 +3702,17 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         requestAnimationFrame(animate);
         const delta = clock.getDelta();
         controls.update();
+        clampCameraBounds(camera, controls);
 
         const time = clock.getElapsedTime();
+
+        // Smooth architectural door open/close swing animation
+        if (Math.abs(targetDoorsOpen - doorsOpenProgress) > 0.004) {{
+          doorsOpenProgress += (targetDoorsOpen - doorsOpenProgress) * Math.min(1.0, delta * 5.5);
+          animatedDoorsList.forEach(p => {{
+            p.rotation.y = (p.userData.baseRotY || 0) + (p.userData.openAngle || 1.1) * doorsOpenProgress;
+          }});
+        }}
 
         // Smooth vertical Explode/Assemble floor transitions
         let floorMoved = false;
@@ -3629,11 +3809,20 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         }}
 
         renderer.render(scene, camera);
+        updatePerfTelemetry(delta, renderer);
       }}
+
+      window.addEventListener('beforeunload', () => {{
+        disposeSceneResources(scene, renderer);
+      }});
+      window.addEventListener('pagehide', () => {{
+        disposeSceneResources(scene, renderer);
+      }});
 
       animate();
     }})();
   </script>
 </body>
 </html>"""
+    html_code = html_code.replace("/*__PHASE18_ARCH_HELPERS__*/", get_phase18_architecture_js())
     return html_code

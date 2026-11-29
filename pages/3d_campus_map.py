@@ -22,9 +22,11 @@ import streamlit.components.v1 as components
 
 from modules.accessibility import AccessibilityEngine
 from modules.campus_expansion import (
+    find_matching_dropdown_label,
     get_building_details,
     get_campus_buildings,
     load_expanded_campus_map,
+    resolve_sync_target_ids,
 )
 from modules.campus_map import CampusMap
 from modules.destination_search import (
@@ -279,6 +281,33 @@ else:
 
 acc_engine = AccessibilityEngine(active_cmap)
 
+# Pre-widget Phase 18 Two-Way Synchronization (Explorer / Navigation / 2D Map <-> 3D Twin)
+if is_jain_twin:
+    incoming_3d_target = st.session_state.get("selected_campus_target")
+    if incoming_3d_target and incoming_3d_target != st.session_state.get("_map3d_last_synced_target"):
+        resolved_3d = resolve_sync_target_ids(incoming_3d_target, active_cmap)
+        match_lbl_3d = find_matching_dropdown_label(resolved_3d.get("location_id"), loc_labels)
+        if match_lbl_3d:
+            st.session_state["3d_inspect_loc"] = match_lbl_3d
+            st.session_state["_map3d_prev_inspect_lbl"] = match_lbl_3d
+        st.session_state["_map3d_last_synced_target"] = incoming_3d_target
+
+    shared_route_3d = st.session_state.get("shared_route_spec")
+    if isinstance(shared_route_3d, dict) and shared_route_3d != st.session_state.get("_map3d_last_route_spec"):
+        s3_lbl = find_matching_dropdown_label(shared_route_3d.get("start_id"), loc_labels)
+        d3_lbl = find_matching_dropdown_label(shared_route_3d.get("dest_id"), loc_labels)
+        if s3_lbl:
+            st.session_state["3d_route_start"] = s3_lbl
+        if d3_lbl:
+            st.session_state["3d_filter_floor"] = "All Floors & Outdoor"
+            st.session_state["3d_route_dest"] = d3_lbl
+            st.session_state["3d_dest_search_input"] = ""
+        st.session_state["3d_algo_choice"] = (
+            "BFS" if str(shared_route_3d.get("algorithm", "")).lower() == "bfs" else "Dijkstra"
+        )
+        st.session_state["3d_wheelchair_toggle"] = bool(shared_route_3d.get("wheelchair", True))
+        st.session_state["_map3d_last_route_spec"] = dict(shared_route_3d)
+
 # --- LAYOUT: 3D VIEWPORT & CONTROL CONSOLE ---
 col_viewport, col_controls = st.columns([2.8, 1.2], gap="medium")
 
@@ -486,6 +515,15 @@ with col_controls:
             algorithm=algo_choice.lower(),
             wheelchair_mode=wheelchair_only,
         )
+        if calculate_btn and is_jain_twin and start_id != dest_id:
+            st.session_state["shared_route_spec"] = {
+                "start_id": start_id,
+                "dest_id": dest_id,
+                "algorithm": algo_choice.lower(),
+                "optimize_for": "distance",
+                "wheelchair": bool(wheelchair_only),
+            }
+            st.session_state["_map3d_last_route_spec"] = dict(st.session_state["shared_route_spec"])
 
     # Real-Time Obstacle Detection & Automatic Rerouting
     if nav_session.state in (NavigationState.NAVIGATING, NavigationState.PAUSED):
@@ -563,8 +601,10 @@ with col_controls:
             help="Select a campus facility to highlight and view accessibility attributes.",
         )
         selected_inspect_id = loc_options[inspect_label]
-        if is_jain_twin:
+        if is_jain_twin and inspect_label != st.session_state.get("_map3d_prev_inspect_lbl"):
+            st.session_state["_map3d_prev_inspect_lbl"] = inspect_label
             st.session_state["selected_campus_target"] = selected_inspect_id
+            st.session_state["_map3d_last_synced_target"] = selected_inspect_id
 
         inspect_loc = active_cmap.get_location(selected_inspect_id) or {}
         loc_acc_3d = acc_engine.check_location_accessibility(selected_inspect_id)
@@ -637,6 +677,15 @@ with col_controls:
 
         if st.button("🗺️ Open Synchronized Target in 2D Map", key="btn_switch_2d_from_3d", width="stretch"):
             st.session_state["selected_campus_target"] = selected_inspect_id
+            st.session_state["sync_focus_requested"] = True
+            if is_jain_twin and start_id != dest_id:
+                st.session_state["shared_route_spec"] = {
+                    "start_id": start_id,
+                    "dest_id": dest_id,
+                    "algorithm": algo_choice.lower(),
+                    "optimize_for": "distance",
+                    "wheelchair": bool(wheelchair_only),
+                }
             st.switch_page("pages/campus_map.py")
 
     # Active Verified Hazards Summary
@@ -668,6 +717,7 @@ if is_jain_twin:
         navigation_session=nav_session,
         reduced_motion=pref_reduced_motion,
         focus_target_id=st.session_state.get("selected_campus_target"),
+        explicit_focus=bool(st.session_state.pop("sync_focus_requested", False)),
     )
     route_data = scene_payload.get("active_route")
     route_comparison = scene_payload.get("route_comparison")

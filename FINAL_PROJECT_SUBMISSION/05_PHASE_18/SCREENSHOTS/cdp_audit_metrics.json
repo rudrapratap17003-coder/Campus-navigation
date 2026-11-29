@@ -1,0 +1,260 @@
+{
+  "shots": [
+    {
+      "file": "01_campus_overview.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 603091,
+      "md5": "91706c935154ce51561cfd36df32ffd9",
+      "overflow_px": 0
+    },
+    {
+      "file": "02_campus_isometric.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 636991,
+      "md5": "22b524f854b81efaba6f0e8cc2cf79aa",
+      "overflow_px": 0
+    },
+    {
+      "file": "03_fet_front_elevation.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 625009,
+      "md5": "994249e8a6f45348928dd6f93df44de7",
+      "overflow_px": 0
+    },
+    {
+      "file": "04_fet_side_elevation.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 597158,
+      "md5": "466cde99e8b53e150e5983631c361fde",
+      "overflow_px": 0
+    },
+    {
+      "file": "05_fet_entrance_doors_open.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 606231,
+      "md5": "d52f1498f4ccf371ff860d43ddb28838",
+      "overflow_px": 0
+    },
+    {
+      "file": "06_fet_windows_mullions.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 634552,
+      "md5": "b84bb98e6c48d31ced1ba53233f2be0e",
+      "overflow_px": 0
+    },
+    {
+      "file": "07_fet_5f_cutaway.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 726884,
+      "md5": "62ea55c89064f2d266025a1171d8c3bc",
+      "overflow_px": 0
+    },
+    {
+      "file": "08_fet_interior_corridor.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 661709,
+      "md5": "441a0b4aac7f36a4d2c38b64ef656e2e",
+      "overflow_px": 0
+    },
+    {
+      "file": "09_canteen_exterior.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 532290,
+      "md5": "de6d7d459b6fd92e033a154009953dc5",
+      "overflow_px": 0
+    },
+    {
+      "file": "10_canteen_accessible_entrance.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 521276,
+      "md5": "50aa020a9731373708b32c279b680840",
+      "overflow_px": 0
+    },
+    {
+      "file": "11_canteen_interior_overview.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 524417,
+      "md5": "25c01f3bed24c9699aeefc860ed7adc0",
+      "overflow_px": 0
+    },
+    {
+      "file": "12_canteen_tables_chairs.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 544841,
+      "md5": "41d74e7e89891e90652b0e764eae3886",
+      "overflow_px": 0
+    },
+    {
+      "file": "13_canteen_serving_counter.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 509797,
+      "md5": "6e76af40eecec32ed1f2f3b505c24a85",
+      "overflow_px": 0
+    },
+    {
+      "file": "14_canteen_wheelchair_circulation.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 545265,
+      "md5": "158d9f9d1017dc4647e0ef81a1533ab8",
+      "overflow_px": 0
+    },
+    {
+      "file": "15_campus_playground_sports.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 652200,
+      "md5": "14e43eae0dc1f1a8bfd1b53b8d554feb",
+      "overflow_px": 0
+    },
+    {
+      "file": "16_campus_hostels.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 628413,
+      "md5": "baa86887706630c045ea08e13548994c",
+      "overflow_px": 0
+    },
+    {
+      "file": "17_campus_roads_pathways_evening.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 591200,
+      "md5": "5980399ebc74ff23ce72a13e8842fb03",
+      "overflow_px": 0
+    },
+    {
+      "file": "18_landscaping_morning_laptop.png",
+      "width": 1366,
+      "height": 768,
+      "bytes": 376181,
+      "md5": "0829ada76ba27728da4b2d6ad1a42b29",
+      "overflow_px": 0
+    },
+    {
+      "file": "19_synced_2d_selected_building.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 456886,
+      "md5": "d9f36ad2d409d58110c77ade6d87e178",
+      "overflow_px": 0
+    },
+    {
+      "file": "20_synced_3d_selected_building.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 766212,
+      "md5": "b42832141d2385beae5e45732848fcbe",
+      "overflow_px": 0
+    },
+    {
+      "file": "21_campus_route_overview.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 579681,
+      "md5": "2c0bf5ef518f691d133e019fcc0688ae",
+      "overflow_px": 0
+    },
+    {
+      "file": "22_wheelchair_route_multifloor.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 604193,
+      "md5": "423567eb77613e348b3f1ceb22da203b",
+      "overflow_px": 0
+    },
+    {
+      "file": "23_mobile_2d_campus_map.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 128774,
+      "md5": "19d35d5a84a7ecc4ffa6cb4abfbf1a93",
+      "overflow_px": 0
+    },
+    {
+      "file": "24_mobile_3d_campus_map.png",
+      "width": 360,
+      "height": 800,
+      "bytes": 118866,
+      "md5": "bec94a2ba855c59838a68e085cbf09aa",
+      "overflow_px": 0
+    }
+  ],
+  "viewport_checks": [
+    {
+      "viewport": "1366x768",
+      "page": "3d_campus_map",
+      "overflow_px": 0
+    },
+    {
+      "viewport": "768x1024",
+      "page": "3d_campus_map",
+      "overflow_px": 0
+    },
+    {
+      "viewport": "390x844",
+      "page": "campus_map",
+      "overflow_px": 0
+    },
+    {
+      "viewport": "360x800",
+      "page": "3d_campus_map",
+      "overflow_px": 0
+    }
+  ],
+  "perf_samples": {
+    "initial_1920": {
+      "fps": 6,
+      "drawCalls": 2010,
+      "triangles": 76038,
+      "animatedDoorsCount": 73,
+      "canteenCutaway": false,
+      "lightingMode": "afternoon",
+      "isMobileViewport": false
+    },
+    "canteen_interior": {
+      "fps": 4,
+      "drawCalls": 229,
+      "triangles": 43692,
+      "animatedDoorsCount": 73,
+      "canteenCutaway": true,
+      "lightingMode": "afternoon",
+      "isMobileViewport": false
+    },
+    "evening_lighting": {
+      "fps": 4,
+      "drawCalls": 2008,
+      "triangles": 75966,
+      "animatedDoorsCount": 73,
+      "canteenCutaway": false,
+      "lightingMode": "evening",
+      "isMobileViewport": false
+    },
+    "mobile_360": {
+      "fps": 6,
+      "drawCalls": 1661,
+      "triangles": 66834,
+      "animatedDoorsCount": 73,
+      "canteenCutaway": false,
+      "lightingMode": "afternoon",
+      "isMobileViewport": true
+    }
+  },
+  "console_errors": [],
+  "exceptions": [],
+  "unique_md5_count": 24,
+  "total_shots": 24
+}
