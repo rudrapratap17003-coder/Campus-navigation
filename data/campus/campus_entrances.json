@@ -1,0 +1,76 @@
+{
+  "entrances": [
+    {
+      "id": "ENT_MAIN_GATE",
+      "node_id": "OUT_GATE_MAIN",
+      "building_id": "OUT_GATE_MAIN",
+      "name": "Main Campus Entrance Gate (NH-948)",
+      "wheelchair_accessible": true,
+      "entrance_type": "campus_gate",
+      "features": ["Security Checkpoint", "Automated Boom Barrier", "Tactile Curb Ramp"]
+    },
+    {
+      "id": "ENT_FET_WEST_RAMP",
+      "node_id": "OUT_FET_WEST_RAMP",
+      "building_id": "BLD_FET",
+      "name": "FET West Accessible Entrance Ramp",
+      "wheelchair_accessible": true,
+      "entrance_type": "step_free_ramp",
+      "features": ["1:14 Concrete Ramp", "Dual Handrails", "Automatic Sliding Door", "Direct Elevator Link"]
+    },
+    {
+      "id": "ENT_FET_PORTICO",
+      "node_id": "OUT_FET_FRONT_PORTICO",
+      "building_id": "BLD_FET",
+      "name": "FET Main Front Portico (Grand Steps)",
+      "wheelchair_accessible": false,
+      "entrance_type": "stepped_portico",
+      "features": ["Grand Monumental Steps", "Covered Porch", "Direct to Ground Foyer"]
+    },
+    {
+      "id": "ENT_DINING",
+      "node_id": "OUT_DINING_COMPLEX",
+      "building_id": "BLD_DINING",
+      "name": "SBMJCE Dining Complex Entry Plaza",
+      "wheelchair_accessible": true,
+      "entrance_type": "level_entry",
+      "features": ["Flush Terrace Entry", "Shaded Porch"]
+    },
+    {
+      "id": "ENT_HOSTEL",
+      "node_id": "OUT_HOSTEL_BLOCKS",
+      "building_id": "BLD_HOSTELS",
+      "name": "Student Residential Hostels West Approach",
+      "wheelchair_accessible": true,
+      "entrance_type": "level_entry",
+      "features": ["Paved Courtyard Approach", "Checkpost Access"]
+    },
+    {
+      "id": "ENT_COLOSSEUM",
+      "node_id": "OUT_COLOSSEUM",
+      "building_id": "BLD_COLOSSEUM",
+      "name": "The Colosseum Main Approach Plaza",
+      "wheelchair_accessible": true,
+      "entrance_type": "level_entry",
+      "features": ["Wide Spectator Apron", "Drop-Off Forecourt"]
+    },
+    {
+      "id": "ENT_ADMIN",
+      "node_id": "OUT_ADMIN_BLOCK",
+      "building_id": "BLD_ADMIN",
+      "name": "Administration Block Front Porch",
+      "wheelchair_accessible": true,
+      "entrance_type": "level_entry",
+      "features": ["Accessible Curb Ramp", "Reception Vestibule"]
+    },
+    {
+      "id": "ENT_EAST_ACAD",
+      "node_id": "OUT_EAST_ACADEMIC",
+      "building_id": "BLD_EAST_ACADEMIC",
+      "name": "East Global Campus Boulevard Entry",
+      "wheelchair_accessible": true,
+      "entrance_type": "level_entry",
+      "features": ["Covered Porch", "Drop-Off Turning Loop"]
+    }
+  ]
+}

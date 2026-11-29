@@ -9,8 +9,8 @@ from typing import Any, Dict
 import streamlit as st
 
 from modules.accessibility import AccessibilityEngine
+from modules.campus_expansion import load_expanded_campus_map
 from modules.destination_search import search_destinations
-from modules.jain_digital_twin import load_jain_campus_map
 from modules.route_finder import RouteFinder
 from modules.ui_theme import (
     ACCENT_GREEN,
@@ -52,7 +52,7 @@ with c_env1:
     campus_model_choice = st.radio(
         "🏛️ Active Campus Environment:",
         options=[
-            "JAIN Global Campus & 5-Floor FET Building (79 Locations)",
+            "JAIN Global Campus Digital Twin (88 Locations · 11 Buildings)",
             "Schematic Benchmark Model (15 Locations)",
         ],
         index=0,
@@ -68,7 +68,7 @@ with c_env2:
 
 obs_manager = services["obstacle_manager"]
 if is_jain:
-    cmap = load_jain_campus_map()
+    cmap = load_expanded_campus_map()
     obs_manager.sync_obstacles_to_campus_map(cmap)
     route_finder = RouteFinder(cmap)
     acc_engine = AccessibilityEngine(cmap)
@@ -94,7 +94,7 @@ with st.container(border=True):
     # Quick suggestions pills
     st.markdown("<div style='font-size: 11px; color: #9CAFA5; margin-bottom: 4px;'><b>Quick Destination Suggestions:</b></div>", unsafe_allow_html=True)
     pill_cols = st.columns(4)
-    quick_keywords = ["HPC Lab", "Library", "Dean", "Robotics"] if is_jain else ["Classroom", "Lab", "Restroom", "Elevator"]
+    quick_keywords = ["Dining", "Hostels", "Playground", "HPC Lab"] if is_jain else ["Classroom", "Lab", "Restroom", "Elevator"]
     for i, kw in enumerate(quick_keywords):
         with pill_cols[i]:
             if st.button(kw, key=f"nav_pill_{kw}", width="stretch"):
@@ -153,9 +153,11 @@ with st.container(border=True):
             st.markdown(f"<div style='font-size: 12px; color: #35D99A; margin-top: 28px;'><b>Selected Target:</b> {matched_dest_id}</div>", unsafe_allow_html=True)
         else:
             default_dest_idx = min(len(loc_labels) - 1, 13)
+            prefill_id = st.session_state.pop("nav_prefill_dest", None) if is_jain else None
             if is_jain:
+                target_match = prefill_id or "FET_4F_HPC_CLUSTER"
                 for idx, label in enumerate(loc_labels):
-                    if "FET_4F_HPC_CLUSTER" in label:
+                    if f"({target_match})" in label:
                         default_dest_idx = idx
                         break
             dest_label = st.selectbox(

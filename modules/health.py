@@ -79,6 +79,12 @@ def check_system_health(
             jain_nodes = len(jain_map.locations)
             jain_edges = len(jain_map.connections)
 
+            from modules.campus_expansion import load_expanded_campus_map
+
+            exp_map = load_expanded_campus_map()
+            exp_nodes = len(exp_map.locations)
+            exp_edges = len(exp_map.connections)
+
             bench_map = load_campus_map()
             bench_nodes = len(bench_map.locations)
             bench_edges = len(bench_map.connections)
@@ -94,6 +100,10 @@ def check_system_health(
                 "jain_digital_twin": {
                     "locations_count": jain_nodes,
                     "pathways_count": jain_edges,
+                },
+                "expanded_campus": {
+                    "locations_count": exp_nodes,
+                    "pathways_count": exp_edges,
                 },
                 "benchmark_model": {
                     "locations_count": bench_nodes,

@@ -1,0 +1,79 @@
+{
+  "schema_version": "17.0.0",
+  "project": "Accessible Campus Navigator — JAIN Global Campus Digital Twin",
+  "institution": "JAIN (Deemed-to-be University), Faculty of Engineering and Technology",
+  "campus": "JAIN Global Campus, Jakkasandra Post, Kanakapura Road, Karnataka 562112",
+  "baseline_graph_file": "data/jain_global_campus.json",
+  "baseline_node_count": 79,
+  "baseline_edge_count": 106,
+  "expanded_node_count": 88,
+  "expanded_edge_count": 130,
+  "coordinate_system": {
+    "unit": "meters (schematic aerial-scaled)",
+    "origin": [0.0, 0.0],
+    "origin_description": "Center of FET Main Engineering Building (BLD_FET Central Amphitheater Courtyard)",
+    "2d_axes": {
+      "positive_x": "East",
+      "negative_x": "West",
+      "negative_y": "North",
+      "positive_y": "South",
+      "north_up_y_range": [168.0, -162.0],
+      "campus_x_range": [-95.0, 172.0]
+    },
+    "3d_axes": {
+      "x": "2D x (East +)",
+      "y": "Elevation meters (Outdoor 0.0m; FET Floor f -> 0.5 + f * 6.0m)",
+      "z": "2D y (South +, North -)",
+      "floor_height_m": 6.0
+    }
+  },
+  "tiers": {
+    "tier_1": {
+      "name": "Detailed Architectural & Indoor Navigable",
+      "buildings": ["BLD_FET"],
+      "supports_indoor_navigation": true,
+      "floors": [0, 1, 2, 3, 4]
+    },
+    "tier_2": {
+      "name": "Aerial-Modeled Multi-Wing / Major Campus Complex",
+      "buildings": ["BLD_HOSTELS", "BLD_DINING", "BLD_COLOSSEUM", "BLD_CRICKET", "BLD_AQUATICS", "BLD_ADMIN"],
+      "supports_indoor_navigation": false
+    },
+    "tier_3": {
+      "name": "Campus Zone, East Complex, Villa Cluster & Utility",
+      "buildings": ["BLD_EAST_ACADEMIC", "BLD_AEROSPACE", "BLD_HOSTEL_NORTH", "BLD_WEST_SUBSTATION"],
+      "supports_indoor_navigation": false
+    }
+  },
+  "map_layers": [
+    {"id": "all_campus", "label": "All Campus", "default": true},
+    {"id": "academic_buildings", "label": "Academic Buildings", "default": true},
+    {"id": "hostels", "label": "Hostels", "default": true},
+    {"id": "food_dining", "label": "Food & Dining", "default": true},
+    {"id": "sports_recreation", "label": "Sports & Recreation", "default": true},
+    {"id": "roads", "label": "Roads", "default": true},
+    {"id": "pedestrian_pathways", "label": "Pedestrian Pathways", "default": true},
+    {"id": "parking", "label": "Parking", "default": true},
+    {"id": "accessibility_infrastructure", "label": "Accessibility Infrastructure", "default": true},
+    {"id": "gardens_open_spaces", "label": "Gardens & Open Spaces", "default": true}
+  ],
+  "camera_presets_3d": [
+    {"id": "overview", "label": "Overview", "pos": [16, 175, 225], "target": [18, 2, -6]},
+    {"id": "iso", "label": "Iso", "pos": [115, 92, 130], "target": [12, 4, 0]},
+    {"id": "top", "label": "Top", "pos": [20, 310, 4], "target": [20, 0, -5]},
+    {"id": "side", "label": "Side", "pos": [215, 48, 0], "target": [15, 6, -5]},
+    {"id": "main_building", "label": "Main Building", "pos": [54, 46, 62], "target": [0, 8, 0]},
+    {"id": "hostel", "label": "Hostel", "pos": [158, 52, 26], "target": [105, 6, -20]},
+    {"id": "playground", "label": "Playground", "pos": [82, 58, 38], "target": [62, 2, -25]},
+    {"id": "canteen", "label": "Canteen", "pos": [108, 42, 62], "target": [65, 4, 20]},
+    {"id": "selected", "label": "Selected Facility", "dynamic": true},
+    {"id": "follow_route", "label": "Follow Route", "dynamic": true},
+    {"id": "fit", "label": "Fit Campus", "pos": [16, 175, 225], "target": [18, 2, -6]}
+  ],
+  "verified_data_limitations": [
+    "Boys' vs. Girls' hostel wing separation cannot be confirmed from available aerial screenshots and is modeled neutrally as Student Residential Hostels.",
+    "Medical / first-aid center and dedicated bus pickup bays do not appear in any available asset and are excluded rather than fabricated.",
+    "Only FET Main Building (BLD_FET, 5 floors, 67 indoor rooms) has verified evacuation floor plans supporting indoor room-level navigation.",
+    "Named outdoor court markings (basketball vs. volleyball vs. tennis) are represented generically as Open Sports Playground Plaza and North Twin Clay Courts."
+  ]
+}

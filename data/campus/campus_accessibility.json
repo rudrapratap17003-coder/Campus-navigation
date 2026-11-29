@@ -1,0 +1,18 @@
+{
+  "accessibility_features": [
+    {"id": "ACC_ELV_STACK", "node_id": "FET_0F_ELEVATOR", "type": "elevator", "name": "FET Main 5-Floor Accessible Elevator Core", "specs": "110cm clear doorway, Braille tactile panel, audio floor announcement", "wheelchair_accessible": true},
+    {"id": "ACC_FET_RAMP", "node_id": "OUT_FET_WEST_RAMP", "type": "ramp", "name": "FET West Compliant 1:14 Wheelchair Ramp", "specs": "Dual stainless handrails, non-slip broom concrete", "wheelchair_accessible": true},
+    {"id": "ACC_GATE_CURB", "node_id": "OUT_GATE_MAIN", "type": "curb_cut", "name": "NH-948 Gate Tactile Curb Cut & Refuge", "specs": "Flushed granite curb cut, tactile warning tiles", "wheelchair_accessible": true},
+    {"id": "ACC_PARKING_A", "node_id": "OUT_PARKING_ACC", "type": "accessible_parking", "name": "Designated Accessible Parking Zone A", "specs": "3.6m wide accessible bays near Entrance Avenue", "wheelchair_accessible": true},
+    {"id": "ACC_PARKING_FET_W", "node_id": "OUT_FET_WEST_PARKING", "type": "drop_off", "name": "FET West Barrier-Free Drop-Off Bay", "specs": "Flush transfer apron directly aligned with FET West Ramp", "wheelchair_accessible": true},
+    {"id": "ACC_WC_0F", "node_id": "FET_0F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET Ground Floor Accessible Restroom", "specs": "Grab rails, wide turning radius", "wheelchair_accessible": true},
+    {"id": "ACC_WC_1F", "node_id": "FET_1F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET First Floor Accessible Restroom", "specs": "Grab rails, low mirror", "wheelchair_accessible": true},
+    {"id": "ACC_WC_2F", "node_id": "FET_2F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET Second Floor Accessible Restroom", "specs": "Grab rails, emergency pull cord", "wheelchair_accessible": true},
+    {"id": "ACC_WC_3F", "node_id": "FET_3F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET Third Floor Accessible Restroom", "specs": "Grab rails, support rails", "wheelchair_accessible": true},
+    {"id": "ACC_WC_4F", "node_id": "FET_4F_RESTROOM_ACC", "type": "accessible_restroom", "name": "FET Fourth Floor Accessible Restroom", "specs": "Grab rails, tactile signage", "wheelchair_accessible": true}
+  ],
+  "stepped_barriers": [
+    {"node_id": "OUT_FET_FRONT_PORTICO", "reason": "Monumental entrance steps without integrated ramp — wheelchair users are routed via OUT_FET_WEST_RAMP."},
+    {"node_id": "FET_0F_STAIRS_SOUTH", "reason": "Vertical stairwell — bypassed in wheelchair mode via FET_0F_ELEVATOR."}
+  ]
+}

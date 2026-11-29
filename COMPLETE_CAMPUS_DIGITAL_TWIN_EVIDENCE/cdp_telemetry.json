@@ -1,0 +1,67 @@
+{
+  "console_errors": [],
+  "page_exceptions": [],
+  "overflow_checks": [
+    {
+      "label": "Dashboard_1920x1080",
+      "sw": 1920,
+      "iw": 1920,
+      "overflow": 0
+    },
+    {
+      "label": "BuildingExplorer_1920x1080",
+      "sw": 1920,
+      "iw": 1920,
+      "overflow": 0
+    },
+    {
+      "label": "BuildingExplorer_360x800",
+      "sw": 360,
+      "iw": 360,
+      "overflow": 0
+    },
+    {
+      "label": "RoutePlanner_1920x1080",
+      "sw": 1920,
+      "iw": 1920,
+      "overflow": 0
+    },
+    {
+      "label": "CampusMap2D_1920x1080",
+      "sw": 1920,
+      "iw": 1920,
+      "overflow": 0
+    },
+    {
+      "label": "CampusMap2D_1366x768",
+      "sw": 1366,
+      "iw": 1366,
+      "overflow": 0
+    },
+    {
+      "label": "CampusMap2D_768x1024",
+      "sw": 768,
+      "iw": 768,
+      "overflow": 0
+    },
+    {
+      "label": "CampusMap2D_390x844",
+      "sw": 390,
+      "iw": 390,
+      "overflow": 0
+    },
+    {
+      "label": "Campus3D_1920x1080",
+      "sw": 1920,
+      "iw": 1920,
+      "overflow": 0
+    },
+    {
+      "label": "Campus3D_390x844",
+      "sw": 390,
+      "iw": 390,
+      "overflow": 0
+    }
+  ],
+  "max_overflow_px": 0
+}

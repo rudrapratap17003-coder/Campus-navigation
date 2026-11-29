@@ -12,6 +12,12 @@ import pandas as pd
 import streamlit as st
 
 from modules.accessibility import AccessibilityEngine
+from modules.campus_expansion import (
+    MAP_LAYER_CATALOG,
+    get_building_details,
+    get_campus_buildings,
+    load_expanded_campus_map,
+)
 from modules.campus_map import CampusMap
 from modules.destination_search import get_search_suggestions, search_destinations
 from modules.indoor_map import (
@@ -20,7 +26,7 @@ from modules.indoor_map import (
     get_floors_in_campus,
     get_locations_for_floor,
 )
-from modules.jain_digital_twin import FLOOR_NAMES, load_jain_campus_map
+from modules.jain_digital_twin import FLOOR_NAMES
 from modules.route_finder import RouteFinder
 from modules.ui_theme import (
     ACCENT_GREEN,
@@ -78,7 +84,7 @@ with c_env1:
     campus_model_choice = st.radio(
         "🏛️ Active Campus Environment:",
         options=[
-            "JAIN Global Campus & 5-Floor FET Building (79 Locations)",
+            "JAIN Global Campus Digital Twin (88 Locations · 11 Buildings)",
             "Schematic Benchmark Model (15 Locations)",
         ],
         index=0,
@@ -89,12 +95,12 @@ is_jain = "JAIN" in campus_model_choice
 
 with c_env2:
     st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
-    if st.button("🏢 Switch to 3D Digital Twin", width="stretch", help="Open the 3D WebGL Digital Twin visualization"):
+    if st.button("🏢 Open in 3D Campus Digital Twin", width="stretch", help="Open the 3D WebGL Digital Twin synchronized to your current selection"):
         st.switch_page("pages/3d_campus_map.py")
 
 # Load appropriate CampusMap, RouteFinder, and AccessibilityEngine from Single Source of Truth
 if is_jain:
-    cmap = load_jain_campus_map()
+    cmap = load_expanded_campus_map()
     obs_manager.sync_obstacles_to_campus_map(cmap)
     route_finder = RouteFinder(cmap)
 else:
@@ -122,20 +128,20 @@ with ctrl_c1:
 
     if is_jain:
         floor_options = [
-            "All Campus & Floors",
-            "🌳 Outdoor Grounds (-1)",
-            "Level 0 — Ground Floor",
-            "Level 1 — First Floor",
-            "Level 2 — Second Floor",
-            "Level 3 — Third Floor",
-            "Level 4 — Fourth Floor (HPC)",
+            "🌳 Complete Campus Overview (Outdoor & Buildings)",
+            "All Campus & 5 FET Floors (Combined)",
+            "Level 0 — FET Ground Floor",
+            "Level 1 — FET First Floor",
+            "Level 2 — FET Second Floor",
+            "Level 3 — FET Third Floor",
+            "Level 4 — FET Fourth Floor (HPC)",
         ]
         selected_floor_str = st.radio(
             "Display Level:",
             options=floor_options,
-            index=2,  # Default to Ground Floor Level 0
+            index=0,  # Default to Complete Campus Overview (-1)
             key="jain_floor_filter_radio",
-            help="Switch between individual FET building floor plans or view outdoor campus grounds.",
+            help="Switch between full campus outdoor overview, combined multi-floor view, or FET 5-floor indoor layouts.",
         )
         floor_filter: int | None = None
         if "Level 0" in selected_floor_str:
@@ -148,11 +154,28 @@ with ctrl_c1:
             floor_filter = 3
         elif "Level 4" in selected_floor_str:
             floor_filter = 4
-        elif "Outdoor" in selected_floor_str:
+        elif "Complete Campus Overview" in selected_floor_str:
             floor_filter = -1
         else:
             floor_filter = None
+
+        st.markdown("##### 🏛️ Campus Building / Zone Focus")
+        buildings_list = get_campus_buildings(cmap)
+        bld_options = ["All Buildings (Fit Full Campus)"] + [
+            f"{b['short_label']} [{b['id']}]" for b in buildings_list
+        ]
+        selected_bld_str = st.selectbox(
+            "Focus Building:",
+            options=bld_options,
+            index=0,
+            key="campus_map_building_focus",
+        )
+        highlighted_building_id: str | None = None
+        if "[" in selected_bld_str and selected_bld_str.endswith("]"):
+            highlighted_building_id = selected_bld_str.split("[")[-1].rstrip("]")
+            st.session_state["selected_campus_target"] = highlighted_building_id
     else:
+        highlighted_building_id = None
         floor_options = ["All Floors (Side-by-Side)"] + [
             f"Ground Floor (Floor 0)" if fl == 0 else f"First Floor (Floor {fl})"
             for fl in floors
@@ -177,7 +200,7 @@ with ctrl_c2:
         # Keyword suggestions pills
         st.markdown("<div style='font-size: 11px; color: #9CAFA5; margin-bottom: 4px;'><b>Quick Destination Suggestions:</b></div>", unsafe_allow_html=True)
         pill_cols = st.columns(4)
-        quick_keywords = ["HPC Lab", "Library", "Dean", "Robotics"] if is_jain else ["Classroom", "Lab", "Restroom", "Elevator"]
+        quick_keywords = ["Dining", "Hostels", "Playground", "HPC Lab"] if is_jain else ["Classroom", "Lab", "Restroom", "Elevator"]
         for i, kw in enumerate(quick_keywords):
             with pill_cols[i]:
                 if st.button(kw, key=f"map_pill_{kw}", width="stretch"):
@@ -345,16 +368,27 @@ st.markdown("---")
 map_col, inspect_col = st.columns([3.0, 1.8], gap="medium")
 
 with inspect_col:
-    st.markdown("### 📍 Location Inspector Panel")
+    st.markdown("### 📍 Location & Building Inspector")
+    default_inspect_idx = 0
+    sync_target = st.session_state.get("selected_campus_target")
+    if sync_target:
+        for idx_lbl, lbl in enumerate(loc_labels):
+            if f"({sync_target})" in lbl or (highlighted_building_id and sync_target == highlighted_building_id and lbl in loc_label_to_id and get_building_details(highlighted_building_id, cmap) and get_building_details(highlighted_building_id, cmap).get("primary_node_id") in lbl):
+                default_inspect_idx = idx_lbl
+                break
     selected_loc_label = st.selectbox(
         "Select Location to Inspect:",
         options=loc_labels,
-        index=0,
+        index=default_inspect_idx,
         key="inspect_loc_selector",
     )
     inspected_loc_id = loc_label_to_id[selected_loc_label]
+    if is_jain:
+        st.session_state["selected_campus_target"] = inspected_loc_id
     loc_data = cmap.get_location(inspected_loc_id) or {}
     loc_acc = acc_engine.check_location_accessibility(inspected_loc_id)
+    inspect_target_id = highlighted_building_id or inspected_loc_id
+    bld_details = get_building_details(inspect_target_id, cmap) if is_jain else None
 
     # Check for active obstacles affecting this location
     loc_reports = obs_manager.get_reports_by_location(inspected_loc_id)
@@ -401,17 +435,32 @@ with inspect_col:
     )
 
     # 1-Click Action Buttons
-    c_act1, c_act2 = st.columns(2)
+    c_act1, c_act2, c_act3 = st.columns(3)
     with c_act1:
-        if st.button("🚩 Set as Start", key="map_btn_inspect_start", width="stretch"):
+        if st.button("🚩 Start", key="map_btn_inspect_start", width="stretch"):
             st.session_state["map_start_loc"] = selected_loc_label
             st.rerun()
     with c_act2:
-        if st.button("🎯 Set as Dest", key="map_btn_inspect_dest", width="stretch"):
+        if st.button("🎯 Dest", key="map_btn_inspect_dest", width="stretch"):
             st.session_state["map_dest_loc"] = selected_loc_label
             if "map_dest_search_query" in st.session_state:
                 st.session_state["map_dest_search_query"] = ""
             st.rerun()
+    with c_act3:
+        if st.button("🧊 3D View", key="map_btn_inspect_3d", width="stretch"):
+            st.session_state["selected_campus_target"] = inspected_loc_id
+            st.switch_page("pages/3d_campus_map.py")
+
+    if bld_details and bld_details.get("nearby_facilities"):
+        nav_note = "✅ Full 5-Floor Indoor Navigation" if bld_details.get("indoor_navigation_supported") else "🏛️ Exterior / Entrance Approach Only"
+        st.caption(
+            f"**Tier {bld_details.get('tier', 2)} Facility** · {nav_note} · "
+            f"3D Coords: `{bld_details.get('coords_3d')}`"
+        )
+        with st.expander(f"🧭 Nearby Campus Facilities ({len(bld_details['nearby_facilities'])})", expanded=True):
+            for nf in bld_details["nearby_facilities"]:
+                wc_tag = "♿" if nf["wheelchair_accessible"] else "⚠️"
+                st.markdown(f"- **{nf['name']}** (`{nf['distance_m']} m` · {wc_tag} · `{nf['verification_status']}`)")
 
     # Amenities badges
     amenities_list = []
@@ -454,8 +503,8 @@ with inspect_col:
             )
 
 with map_col:
-    st.markdown("### 🗺️ Schematic Architectural Floor Plan")
-    mc1, mc2, mc3 = st.columns([1.4, 1.3, 1.0])
+    st.markdown("### 🗺️ Complete JAIN Global Campus 2D Map")
+    mc1, mc2, mc3 = st.columns([1.3, 1.2, 0.8])
     with mc1:
         acc_filter_choice = st.selectbox(
             "Pathway Layer Filter:",
@@ -472,7 +521,34 @@ with map_col:
         )
     with mc3:
         st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
-        st.caption("🖱️ Drag to Pan · Scroll to Zoom · Double-Click to Reset")
+
+        def _reset_2d_campus_view() -> None:
+            st.session_state["jain_floor_filter_radio"] = "🌳 Complete Campus Overview (Outdoor & Buildings)"
+            st.session_state["campus_map_building_focus"] = "All Buildings (Fit Full Campus)"
+            st.session_state["campus_2d_layer_multiselect"] = [
+                lbl for lid, lbl in MAP_LAYER_CATALOG if lid != "all_campus"
+            ]
+
+        st.button(
+            "🔄 Reset Fit",
+            key="map_reset_fit_btn",
+            on_click=_reset_2d_campus_view,
+            width="stretch",
+        )
+
+    selected_layer_ids: list[str] | None = None
+    if is_jain and floor_filter in (-1, None):
+        layer_labels = {lbl: lid for lid, lbl in MAP_LAYER_CATALOG if lid != "all_campus"}
+        chosen_layer_labels = st.multiselect(
+            "🗂️ Campus Map Layers (toggle visibility):",
+            options=list(layer_labels.keys()),
+            default=list(layer_labels.keys()),
+            key="campus_2d_layer_multiselect",
+        )
+        if len(chosen_layer_labels) == len(layer_labels):
+            selected_layer_ids = ["all_campus"]
+        else:
+            selected_layer_ids = [layer_labels[lbl] for lbl in chosen_layer_labels]
 
     acc_mode_key = (
         "wheelchair_only"
@@ -486,8 +562,10 @@ with map_col:
         floor_filter=floor_filter,
         highlight_route=highlight_path,
         selected_location_id=inspected_loc_id,
-        show_all_labels=True if (show_all_lbl or floor_filter is not None) else False,
+        show_all_labels=True if (show_all_lbl or floor_filter not in (None, -1)) else (True if show_all_lbl else False),
         accessibility_mode=acc_mode_key,
+        visible_layers=selected_layer_ids,
+        highlighted_building_id=highlighted_building_id,
     )
     st.plotly_chart(fig_map, width="stretch", config={"scrollZoom": True, "displayModeBar": True})
 

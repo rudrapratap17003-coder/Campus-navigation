@@ -1,0 +1,596 @@
+{
+  "roads": [
+    {
+      "id": "RD_NH948",
+      "name": "NH-948 Kanakapura Highway",
+      "road_type": "highway",
+      "width_m": 10.0,
+      "points": [
+        [
+          -90.0,
+          148.0
+        ],
+        [
+          170.0,
+          148.0
+        ]
+      ],
+      "verification_status": "VERIFIED",
+      "source": "OpenStreetMap + Screenshot 2026-11-21 132358.png"
+    },
+    {
+      "id": "RD_PIPELINE",
+      "name": "Pipe Line Road (West Boundary)",
+      "road_type": "arterial",
+      "width_m": 6.5,
+      "points": [
+        [
+          -78.0,
+          148.0
+        ],
+        [
+          -78.0,
+          -152.0
+        ]
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "source": "Screenshot 2026-11-21 132358.png"
+    },
+    {
+      "id": "RD_ENTRANCE_AVE",
+      "name": "Main Campus Entrance Avenue",
+      "road_type": "campus_avenue",
+      "width_m": 6.0,
+      "points": [
+        [
+          20.0,
+          148.0
+        ],
+        [
+          20.0,
+          120.0
+        ],
+        [
+          22.0,
+          88.0
+        ],
+        [
+          28.0,
+          56.0
+        ],
+        [
+          32.0,
+          44.0
+        ]
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "source": "Screenshot 2026-11-21 132358.png"
+    },
+    {
+      "id": "RD_FET_LOOP",
+      "name": "FET Perimeter Drive",
+      "road_type": "loop_road",
+      "width_m": 5.0,
+      "points": [
+        [
+          -43.0,
+          -43.0
+        ],
+        [
+          43.0,
+          -43.0
+        ],
+        [
+          43.0,
+          43.0
+        ],
+        [
+          -43.0,
+          43.0
+        ],
+        [
+          -43.0,
+          -43.0
+        ]
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "source": "Screenshot 2026-11-21 132059.png"
+    },
+    {
+      "id": "RD_SPINE_CENTRAL",
+      "name": "Central Campus Promenade Drive",
+      "road_type": "campus_road",
+      "width_m": 5.0,
+      "points": [
+        [
+          43.0,
+          43.0
+        ],
+        [
+          45.0,
+          32.0
+        ],
+        [
+          45.0,
+          -43.0
+        ],
+        [
+          45.0,
+          -68.0
+        ],
+        [
+          72.0,
+          -68.0
+        ]
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "source": "Screenshot 2026-11-21 132358.png, 132418.png"
+    },
+    {
+      "id": "RD_EAST_BOULEVARD",
+      "name": "East Campus Dining & Hostel Loop",
+      "road_type": "campus_road",
+      "width_m": 5.0,
+      "points": [
+        [
+          45.0,
+          43.0
+        ],
+        [
+          92.0,
+          43.0
+        ],
+        [
+          108.0,
+          10.0
+        ],
+        [
+          85.0,
+          6.0
+        ],
+        [
+          45.0,
+          6.0
+        ]
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "source": "Screenshot 2026-11-21 132418.png, 132429.png"
+    },
+    {
+      "id": "RD_NORTH_SPORTS_DRIVE",
+      "name": "North Sports & Villa Loop",
+      "road_type": "campus_road",
+      "width_m": 4.5,
+      "points": [
+        [
+          -46.0,
+          -43.0
+        ],
+        [
+          -46.0,
+          -128.0
+        ],
+        [
+          78.0,
+          -128.0
+        ],
+        [
+          78.0,
+          -82.0
+        ]
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "source": "Screenshot 2026-11-21 132358.png"
+    }
+  ],
+  "additional_connections": [
+    {
+      "id": "CONN_EXP_01",
+      "source": "OUT_DINING_COMPLEX",
+      "destination": "OUT_SPORTS_PLAZA",
+      "distance": 25.0,
+      "estimated_time": 20.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132418.png (dining terrace to sports court edge)",
+      "estimated_distance": true,
+      "confidence_level": "High",
+      "verification_notes": "Wide paved walkway directly connecting SBMJCE Dining Hall north exit to Sports Playground Plaza."
+    },
+    {
+      "id": "CONN_EXP_02",
+      "source": "OUT_SPORTS_PLAZA",
+      "destination": "OUT_HOSTEL_BLOCKS",
+      "distance": 42.0,
+      "estimated_time": 34.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132418.png",
+      "estimated_distance": true,
+      "confidence_level": "High",
+      "verification_notes": "Level paved path from Playground Plaza east side to Residential Hostel courtyard."
+    },
+    {
+      "id": "CONN_EXP_03",
+      "source": "OUT_SPORTS_PLAZA",
+      "destination": "OUT_NORTH_COURTS",
+      "distance": 52.0,
+      "estimated_time": 42.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "Moderate",
+      "verification_notes": "North walkway connecting central playground plaza to northern clay courts."
+    },
+    {
+      "id": "CONN_EXP_04",
+      "source": "OUT_SPORTS_PLAZA",
+      "destination": "OUT_QUAD_CENTRAL",
+      "distance": 74.0,
+      "estimated_time": 59.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "APPROXIMATE",
+      "measurement_source": "Scaled campus aerial promenade",
+      "estimated_distance": true,
+      "confidence_level": "Approximate",
+      "verification_notes": "Step-free landscaped promenade connecting Central Sports Playground to Central Campus Quadrangle."
+    },
+    {
+      "id": "CONN_EXP_05",
+      "source": "OUT_NORTH_COURTS",
+      "destination": "OUT_COLOSSEUM",
+      "distance": 40.0,
+      "estimated_time": 32.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "High",
+      "verification_notes": "Short pedestrian promenade connecting twin clay courts directly to The Colosseum."
+    },
+    {
+      "id": "CONN_EXP_06",
+      "source": "OUT_NORTH_COURTS",
+      "destination": "OUT_CENTRAL_LAWN",
+      "distance": 41.0,
+      "estimated_time": 33.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "Moderate",
+      "verification_notes": "East-west lawn border path linking Central Turf Lawn and North Clay Courts."
+    },
+    {
+      "id": "CONN_EXP_07",
+      "source": "OUT_NORTH_COURTS",
+      "destination": "OUT_CRICKET_STADIUM",
+      "distance": 47.0,
+      "estimated_time": 38.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "APPROXIMATE",
+      "measurement_source": "Scaled aerial corridor",
+      "estimated_distance": true,
+      "confidence_level": "Approximate",
+      "verification_notes": "Pedestrian border path from clay courts to Cricket Pavilion approach."
+    },
+    {
+      "id": "CONN_EXP_08",
+      "source": "OUT_CENTRAL_LAWN",
+      "destination": "OUT_CRICKET_STADIUM",
+      "distance": 46.0,
+      "estimated_time": 37.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "High",
+      "verification_notes": "Spectator promenade leading directly from North Recreation Lawn to Cricket Oval."
+    },
+    {
+      "id": "CONN_EXP_09",
+      "source": "OUT_CENTRAL_LAWN",
+      "destination": "OUT_AQUATICS_POOL",
+      "distance": 69.0,
+      "estimated_time": 55.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "APPROXIMATE",
+      "measurement_source": "Scaled campus aerial path",
+      "estimated_distance": true,
+      "confidence_level": "Approximate",
+      "verification_notes": "Level paved path along northern sports boundary to Swimming Pool entrance."
+    },
+    {
+      "id": "CONN_EXP_10",
+      "source": "OUT_CENTRAL_LAWN",
+      "destination": "OUT_AEROSPACE_LABS",
+      "distance": 77.0,
+      "estimated_time": 62.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "APPROXIMATE",
+      "measurement_source": "Scaled campus loop walk",
+      "estimated_distance": true,
+      "confidence_level": "Approximate",
+      "verification_notes": "North-west FET perimeter sidewalk connecting North Lawn toward Aerospace Hangar."
+    },
+    {
+      "id": "CONN_EXP_11",
+      "source": "OUT_GARDEN_PARK",
+      "destination": "OUT_GATE_MAIN",
+      "distance": 60.0,
+      "estimated_time": 48.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "High",
+      "verification_notes": "Paved park edge walk from Main Gatehouse into South Parkland Gardens."
+    },
+    {
+      "id": "CONN_EXP_12",
+      "source": "OUT_GARDEN_PARK",
+      "destination": "OUT_PARKING_ACC",
+      "distance": 42.0,
+      "estimated_time": 34.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "High",
+      "verification_notes": "Curb-ramped crossing between Accessible Parking Zone A and South Parkland."
+    },
+    {
+      "id": "CONN_EXP_13",
+      "source": "OUT_GARDEN_PARK",
+      "destination": "OUT_QUAD_CENTRAL",
+      "distance": 55.0,
+      "estimated_time": 44.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "High",
+      "verification_notes": "Wide landscaped boulevard walk connecting South Gardens to Central Quad."
+    },
+    {
+      "id": "CONN_EXP_14",
+      "source": "OUT_GARDEN_PARK",
+      "destination": "OUT_FET_WEST_RAMP",
+      "distance": 71.0,
+      "estimated_time": 57.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "APPROXIMATE",
+      "measurement_source": "Scaled parkland avenue path",
+      "estimated_distance": true,
+      "confidence_level": "Approximate",
+      "verification_notes": "Direct barrier-free avenue trail leading from South Parkland straight to FET West Ramp."
+    },
+    {
+      "id": "CONN_EXP_15",
+      "source": "OUT_CAMPUS_POND",
+      "destination": "OUT_GARDEN_PARK",
+      "distance": 22.0,
+      "estimated_time": 18.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "High",
+      "verification_notes": "Accessible stone promenade bordering the South Parkland Retention Pond."
+    },
+    {
+      "id": "CONN_EXP_16",
+      "source": "OUT_FET_WEST_PARKING",
+      "destination": "OUT_FET_WEST_RAMP",
+      "distance": 32.0,
+      "estimated_time": 26.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": true,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132059.png",
+      "estimated_distance": true,
+      "confidence_level": "High",
+      "verification_notes": "Flush curb-cut walkway from FET West Drop-Off Bay directly to FET West Accessible Ramp."
+    },
+    {
+      "id": "CONN_EXP_17",
+      "source": "OUT_FET_WEST_PARKING",
+      "destination": "OUT_GARDEN_PARK",
+      "distance": 87.0,
+      "estimated_time": 70.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "APPROXIMATE",
+      "measurement_source": "Scaled western loop road sidewalk",
+      "estimated_distance": true,
+      "confidence_level": "Approximate",
+      "verification_notes": "West campus perimeter sidewalk joining FET West Lot to South Parkland trails."
+    },
+    {
+      "id": "CONN_EXP_18",
+      "source": "OUT_FET_WEST_PARKING",
+      "destination": "OUT_WEST_SUBSTATION",
+      "distance": 32.0,
+      "estimated_time": 26.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132059.png",
+      "estimated_distance": true,
+      "confidence_level": "Moderate",
+      "verification_notes": "Paved west FET perimeter sidewalk bordering the electrical utility compound."
+    },
+    {
+      "id": "CONN_EXP_19",
+      "source": "OUT_WEST_SUBSTATION",
+      "destination": "OUT_AEROSPACE_LABS",
+      "distance": 26.0,
+      "estimated_time": 21.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "Moderate",
+      "verification_notes": "Northwest paved access road connecting Utility Compound and Aerospace Research Center."
+    },
+    {
+      "id": "CONN_EXP_20",
+      "source": "OUT_EAST_ACADEMIC",
+      "destination": "OUT_DINING_COMPLEX",
+      "distance": 69.0,
+      "estimated_time": 55.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132418.png, 132429.png",
+      "estimated_distance": true,
+      "confidence_level": "Moderate",
+      "verification_notes": "East academic boulevard walkway connecting East Global Campus buildings to SBMJCE Dining Hall."
+    },
+    {
+      "id": "CONN_EXP_21",
+      "source": "OUT_EAST_ACADEMIC",
+      "destination": "OUT_HOSTEL_BLOCKS",
+      "distance": 55.0,
+      "estimated_time": 44.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png, 132429.png",
+      "estimated_distance": true,
+      "confidence_level": "Moderate",
+      "verification_notes": "Direct campus walk connecting East Global Campus Academic Complex north to Hostel Wings."
+    },
+    {
+      "id": "CONN_EXP_22",
+      "source": "OUT_EAST_ACADEMIC",
+      "destination": "OUT_ADMIN_BLOCK",
+      "distance": 92.0,
+      "estimated_time": 74.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "APPROXIMATE",
+      "measurement_source": "Scaled eastern quadrangle avenue",
+      "estimated_distance": true,
+      "confidence_level": "Approximate",
+      "verification_notes": "Continuous accessible eastern drive joining Administration Block and East Global Complex."
+    },
+    {
+      "id": "CONN_EXP_23",
+      "source": "OUT_HOSTEL_NORTH_CLUSTER",
+      "destination": "OUT_CRICKET_STADIUM",
+      "distance": 46.0,
+      "estimated_time": 37.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "IMAGE_DERIVED",
+      "measurement_source": "Screenshot 2026-11-21 132358.png",
+      "estimated_distance": true,
+      "confidence_level": "Moderate",
+      "verification_notes": "Northern residential access lane bordering the north boundary of Cricket Oval."
+    },
+    {
+      "id": "CONN_EXP_24",
+      "source": "OUT_HOSTEL_NORTH_CLUSTER",
+      "destination": "OUT_COLOSSEUM",
+      "distance": 90.0,
+      "estimated_time": 72.0,
+      "wheelchair_accessible": true,
+      "has_stairs": false,
+      "has_ramp": false,
+      "has_elevator": false,
+      "status": "open",
+      "verification_status": "APPROXIMATE",
+      "measurement_source": "Scaled northern campus sports road",
+      "estimated_distance": true,
+      "confidence_level": "Approximate",
+      "verification_notes": "Northeast perimeter connector joining North Hostel Villas and The Colosseum Arena."
+    }
+  ]
+}

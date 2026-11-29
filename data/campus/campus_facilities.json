@@ -1,0 +1,279 @@
+{
+  "additional_locations": [
+    {
+      "id": "OUT_SPORTS_PLAZA",
+      "name": "Central Open Sports Playground & Hardcourt Plaza",
+      "floor": -1,
+      "building": "Sports Complex",
+      "building_id": "OUT_SPORTS_PLAZA",
+      "category": "sports",
+      "layer": "sports_recreation",
+      "x": 65.0,
+      "y": -5.0,
+      "wheelchair_accessible": true,
+      "amenities": [
+        "Marked Outdoor Courts",
+        "Flat Paved Perimeter Track",
+        "Floodlighting",
+        "Student Spectator Seating"
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "verification_source": "Screenshot 2026-11-21 132418.png (terracotta court quadrangle north of Sbmjce Dinning Hall)",
+      "last_verified": "2026-11-29",
+      "confidence_level": "High",
+      "verification_notes": "Paved open sports court plaza between Dining Complex and Hostel Wings. Individual sport net names remain generic where unlabelled.",
+      "search_keywords": [
+        "Playground",
+        "Sports Plaza",
+        "Sports Ground",
+        "Outdoor Court",
+        "Court Plaza"
+      ],
+      "department": "Department of Physical Education & Sports"
+    },
+    {
+      "id": "OUT_NORTH_COURTS",
+      "name": "North Twin Red-Clay Outdoor Courts",
+      "floor": -1,
+      "building": "Sports Complex",
+      "building_id": "OUT_NORTH_COURTS",
+      "category": "sports",
+      "layer": "sports_recreation",
+      "x": 56.0,
+      "y": -56.0,
+      "wheelchair_accessible": true,
+      "amenities": [
+        "Twin Compacted Clay Courts",
+        "Level Perimeter Walkway"
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "verification_source": "Screenshot 2026-11-21 132358.png (red-clay courts west of Colosseum)",
+      "last_verified": "2026-11-29",
+      "confidence_level": "Moderate",
+      "verification_notes": "Two adjacent rectangular red-clay outdoor courts visible in wide aerial overview.",
+      "search_keywords": [
+        "Clay Courts",
+        "North Courts",
+        "Tennis Courts",
+        "Outdoor Courts"
+      ],
+      "department": "Department of Physical Education & Sports"
+    },
+    {
+      "id": "OUT_CENTRAL_LAWN",
+      "name": "North Central Athletics Turf & Recreation Lawn",
+      "floor": -1,
+      "building": "Campus Grounds",
+      "building_id": "OUT_CENTRAL_LAWN",
+      "category": "garden",
+      "layer": "gardens_open_spaces",
+      "x": 16.0,
+      "y": -52.0,
+      "wheelchair_accessible": true,
+      "amenities": [
+        "Paved North Perimeter Sidewalk",
+        "Shaded Tree Border",
+        "Open Recreation Turf"
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "verification_source": "Screenshot 2026-11-21 132358.png",
+      "last_verified": "2026-11-29",
+      "confidence_level": "High",
+      "verification_notes": "Expansive green open lawn separating FET perimeter loop from Cricket Oval.",
+      "search_keywords": [
+        "Central Lawn",
+        "Lawn",
+        "Green Space",
+        "Open Ground"
+      ],
+      "department": "Campus Estate & Gardens"
+    },
+    {
+      "id": "OUT_GARDEN_PARK",
+      "name": "South Campus Landscaped Parkland & Botanical Lawn",
+      "floor": -1,
+      "building": "Campus Grounds",
+      "building_id": "OUT_GARDEN_PARK",
+      "category": "garden",
+      "layer": "gardens_open_spaces",
+      "x": -14.0,
+      "y": 92.0,
+      "wheelchair_accessible": true,
+      "amenities": [
+        "Accessible Garden Walkways",
+        "Tree-Shaded Seating Benches",
+        "Avenue Curb Cuts"
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "verification_source": "Screenshot 2026-11-21 132358.png",
+      "last_verified": "2026-11-29",
+      "confidence_level": "High",
+      "verification_notes": "Southwestern landscaped garden park between NH-948 main entrance avenue and FET.",
+      "search_keywords": [
+        "Garden",
+        "Park",
+        "Parkland",
+        "Green Space",
+        "South Garden"
+      ],
+      "department": "Campus Estate & Gardens"
+    },
+    {
+      "id": "OUT_CAMPUS_POND",
+      "name": "South Parkland Retention Pond & Scenic Promenade",
+      "floor": -1,
+      "building": "Campus Grounds",
+      "building_id": "OUT_CAMPUS_POND",
+      "category": "garden",
+      "layer": "gardens_open_spaces",
+      "x": -34.0,
+      "y": 98.0,
+      "wheelchair_accessible": true,
+      "amenities": [
+        "Paved Pond Edge Walk",
+        "Safety Perimeter Guard",
+        "Native Shade Trees"
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "verification_source": "Screenshot 2026-11-21 132358.png",
+      "last_verified": "2026-11-29",
+      "confidence_level": "High",
+      "verification_notes": "Scenic pond basin situated inside the south-west landscaped parkland.",
+      "search_keywords": [
+        "Pond",
+        "Lake",
+        "Water Feature",
+        "Scenic Walk"
+      ],
+      "department": "Campus Estate & Gardens"
+    },
+    {
+      "id": "OUT_FET_WEST_PARKING",
+      "name": "FET West Perimeter Parking & Drop-Off Bay",
+      "floor": -1,
+      "building": "Campus Grounds",
+      "building_id": "OUT_FET_WEST_PARKING",
+      "category": "parking",
+      "layer": "parking",
+      "x": -48.0,
+      "y": 12.0,
+      "wheelchair_accessible": true,
+      "amenities": [
+        "Level Asphalt Parking Surface",
+        "Direct Access to FET West Ramp",
+        "Turnaround Bay"
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "verification_source": "Screenshot 2026-11-21 132059.png",
+      "last_verified": "2026-11-29",
+      "confidence_level": "Moderate",
+      "verification_notes": "Paved vehicle bay along west FET loop road leading directly toward West Accessible Ramp.",
+      "search_keywords": [
+        "West Parking",
+        "FET Parking",
+        "Drop Off",
+        "Parking Bay"
+      ],
+      "department": "Campus Transport & Security"
+    },
+    {
+      "id": "OUT_WEST_SUBSTATION",
+      "name": "West Campus Electrical Substation & Utility Compound",
+      "floor": -1,
+      "building": "Utilities",
+      "building_id": "BLD_WEST_SUBSTATION",
+      "category": "office",
+      "layer": "accessibility_infrastructure",
+      "x": -56.0,
+      "y": -18.0,
+      "wheelchair_accessible": true,
+      "amenities": [
+        "Fenced Utility Access Road",
+        "Maintenance Checkpost"
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "verification_source": "Screenshot 2026-11-21 132059.png, 132418.png",
+      "last_verified": "2026-11-29",
+      "confidence_level": "High",
+      "verification_notes": "Visible electrical yard and service gate northwest of FET perimeter road.",
+      "search_keywords": [
+        "Substation",
+        "Utility Yard",
+        "Power House",
+        "Maintenance"
+      ],
+      "department": "Campus Engineering & Maintenance"
+    },
+    {
+      "id": "OUT_EAST_ACADEMIC",
+      "name": "East Global Campus Multi-Wing Academic Complex",
+      "floor": -1,
+      "building": "East Academic Complex",
+      "building_id": "BLD_EAST_ACADEMIC",
+      "category": "academic",
+      "layer": "academic_buildings",
+      "x": 132.0,
+      "y": 32.0,
+      "wheelchair_accessible": true,
+      "amenities": [
+        "Multi-Wing Academic Courtyards",
+        "East Boulevard Drop-Off",
+        "Covered Entry Porch"
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "verification_source": "Screenshot 2026-11-21 132358.png, 132429.png",
+      "last_verified": "2026-11-29",
+      "confidence_level": "Moderate",
+      "verification_notes": "Exterior navigation target for the multi-wing eastern campus cluster; interior room plans not yet supplied.",
+      "search_keywords": [
+        "East Academic",
+        "Global Campus Complex",
+        "East Wing",
+        "Academic Block East"
+      ],
+      "department": "JAIN Global Campus"
+    },
+    {
+      "id": "OUT_HOSTEL_NORTH_CLUSTER",
+      "name": "North Residential Hostel Villa Cluster",
+      "floor": -1,
+      "building": "Hostels",
+      "building_id": "BLD_HOSTEL_NORTH",
+      "category": "residential",
+      "layer": "hostels",
+      "x": 42.0,
+      "y": -138.0,
+      "wheelchair_accessible": true,
+      "amenities": [
+        "Cluster Perimeter Walkway",
+        "North Residential Gardens"
+      ],
+      "verification_status": "IMAGE_DERIVED",
+      "verification_source": "Screenshot 2026-11-21 132358.png",
+      "last_verified": "2026-11-29",
+      "confidence_level": "Moderate",
+      "verification_notes": "Exterior navigation node for the north terracotta-roofed hostel cluster.",
+      "search_keywords": [
+        "North Hostel",
+        "Hostel Villa",
+        "Residential North",
+        "Dormitory North"
+      ],
+      "department": "Student Housing & Hostels"
+    }
+  ],
+  "base_outdoor_layer_map": {
+    "OUT_GATE_MAIN": {"layer": "accessibility_infrastructure", "building_id": "OUT_GATE_MAIN"},
+    "OUT_PARKING_ACC": {"layer": "parking", "building_id": "OUT_PARKING_ACC"},
+    "OUT_QUAD_CENTRAL": {"layer": "gardens_open_spaces", "building_id": "OUT_QUAD_CENTRAL"},
+    "OUT_ADMIN_BLOCK": {"layer": "academic_buildings", "building_id": "BLD_ADMIN"},
+    "OUT_FET_FRONT_PORTICO": {"layer": "academic_buildings", "building_id": "BLD_FET"},
+    "OUT_FET_WEST_RAMP": {"layer": "accessibility_infrastructure", "building_id": "BLD_FET"},
+    "OUT_DINING_COMPLEX": {"layer": "food_dining", "building_id": "BLD_DINING"},
+    "OUT_COLOSSEUM": {"layer": "sports_recreation", "building_id": "BLD_COLOSSEUM"},
+    "OUT_CRICKET_STADIUM": {"layer": "sports_recreation", "building_id": "BLD_CRICKET"},
+    "OUT_AQUATICS_POOL": {"layer": "sports_recreation", "building_id": "BLD_AQUATICS"},
+    "OUT_AEROSPACE_LABS": {"layer": "academic_buildings", "building_id": "BLD_AEROSPACE"},
+    "OUT_HOSTEL_BLOCKS": {"layer": "hostels", "building_id": "BLD_HOSTELS"}
+  }
+}

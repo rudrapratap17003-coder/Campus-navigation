@@ -21,6 +21,11 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from modules.accessibility import AccessibilityEngine
+from modules.campus_expansion import (
+    get_building_details,
+    get_campus_buildings,
+    load_expanded_campus_map,
+)
 from modules.campus_map import CampusMap
 from modules.destination_search import (
     get_search_suggestions,
@@ -32,7 +37,6 @@ from modules.jain_digital_twin import (
     FLOOR_NAMES,
     build_jain_digital_twin_payload,
     get_jain_multi_route_comparison,
-    load_jain_campus_map,
     render_jain_digital_twin_html,
 )
 from modules.navigation_instructions import format_floor_name
@@ -204,8 +208,8 @@ with st.container(border=True):
             st.markdown(
                 """
                 <div style="font-size: 12px; color: #35D99A; padding-top: 8px;">
-                    <b>Active Campus:</b> JAIN Global Campus, Kanakapura Road<br>
-                    <b>Structure:</b> FET 5-Floor Complex (79 Locations, 106 Pathways)
+                    <b>Active Campus:</b> JAIN Global Campus Digital Twin<br>
+                    <b>Structure:</b> 11 Campus Buildings & FET 5F (88 Locations, 130 Pathways)
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -225,7 +229,7 @@ is_jain_twin = "JAIN" in model_choice
 
 # Prepare active map, route finder, and accessibility engine from single source of truth
 if is_jain_twin:
-    active_cmap = load_jain_campus_map()
+    active_cmap = load_expanded_campus_map()
     obs_manager.sync_obstacles_to_campus_map(active_cmap)
     active_rf = RouteFinder(active_cmap)
 
@@ -294,7 +298,7 @@ with col_controls:
 
         # Quick Destination Suggestions Pills (2x2 clean grid so laptops/tablets never clip labels)
         st.markdown("<div style='font-size: 11px; color: #9CAFA5; margin-bottom: 4px;'><b>Quick Destination Suggestions:</b></div>", unsafe_allow_html=True)
-        quick_keywords = ["HPC Lab", "Library", "Dean", "Robotics"] if is_jain_twin else ["Classroom", "Lab", "Restroom", "Elevator"]
+        quick_keywords = ["Dining", "Hostels", "Playground", "HPC Lab"] if is_jain_twin else ["Classroom", "Lab", "Restroom", "Elevator"]
         for row_start in (0, 2):
             pill_cols = st.columns(2)
             for col_idx, kw in enumerate(quick_keywords[row_start : row_start + 2]):
@@ -541,15 +545,26 @@ with col_controls:
 
     # Location Inspector Card in Sidebar
     with st.container(border=True):
-        st.markdown("#### 🔍 Facility Inspector")
+        st.markdown("#### 🔍 Building & Facility Inspector")
+        sync_target_3d = st.session_state.get("selected_campus_target")
+        init_inspect_3d = default_dest_idx if default_dest_idx < len(loc_labels) else 0
+        if sync_target_3d and is_jain_twin:
+            binfo = get_building_details(sync_target_3d, active_cmap)
+            target_nid = binfo.get("primary_node_id") if binfo else sync_target_3d
+            for idx_lbl, lbl in enumerate(loc_labels):
+                if f"({target_nid})" in lbl:
+                    init_inspect_3d = idx_lbl
+                    break
         inspect_label = st.selectbox(
             "Inspect Location:",
             options=loc_labels,
-            index=default_dest_idx if default_dest_idx < len(loc_labels) else 0,
+            index=init_inspect_3d,
             key="3d_inspect_loc",
             help="Select a campus facility to highlight and view accessibility attributes.",
         )
         selected_inspect_id = loc_options[inspect_label]
+        if is_jain_twin:
+            st.session_state["selected_campus_target"] = selected_inspect_id
 
         inspect_loc = active_cmap.get_location(selected_inspect_id) or {}
         loc_acc_3d = acc_engine.check_location_accessibility(selected_inspect_id)
@@ -620,7 +635,8 @@ with col_controls:
                     st.session_state["3d_dest_search_input"] = ""
                 st.rerun()
 
-        if st.button("🗺️ Switch to 2D Architectural Map", key="btn_switch_2d_from_3d", width="stretch"):
+        if st.button("🗺️ Open Synchronized Target in 2D Map", key="btn_switch_2d_from_3d", width="stretch"):
+            st.session_state["selected_campus_target"] = selected_inspect_id
             st.switch_page("pages/campus_map.py")
 
     # Active Verified Hazards Summary
@@ -651,6 +667,7 @@ if is_jain_twin:
         view_mode="all_floors",
         navigation_session=nav_session,
         reduced_motion=pref_reduced_motion,
+        focus_target_id=st.session_state.get("selected_campus_target"),
     )
     route_data = scene_payload.get("active_route")
     route_comparison = scene_payload.get("route_comparison")

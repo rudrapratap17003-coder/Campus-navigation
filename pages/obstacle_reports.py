@@ -19,14 +19,14 @@ from modules.ui_theme import (
     render_kpi_card,
 )
 
-from modules.jain_digital_twin import load_jain_campus_map
+from modules.campus_expansion import load_expanded_campus_map
 
 apply_custom_theme()
 services = get_app_services()
 
 obs_manager = services["obstacle_manager"]
 benchmark_cmap = services["campus_map"]
-jain_cmap = services.get("jain_campus_map") or load_jain_campus_map()
+jain_cmap = load_expanded_campus_map()
 obs_manager.register_campus_map(jain_cmap)
 cmap = benchmark_cmap
 

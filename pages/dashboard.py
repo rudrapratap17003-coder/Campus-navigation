@@ -20,7 +20,7 @@ from modules.campus_analytics import (
     compute_navigation_analytics,
     compute_obstacle_analytics,
 )
-from modules.jain_digital_twin import load_jain_campus_map
+from modules.campus_expansion import compute_campus_expansion_stats, load_expanded_campus_map
 from modules.ui_theme import (
     ACCENT_GREEN,
     ERROR,
@@ -69,7 +69,7 @@ with st.container(border=True):
     campus_choice = st.radio(
         "🗺️ Select Campus Dataset for Analytics:",
         options=[
-            "🏛️ JAIN Global Campus & FET 5-Floor Digital Twin (79 Nodes, 106 Pathways)",
+            "🏛️ JAIN Global Campus & FET Digital Twin (88 Locations, 130 Pathways)",
             "📐 Schematic Benchmark Model (15 Nodes, 17 Pathways)",
         ],
         index=0,
@@ -78,8 +78,9 @@ with st.container(border=True):
     )
 
 is_jain = "JAIN" in campus_choice
-active_cmap = services.get("jain_campus_map") if (is_jain and services.get("jain_campus_map")) else (load_jain_campus_map() if is_jain else benchmark_cmap)
+active_cmap = load_expanded_campus_map() if is_jain else benchmark_cmap
 obs_manager.sync_obstacles_to_campus_map(active_cmap)
+expansion_stats = compute_campus_expansion_stats(active_cmap) if is_jain else None
 
 # Calculate live analytics from genuine database records and spatial graph
 acc_analytics = compute_accessibility_analytics(active_cmap, obs_manager)
@@ -141,6 +142,54 @@ with kpi_c4:
         ),
         unsafe_allow_html=True,
     )
+
+if expansion_stats:
+    st.markdown("### 🏫 Campus-Wide Digital Twin Facility Coverage")
+    ec1, ec2, ec3, ec4 = st.columns(4)
+    with ec1:
+        st.markdown(
+            render_kpi_card(
+                title="Campus Buildings & Zones",
+                value=expansion_stats["total_buildings"],
+                desc=f"{expansion_stats['indoor_navigable_buildings']} 5-Floor Indoor + {expansion_stats['exterior_modeled_buildings']} Exterior Complex",
+                border_accent=ACCENT_GREEN,
+                value_color=ACCENT_GREEN,
+            ),
+            unsafe_allow_html=True,
+        )
+    with ec2:
+        st.markdown(
+            render_kpi_card(
+                title="Hostels & Dining Hubs",
+                value=expansion_stats["hostel_complexes"] + expansion_stats["dining_facilities"],
+                desc=f"{expansion_stats['hostel_complexes']} Hostel Complexes · {expansion_stats['dining_facilities']} Dining Hall",
+                border_accent="#F5B942",
+                value_color="#F5B942",
+            ),
+            unsafe_allow_html=True,
+        )
+    with ec3:
+        st.markdown(
+            render_kpi_card(
+                title="Sports & Open Gardens",
+                value=expansion_stats["sports_recreation_zones"] + expansion_stats["garden_open_space_zones"],
+                desc=f"{expansion_stats['sports_recreation_zones']} Sports Grounds/Courts · {expansion_stats['garden_open_space_zones']} Parks/Lawns",
+                border_accent="#38BDF8",
+                value_color="#38BDF8",
+            ),
+            unsafe_allow_html=True,
+        )
+    with ec4:
+        st.markdown(
+            render_kpi_card(
+                title="Mapped Campus Roadways",
+                value=expansion_stats["roads_count"],
+                desc=f"{expansion_stats['parking_zones']} Parking Lots · {expansion_stats['total_pathways']} Total Walkways",
+                border_accent=PRIMARY_GREEN,
+                value_color=WHITE,
+            ),
+            unsafe_allow_html=True,
+        )
 
 # --- SECOND ROW: OPERATIONAL OBSTACLE STATUS KPIS ---
 st.markdown("### ⚠️ Obstacle Reports & Maintenance Lifecycle")

@@ -56,6 +56,11 @@ three_d_map_page = st.Page(
     title="3D Campus Map",
     icon="🏢",
 )
+directory_page = st.Page(
+    "pages/building_explorer.py",
+    title="Building Explorer",
+    icon="🏛️",
+)
 accessibility_page = st.Page(
     "pages/accessibility.py",
     title="Accessibility Overview",
@@ -81,14 +86,14 @@ admin_page = st.Page(
 if user_role == "Administrator":
     nav_structure = {
         "Overview": [dashboard_page],
-        "Navigation": [nav_route_page, map_page, three_d_map_page],
+        "Navigation": [nav_route_page, map_page, three_d_map_page, directory_page],
         "Accessibility & Operations": [accessibility_page, obstacles_page],
         "System Administration": [admin_page, auth_page],
     }
 elif user_role in ("Field Staff", "Student"):
     nav_structure = {
         "Overview": [dashboard_page],
-        "Navigation": [nav_route_page, map_page, three_d_map_page],
+        "Navigation": [nav_route_page, map_page, three_d_map_page, directory_page],
         "Accessibility & Operations": [accessibility_page, obstacles_page],
         "Account": [auth_page],
     }
@@ -97,7 +102,7 @@ else:
     nav_structure = {
         "Account Access": [auth_page],
         "Overview": [dashboard_page],
-        "Navigation": [nav_route_page, map_page, three_d_map_page],
+        "Navigation": [nav_route_page, map_page, three_d_map_page, directory_page],
         "Accessibility": [accessibility_page, obstacles_page],
     }
 

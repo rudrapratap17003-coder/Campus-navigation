@@ -221,7 +221,7 @@ def calculate_display_coordinates(
         # Multi-floor side-by-side offset
         if is_jain:
             if floor_filter is None:
-                offset_map = {-1: 0.0, 0: 210.0, 1: 330.0, 2: 450.0, 3: 570.0, 4: 690.0}
+                offset_map = {-1: 0.0, 0: 255.0, 1: 375.0, 2: 495.0, 3: 615.0, 4: 735.0}
                 display_x = x_val + offset_map.get(floor, 0.0)
             else:
                 display_x = x_val
@@ -344,9 +344,9 @@ def _resolve_non_overlapping_labels(
 
     if is_jain_map:
         if floor_filter is None:
-            span_x, span_y = 825.0, 303.0
+            span_x, span_y = 885.0, 330.0
         elif floor_filter == -1:
-            span_x, span_y = 200.0, 303.0
+            span_x, span_y = 267.0, 330.0
         else:
             span_x, span_y = 100.0, 83.0
     else:
@@ -375,15 +375,20 @@ def _resolve_non_overlapping_labels(
             ]
         elif floor_filter is None:
             static_centers = [
-                (35.0, 155.0, span_x * 0.18, span_y * 0.06),
-                (205.0, 42.0, span_x * 0.13, span_y * 0.055),
-                (325.0, 42.0, span_x * 0.12, span_y * 0.055),
-                (445.0, 42.0, span_x * 0.12, span_y * 0.055),
-                (565.0, 42.0, span_x * 0.12, span_y * 0.055),
-                (685.0, 42.0, span_x * 0.15, span_y * 0.055),
+                (40.0, -155.0, span_x * 0.22, span_y * 0.06),
+                (255.0, 42.0, span_x * 0.12, span_y * 0.055),
+                (375.0, 42.0, span_x * 0.12, span_y * 0.055),
+                (495.0, 42.0, span_x * 0.12, span_y * 0.055),
+                (615.0, 42.0, span_x * 0.12, span_y * 0.055),
+                (735.0, 42.0, span_x * 0.14, span_y * 0.055),
             ]
         else:
-            static_centers = [(35.0, 155.0, 75.0, 14.0), (40.0, -88.0, 80.0, 14.0)]
+            static_centers = [
+                (35.0, -154.0, 95.0, 14.0),
+                (-74.0, -148.0, 28.0, 18.0),
+                (-62.0, 154.0, 56.0, 14.0),
+                (0.0, 0.0, 36.0, 14.0),
+            ]
         for sx, sy, sw, sh in static_centers:
             placed_boxes.append((sx - sw / 2.0, sy - sh / 2.0, sx + sw / 2.0, sy + sh / 2.0))
 
@@ -478,6 +483,8 @@ def create_indoor_map_figure(
     selected_location_id: Optional[str] = None,
     show_all_labels: Optional[bool] = None,
     accessibility_mode: str = "all",
+    visible_layers: Optional[List[str]] = None,
+    highlighted_building_id: Optional[str] = None,
 ) -> go.Figure:
     """Construct an interactive Plotly figure representing the schematic indoor campus map.
 
@@ -501,6 +508,14 @@ def create_indoor_map_figure(
     graph = campus_map.graph
     coords = calculate_display_coordinates(campus_map, floor_filter)
 
+    # Resolve active map layers cleanly for outdoor & campus-wide views
+    is_jain_map_early = len(campus_map.locations) > 20
+    active_layer_set: Optional[Set[str]] = None
+    if visible_layers is not None:
+        norm = {str(x).strip().lower() for x in visible_layers if str(x).strip()}
+        if "all_campus" not in norm:
+            active_layer_set = norm
+
     # Determine node IDs to include in visual
     if floor_filter is not None:
         visible_nodes = {
@@ -510,6 +525,19 @@ def create_indoor_map_figure(
         }
     else:
         visible_nodes = set(campus_map.locations.keys())
+
+    if active_layer_set is not None and is_jain_map_early:
+        from modules.campus_expansion import filter_locations_by_layers
+
+        layer_matched = filter_locations_by_layers(campus_map, list(active_layer_set))
+        keep_priority = set(highlight_route or [])
+        if selected_location_id:
+            keep_priority.add(selected_location_id)
+        visible_nodes = {nid for nid in visible_nodes if nid in layer_matched or nid in keep_priority}
+
+    show_pedestrian_edges = active_layer_set is None or "pedestrian_pathways" in active_layer_set or (floor_filter is not None and floor_filter >= 0)
+    show_roads_layer = active_layer_set is None or "roads" in active_layer_set
+    show_gardens_layer = active_layer_set is None or "gardens_open_spaces" in active_layer_set
 
     fig = go.Figure()
 
@@ -521,11 +549,134 @@ def create_indoor_map_figure(
             route_edges.add((u, v))
             route_edges.add((v, u))
 
+    # --- 0. RENDER EXPANDED 2D CAMPUS BUILDINGS, ROADS, WATER & PARKLAND ---
+    if is_jain_map_early and floor_filter in (-1, None):
+        from modules.campus_expansion import load_campus_expansion_bundle
+
+        bundle = (campus_map._raw_data or {}).get("expansion")
+        if bundle:
+            blds = (campus_map._raw_data or {}).get("buildings", [])
+            roads_data = bundle.get("roads", [])
+            water_features = bundle.get("water_features", [])
+            zones_data = bundle.get("zones", [])
+        else:
+            exp_bundle = load_campus_expansion_bundle()
+            blds = exp_bundle["buildings"].get("buildings", [])
+            roads_data = exp_bundle["pathways"].get("roads", [])
+            water_features = exp_bundle["landmarks"].get("water_features", [])
+            zones_data = exp_bundle["boundaries"].get("zones", [])
+
+        # Water bodies (Pond & Swimming Pool basin)
+        if show_gardens_layer or (active_layer_set is None or "sports_recreation" in active_layer_set):
+            for wf in water_features:
+                poly = wf.get("polygon", [])
+                if not poly:
+                    continue
+                is_pool = "POOL" in str(wf.get("id", "")).upper()
+                if is_pool and active_layer_set is not None and "sports_recreation" not in active_layer_set:
+                    continue
+                if not is_pool and not show_gardens_layer:
+                    continue
+                wxs = [p[0] for p in poly]
+                wys = [p[1] for p in poly]
+                fig.add_trace(
+                    go.Scatter(
+                        x=wxs,
+                        y=wys,
+                        mode="lines",
+                        fill="toself",
+                        fillcolor="rgba(14, 165, 233, 0.36)" if is_pool else "rgba(56, 189, 248, 0.28)",
+                        line=dict(color="#38BDF8", width=1.8),
+                        name=wf.get("name", "Water Feature"),
+                        hoverinfo="text",
+                        hovertext=f"<b>🌊 {wf.get('name', 'Water Feature')}</b>",
+                        showlegend=False,
+                    )
+                )
+
+        # Campus roadways & highways
+        if show_roads_layer:
+            for idx_r, rd in enumerate(roads_data):
+                pts = rd.get("points", [])
+                if len(pts) < 2:
+                    continue
+                rxs = [p[0] for p in pts]
+                rys = [p[1] for p in pts]
+                rtype = rd.get("road_type", "campus_road")
+                rw = 13 if rtype == "highway" else (9 if rtype in ("arterial", "campus_avenue") else 7)
+                fig.add_trace(
+                    go.Scatter(
+                        x=rxs,
+                        y=rys,
+                        mode="lines",
+                        line=dict(color="rgba(100, 116, 139, 0.42)", width=rw),
+                        name="Campus Roadways" if idx_r == 0 else None,
+                        hoverinfo="text",
+                        hovertext=f"<b>🛣️ {rd.get('name', 'Campus Road')}</b><br>Width: ~{rd.get('width_m', 5)}m · {rd.get('verification_status', 'IMAGE_DERIVED')}",
+                        showlegend=(idx_r == 0),
+                        legendgroup="campus_roads",
+                    )
+                )
+                fig.add_trace(
+                    go.Scatter(
+                        x=rxs,
+                        y=rys,
+                        mode="lines",
+                        line=dict(color="rgba(226, 232, 240, 0.48)", width=1.4, dash="dash"),
+                        hoverinfo="skip",
+                        showlegend=False,
+                        legendgroup="campus_roads",
+                    )
+                )
+
+        # Building footprints & interactive hover polygons
+        _bld_layer_colors = {
+            "academic_buildings": ("rgba(56, 189, 248, 0.18)", "#38BDF8"),
+            "hostels": ("rgba(245, 158, 11, 0.18)", "#F59E0B"),
+            "food_dining": ("rgba(251, 146, 60, 0.22)", "#FB923C"),
+            "sports_recreation": ("rgba(234, 179, 8, 0.16)", "#EAB308"),
+            "accessibility_infrastructure": ("rgba(100, 116, 139, 0.20)", "#94A3B8"),
+        }
+        for bld in blds:
+            blayer = str(bld.get("layer", "academic_buildings")).lower()
+            if active_layer_set is not None and blayer not in active_layer_set and bld["id"] != highlighted_building_id:
+                continue
+            fcolor, lcolor = _bld_layer_colors.get(blayer, ("rgba(53, 217, 154, 0.16)", "#35D99A"))
+            is_hi = highlighted_building_id == bld["id"]
+            sub_wings = bld.get("sub_wings")
+            polys = [w.get("polygon", []) for w in sub_wings] if sub_wings else [bld.get("footprint_polygon", [])]
+            nav_badge = "Yes (Floors 0-4)" if bld.get("indoor_navigation_supported") else "Exterior Approach Only"
+            b_hover = (
+                f"<b>🏛️ {bld.get('name')}</b><br>"
+                f"Tier {bld.get('tier', 2)} · Floors: {bld.get('floors', 1)} · {bld.get('category', '').capitalize()}<br>"
+                f"Indoor Navigation: <b>{nav_badge}</b><br>"
+                f"Confidence: {bld.get('confidence_level', 'Moderate')} ({bld.get('verification_status', 'IMAGE_DERIVED')})"
+            )
+            for p_poly in polys:
+                if not p_poly:
+                    continue
+                fig.add_trace(
+                    go.Scatter(
+                        x=[p[0] for p in p_poly],
+                        y=[p[1] for p in p_poly],
+                        mode="lines",
+                        fill="toself",
+                        fillcolor="rgba(250, 204, 21, 0.28)" if is_hi else fcolor,
+                        line=dict(color="#FACC15" if is_hi else lcolor, width=3.2 if is_hi else 1.8),
+                        hoverinfo="text",
+                        hovertext=b_hover,
+                        showlegend=False,
+                    )
+                )
+
     # --- 1. RENDER BASE CONNECTIVITY EDGES ---
     for u, v, data in graph.edges(data=True):
         if u not in visible_nodes or v not in visible_nodes:
             continue
         if u not in coords or v not in coords:
+            continue
+        is_route_edge = bool(highlight_route and (u, v) in route_edges)
+        if not show_pedestrian_edges and not is_route_edge:
             continue
 
         x0, y0 = coords[u]
@@ -684,6 +835,8 @@ def create_indoor_map_figure(
         "admin": "#14B8A6",
         "ramp": "#34D399",
         "parking": "#6366F1",
+        "residential": "#F59E0B",
+        "garden": "#22C55E",
     }
 
     category_icons = {
@@ -703,6 +856,8 @@ def create_indoor_map_figure(
         "admin": "🏛️",
         "ramp": "♿",
         "parking": "🅿️",
+        "residential": "🏠",
+        "garden": "🌳",
     }
 
     # Group locations by category for clean Plotly legend
@@ -994,105 +1149,181 @@ def create_indoor_map_figure(
             y_range = [-42, 41]
 
         elif floor_filter == -1:
-            # JAIN Outdoor Campus Grounds
-            # Stadium & Sports Complex
+            # JAIN Complete Outdoor Campus Grounds (North UP: negative Y top, positive Y bottom)
+            from modules.campus_expansion import load_campus_expansion_bundle
+
+            bundle = (campus_map._raw_data or {}).get("expansion") or {
+                "campus_outer_boundary": load_campus_expansion_bundle()["boundaries"].get("campus_outer_boundary", []),
+                "zones": load_campus_expansion_bundle()["boundaries"].get("zones", []),
+            }
+            outer_b = bundle.get("campus_outer_boundary", [])
+            if len(outer_b) >= 4:
+                shapes.append(
+                    dict(
+                        type="rect",
+                        x0=min(p[0] for p in outer_b),
+                        y0=min(p[1] for p in outer_b),
+                        x1=max(p[0] for p in outer_b),
+                        y1=max(p[1] for p in outer_b),
+                        line=dict(color="rgba(53, 217, 154, 0.25)", width=1.5, dash="dash"),
+                        fillcolor="rgba(7, 19, 15, 0.35)",
+                        layer="below",
+                    )
+                )
+
+            for zn in bundle.get("zones", []):
+                zlayer = str(zn.get("layer", "gardens_open_spaces")).lower()
+                if active_layer_set is not None and zlayer not in active_layer_set:
+                    continue
+                zpoly = zn.get("polygon", [])
+                if len(zpoly) >= 4:
+                    shapes.append(
+                        dict(
+                            type="rect",
+                            x0=min(p[0] for p in zpoly),
+                            y0=min(p[1] for p in zpoly),
+                            x1=max(p[0] for p in zpoly),
+                            y1=max(p[1] for p in zpoly),
+                            line=dict(color=zn.get("line_color", "rgba(53, 217, 154, 0.35)"), width=1.4, dash="dot"),
+                            fillcolor=zn.get("fill_color", "rgba(18, 40, 32, 0.30)"),
+                            layer="below",
+                        )
+                    )
+
+            # FET inner octagonal ring accent
             shapes.append(
                 dict(
-                    type="rect",
-                    x0=-35,
-                    y0=-120,
-                    x1=115,
-                    y1=-55,
-                    line=dict(color="rgba(234, 179, 8, 0.35)", width=1.5, dash="dot"),
-                    fillcolor="rgba(18, 40, 32, 0.45)",
+                    type="circle",
+                    x0=-14,
+                    y0=-14,
+                    x1=14,
+                    y1=14,
+                    line=dict(color="rgba(53, 217, 154, 0.50)", width=1.6),
+                    fillcolor="rgba(13, 31, 24, 0.85)",
                     layer="below",
                 )
             )
-            # Central Quad & Admin Plaza
-            shapes.append(
-                dict(
-                    type="rect",
-                    x0=15,
-                    y0=45,
-                    x1=55,
-                    y1=80,
-                    line=dict(color="rgba(53, 217, 154, 0.35)", width=1.5),
-                    fillcolor="rgba(22, 163, 106, 0.12)",
-                    layer="below",
+            # Cricket Oval inner pitch & 30-yd circle
+            if active_layer_set is None or "sports_recreation" in active_layer_set:
+                shapes.append(
+                    dict(
+                        type="circle",
+                        x0=15,
+                        y0=-109,
+                        x1=45,
+                        y1=-81,
+                        line=dict(color="rgba(255, 255, 255, 0.35)", width=1.2, dash="dot"),
+                        fillcolor="rgba(22, 163, 106, 0.22)",
+                        layer="below",
+                    )
                 )
-            )
-            # FET Building Footprint
+                shapes.append(
+                    dict(
+                        type="rect",
+                        x0=28,
+                        y0=-101,
+                        x1=32,
+                        y1=-89,
+                        line=dict(color="rgba(217, 119, 6, 0.7)", width=1),
+                        fillcolor="rgba(180, 120, 60, 0.55)",
+                        layer="below",
+                    )
+                )
+                # Central Sports Playground court markings
+                shapes.append(
+                    dict(
+                        type="rect",
+                        x0=50,
+                        y0=-15,
+                        x1=80,
+                        y1=5,
+                        line=dict(color="rgba(249, 115, 22, 0.75)", width=1.6),
+                        fillcolor="rgba(194, 65, 12, 0.25)",
+                        layer="below",
+                    )
+                )
+                # North twin red-clay courts
+                for cx0, cx1 in ((46, 55), (57, 66)):
+                    shapes.append(
+                        dict(
+                            type="rect",
+                            x0=cx0,
+                            y0=-63,
+                            x1=cx1,
+                            y1=-49,
+                            line=dict(color="rgba(249, 115, 22, 0.75)", width=1.3),
+                            fillcolor="rgba(180, 83, 9, 0.32)",
+                            layer="below",
+                        )
+                    )
+
+            # Scale bar at SW corner (50 meters schematic)
             shapes.append(
                 dict(
-                    type="rect",
-                    x0=-30,
-                    y0=-18,
-                    x1=30,
-                    y1=28,
-                    line=dict(color="rgba(96, 165, 250, 0.4)", width=2),
-                    fillcolor="rgba(13, 31, 24, 0.65)",
-                    layer="below",
+                    type="line",
+                    x0=-84,
+                    y0=156,
+                    x1=-34,
+                    y1=156,
+                    line=dict(color="#9CAFA5", width=3.0),
+                    layer="above",
                 )
             )
 
-            annotations.append(
+            annotations.extend([
                 dict(
-                    x=35,
-                    y=155,
-                    text="<b>🌳 JAIN Global Campus - Outdoor Grounds & Pathways</b>",
-                    font=dict(size=13, color="#35D99A"),
+                    x=36,
+                    y=-156,
+                    text="<b>🌳 JAIN Global Campus — Complete 2D Campus Map (88 Locations · 11 Buildings)</b>",
+                    font=dict(size=12.5, color="#35D99A"),
                     showarrow=False,
-                )
-            )
-            annotations.append(
+                ),
                 dict(
-                    x=40,
-                    y=-88,
-                    text="<b>⚽ International Sports Arena & Cricket Grounds</b>",
-                    font=dict(size=11, color="#F5B942"),
+                    x=-76,
+                    y=-149,
+                    text="<b>🧭 N ↑</b>",
+                    font=dict(size=12, color="#F8FAFC"),
+                    bgcolor="rgba(13, 31, 24, 0.85)",
+                    bordercolor="#35D99A",
+                    borderwidth=1,
+                    borderpad=4,
                     showarrow=False,
-                )
-            )
-            annotations.append(
+                ),
                 dict(
-                    x=0,
-                    y=5,
-                    text="<b>🏢 FET Academic Complex</b>",
-                    font=dict(size=11, color="#60A5FA"),
+                    x=-59,
+                    y=151,
+                    text="<b>0 ──── 50 m</b>",
+                    font=dict(size=9.5, color="#CBD5E1"),
                     showarrow=False,
-                )
-            )
-            annotations.append(
-                dict(
-                    x=35,
-                    y=62,
-                    text="<b>🏛️ Central Quadrangle & Administration</b>",
-                    font=dict(size=10.5, color="#A7F3D0"),
-                    showarrow=False,
-                )
-            )
+                ),
+                dict(x=0, y=0, text="<b>FET 5F</b>", font=dict(size=10, color="#60A5FA"), showarrow=False),
+                dict(x=108, y=-20, text="<b>Twin Hostels</b>", font=dict(size=9.5, color="#FBBF24"), showarrow=False),
+                dict(x=65, y=20, text="<b>Dining Hall</b>", font=dict(size=9.5, color="#FB923C"), showarrow=False),
+                dict(x=132, y=32, text="<b>East Academic</b>", font=dict(size=9.5, color="#93C5FD"), showarrow=False),
+                dict(x=46, y=144, text="<b>NH-948 Kanakapura Highway</b>", font=dict(size=9.5, color="#94A3B8"), showarrow=False),
+            ])
 
-            x_range = [-80, 125]
-            y_range = [-130, 165]
+            x_range = [-95, 172]
+            y_range = [165, -162]
 
         else:
             # JAIN All Floors & Outdoor Combined Overview
             plates = [
-                (-1, "Outdoor Grounds", -75, 120, "#35D99A"),
-                (0, "Ground Floor", 175, 245, "#10B981"),
-                (1, "1st Floor", 295, 365, "#38BDF8"),
-                (2, "2nd Floor", 415, 485, "#60A5FA"),
-                (3, "3rd Floor", 535, 605, "#818CF8"),
-                (4, "4th Floor (HPC)", 655, 725, "#A855F7"),
+                (-1, "Complete Outdoor Campus", -88, 165, "#35D99A"),
+                (0, "FET Ground (0F)", 215, 295, "#10B981"),
+                (1, "FET 1st (1F)", 335, 415, "#38BDF8"),
+                (2, "FET 2nd (2F)", 455, 535, "#60A5FA"),
+                (3, "FET 3rd (3F)", 575, 655, "#818CF8"),
+                (4, "FET 4th (4F HPC)", 695, 775, "#A855F7"),
             ]
             for fl, name, px0, px1, col in plates:
                 shapes.append(
                     dict(
                         type="rect",
                         x0=px0,
-                        y0=-125 if fl == -1 else -38,
+                        y0=-155 if fl == -1 else -38,
                         x1=px1,
-                        y1=150 if fl == -1 else 35,
+                        y1=155 if fl == -1 else 38,
                         line=dict(color=f"{col}55", width=1.5, dash="dot"),
                         fillcolor="rgba(13, 31, 24, 0.45)",
                         layer="below",
@@ -1101,15 +1332,15 @@ def create_indoor_map_figure(
                 annotations.append(
                     dict(
                         x=(px0 + px1) / 2,
-                        y=156 if fl == -1 else 42,
+                        y=-160 if fl == -1 else 44,
                         text=f"<b>{name}</b>",
-                        font=dict(size=11, color=col),
+                        font=dict(size=10.5, color=col),
                         showarrow=False,
                     )
                 )
 
-            x_range = [-85, 740]
-            y_range = [-135, 168]
+            x_range = [-95, 790]
+            y_range = [-165, 168]
 
     else:
         # Benchmark 15-Node Topological Reference Map

@@ -41,7 +41,7 @@ with c_acc1:
     acc_env_choice = st.radio(
         "🏛️ Target Campus Model:",
         options=[
-            "JAIN Global Campus & 5-Floor FET Building (79 Locations, 106 Pathways)",
+            "JAIN Global Campus Digital Twin (88 Locations, 130 Pathways)",
             "Schematic Benchmark Model (15 Locations, 17 Pathways)",
         ],
         index=0,
@@ -50,10 +50,10 @@ with c_acc1:
     )
 is_jain = "JAIN" in acc_env_choice
 
-from modules.jain_digital_twin import load_jain_campus_map
+from modules.campus_expansion import load_expanded_campus_map
 from modules.accessibility import AccessibilityEngine
 from modules.campus_map import validate_campus_graph
-cmap = load_jain_campus_map() if is_jain else services["campus_map"]
+cmap = load_expanded_campus_map() if is_jain else services["campus_map"]
 services["obstacle_manager"].sync_obstacles_to_campus_map(cmap)
 acc_engine = AccessibilityEngine(cmap)
 summary = acc_engine.get_accessibility_summary()

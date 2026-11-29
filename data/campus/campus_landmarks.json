@@ -1,0 +1,30 @@
+{
+  "landmarks": [
+    {"id": "LM_FET_AMPHI", "node_id": "FET_G_AMPHI_STAGE", "name": "FET Central Amphitheater Courtyard", "category": "landmark", "x": 0.0, "y": 0.0, "floor": 0, "description": "Octagonal open-sky stone amphitheater at the heart of the FET complex."},
+    {"id": "LM_QUAD", "node_id": "OUT_QUAD_CENTRAL", "name": "Central Campus Quadrangle Promenade", "category": "plaza", "x": 30.0, "y": 60.0, "floor": -1, "description": "Major outdoor crossroads linking Main Gate, Admin Block, FET, and Dining."},
+    {"id": "LM_PLAYGROUND", "node_id": "OUT_SPORTS_PLAZA", "name": "Central Sports Playground Plaza", "category": "sports", "x": 65.0, "y": -5.0, "floor": -1, "description": "Terracotta-bordered paved hardcourt sports plaza directly north of Dining Hall."},
+    {"id": "LM_POND", "node_id": "OUT_CAMPUS_POND", "name": "South Parkland Retention Pond", "category": "water", "x": -34.0, "y": 98.0, "floor": -1, "description": "Scenic pond surrounded by the green landscaped gardens in the southwest quadrant."},
+    {"id": "LM_GARDEN", "node_id": "OUT_GARDEN_PARK", "name": "South Campus Landscaped Parkland", "category": "garden", "x": -14.0, "y": 92.0, "floor": -1, "description": "Shaded campus green space bordering Main Entrance Avenue."},
+    {"id": "LM_LAWN", "node_id": "OUT_CENTRAL_LAWN", "name": "North Athletics Turf Lawn", "category": "garden", "x": 16.0, "y": -52.0, "floor": -1, "description": "Large green lawn separating FET engineering ring from Cricket Stadium."}
+  ],
+  "water_features": [
+    {
+      "id": "WF_POND",
+      "name": "South Retention Pond",
+      "polygon": [[-46.0, 90.0], [-22.0, 90.0], [-20.0, 108.0], [-48.0, 106.0], [-46.0, 90.0]],
+      "center_x": -34.0,
+      "center_z": 98.0,
+      "width": 26.0,
+      "depth": 18.0
+    },
+    {
+      "id": "WF_POOL_BASIN",
+      "name": "JIRS 50m Swimming Pool Water Basin",
+      "polygon": [[-41.0, -116.0], [-11.0, -116.0], [-11.0, -100.0], [-41.0, -100.0], [-41.0, -116.0]],
+      "center_x": -26.0,
+      "center_z": -108.0,
+      "width": 30.0,
+      "depth": 16.0
+    }
+  ]
+}
