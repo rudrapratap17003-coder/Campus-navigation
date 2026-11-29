@@ -94,6 +94,12 @@ class TestFirstPersonTrajectoryAndThresholds(unittest.TestCase):
         self.assertIn(2, floors)
         self.assertIn("elevator", [p["segment_kind"] for p in fet_plan["track_points"]])
 
+        # Non-wheelchair FET route includes staircase vertical segments
+        stair_route = get_jain_3d_route_data(self.cmap, self.rf, "FET_0F_STAIRS_WEST", "FET_2F_STAIRS_WEST", wheelchair_accessible=False)
+        stair_plan = build_first_person_route_plan(self.cmap, stair_route, FLOOR_ELEVATIONS)
+        self.assertTrue(stair_plan["enabled"])
+        self.assertIn("stairs", [p["segment_kind"] for p in stair_plan["track_points"]])
+
         hostel_route = get_jain_3d_route_data(self.cmap, self.rf, "OUT_GATE_MAIN", "OUT_HOSTEL_BLOCKS", wheelchair_accessible=True)
         hostel_plan = build_first_person_route_plan(self.cmap, hostel_route, FLOOR_ELEVATIONS)
         self.assertTrue(hostel_plan["is_exterior_only_dest"])
@@ -198,6 +204,32 @@ class TestFirstPersonThreeJsControllerAndHUD(unittest.TestCase):
         ]
         for tok in required_tokens:
             self.assertIn(tok, html_out, f"Missing expected FPP token: {tok}")
+
+        qr_fix = {
+            "active": True,
+            "completed_idx": 2,
+            "fix": {
+                "campus_x": -6.0,
+                "campus_z": 18.0,
+                "floor": 0,
+                "source_type": "qr_checkpoint",
+                "is_simulated": False,
+                "accuracy_m": 1.0,
+            },
+        }
+        qr_payload = build_jain_digital_twin_payload(
+            self.cmap,
+            self.rf,
+            start_id="OUT_GATE_MAIN",
+            dest_id="FET_2F_CYBER_LAB",
+            wheelchair_accessible=True,
+            live_nav_state=qr_fix,
+            fpp_config={"auto_enter_fpp": True, "initial_camera_mode": "first_person", "position_mode": "LIVE_POSITIONING"},
+        )
+        self.assertEqual(qr_payload["first_person_navigation"]["position_mode"], "LIVE_POSITIONING")
+
+        for tok in ["cancelAnimationFrame", "shutdownTwinResources", "LOW CONFIDENCE", "LIVE QR CHECKPOINT ANCHORED"]:
+            self.assertIn(tok, html_out, f"Missing lifecycle/live token: {tok}")
 
         # Validate complete embedded Three.js script syntax via Node.js
         scripts = re.findall(r"<script[^>]*>([\s\S]*?)</script>", html_out)

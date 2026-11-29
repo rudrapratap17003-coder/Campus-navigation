@@ -3928,9 +3928,10 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 /*__FIRST_PERSON_JS__*/
 
       const clock = new THREE.Clock();
+      let animFrameId = null;
 
       function animate() {{
-        requestAnimationFrame(animate);
+        animFrameId = requestAnimationFrame(animate);
         const delta = Math.min(0.08, clock.getDelta());
         const isOrbitCam = (typeof fppState === 'undefined') || (fppState.mode !== 'first_person' && fppState.mode !== 'third_person');
         if (isOrbitCam) {{
@@ -3992,12 +3993,15 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           }}
         }}
 
-        // Animate Elevator Cab in Vertical Shaft
+        // Animate Elevator Cab in Vertical Shaft (defer to active FPP cab height when immersed)
         if (elevatorCab) {{
-          if (navAvatarGroup && navSteps && navSteps[currentNavStepIndex] && navSteps[currentNavStepIndex].has_elevator) {{
-            elevatorCab.position.y = navAvatarGroup.position.y;
-          }} else if (!isReducedMotion) {{
-            elevatorCab.position.y = 2.0 + (Math.sin(time * 0.7) + 1.0) * (10.0 + (isExploded ? 2.0 * currentExplodeGap : 0.0));
+          const inFppCab = (typeof fppState !== 'undefined') && (fppState.mode === 'first_person' || fppState.mode === 'third_person') && (fppTrackRaw && fppTrackRaw.length > 1);
+          if (!inFppCab) {{
+            if (navAvatarGroup && navSteps && navSteps[currentNavStepIndex] && navSteps[currentNavStepIndex].has_elevator) {{
+              elevatorCab.position.y = navAvatarGroup.position.y;
+            }} else if (!isReducedMotion) {{
+              elevatorCab.position.y = 2.0 + (Math.sin(time * 0.7) + 1.0) * (10.0 + (isExploded ? 2.0 * currentExplodeGap : 0.0));
+            }}
           }}
         }}
 
@@ -4062,12 +4066,16 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         updatePerfTelemetry(delta, renderer);
       }}
 
-      window.addEventListener('beforeunload', () => {{
+      function shutdownTwinResources() {{
+        if (animFrameId !== null) {{
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }}
+        window.removeEventListener('resize', onWindowResize);
         disposeSceneResources(scene, renderer);
-      }});
-      window.addEventListener('pagehide', () => {{
-        disposeSceneResources(scene, renderer);
-      }});
+      }}
+      window.addEventListener('beforeunload', shutdownTwinResources);
+      window.addEventListener('pagehide', shutdownTwinResources);
 
       animate();
     }})();

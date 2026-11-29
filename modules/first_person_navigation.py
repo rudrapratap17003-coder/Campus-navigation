@@ -919,22 +919,35 @@ def get_first_person_threejs_code() -> str:
         if (fppFloorReadout) fppFloorReadout.innerHTML = 'Level: <b>' + formatFloorShort(fppState.floor) + '</b>';
 
         const isLive = fppState.liveAnchored;
+        const liveFix = (DATA.live_navigation && DATA.live_navigation.fix) ? DATA.live_navigation.fix : null;
+        const liveSrc = liveFix ? String(liveFix.source_type || 'none') : 'none';
+        const liveAcc = liveFix && typeof liveFix.accuracy_m === 'number' ? Number(liveFix.accuracy_m) : 0;
+        const lowConfLive = Boolean(isLive && liveFix && (liveFix.confidence === 'low' || (liveSrc === 'gps' && liveAcc > 25.0)));
+
         if (fppPosModeEl) {
           fppPosModeEl.innerText = isLive
-            ? 'LIVE GPS / QR POSITIONING'
+            ? (liveSrc === 'qr_checkpoint' ? 'LIVE QR CHECKPOINT ANCHORED' : 'LIVE GPS / QR POSITIONING')
             : 'SIMULATED WALKTHROUGH — NOT LIVE POSITIONING';
           fppPosModeEl.classList.toggle('sim', !isLive);
         }
         if (fppSpeedReadout) {
           if (isLive) {
-            fppSpeedReadout.innerHTML = 'Mode: <b>Measured Position</b>';
+            fppSpeedReadout.innerHTML = liveSrc === 'qr_checkpoint'
+              ? 'Anchor: <b>Confirmed Indoor QR</b>'
+              : ('GPS Fix: <b>±' + Math.round(liveAcc) + ' m</b>');
           } else {
             fppSpeedReadout.innerHTML = 'Sim Speed: <b>' + activeSpeed.toFixed(1) + ' m/s (' + speedMult + 'x)</b>';
           }
         }
         if (fppExtBadge) {
           const showExt = Boolean(fppData.is_exterior_only_dest) && (fppState.walkState === 'ARRIVED' || remDist < 18.0);
-          fppExtBadge.style.display = showExt ? 'inline-block' : 'none';
+          if (lowConfLive) {
+            fppExtBadge.innerText = 'LOW CONFIDENCE — CONFIRM POSITION';
+            fppExtBadge.style.display = 'inline-block';
+          } else {
+            fppExtBadge.innerText = 'EXTERIOR APPROACH ONLY';
+            fppExtBadge.style.display = showExt ? 'inline-block' : 'none';
+          }
         }
 
         if (fppWalkStateEl) {
@@ -1161,13 +1174,16 @@ def get_first_person_threejs_code() -> str:
           fppState.liveAnchored = true;
           fppState.manualPosOverride = false;
           const liveP = getFixWorldPos(DATA.live_navigation.fix);
-          if (liveP) {
+          const lowConf = DATA.live_navigation.fix.confidence === 'low' || (DATA.live_navigation.fix.source_type === 'gps' && Number(DATA.live_navigation.fix.accuracy_m || 0) > 25.0);
+          if (liveP && !lowConf) {
             setFirstPersonPosition(liveP, DATA.live_navigation.fix.floor, false);
             applyInteriorAndMarkerVisibility(liveP, false, false);
-            updateNavigatorWalkCycle(delta, false, 0);
-            followNavigator(delta, elapsed);
-            return;
           }
+          const liveSamp = sampleFppTrackAtDist(fppState.distTraveledM);
+          updateNavigatorWalkCycle(delta, false, 0);
+          followNavigator(delta, elapsed);
+          updateFppHudUI(liveSamp);
+          return;
         }
         fppState.liveAnchored = false;
 
@@ -1185,6 +1201,8 @@ def get_first_person_threejs_code() -> str:
             fppState.distTraveledM = Math.max(0.0, Math.min(fppState.totalDistM, fppState.distTraveledM + fwdInput * fppState.walkSpeedBase * speedMult * 1.6 * delta));
             if (fppState.distTraveledM >= fppState.totalDistM) {
               fppState.walkState = 'ARRIVED';
+            } else if (fwdInput < 0 && fppState.walkState === 'ARRIVED') {
+              fppState.walkState = 'PAUSED';
             }
           }
         }

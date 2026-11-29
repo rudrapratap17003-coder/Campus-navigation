@@ -58,7 +58,32 @@
       "shadowDiscVisible": true
     },
     "calc_clicked": true,
-    "03_auto_fpp": null,
+    "03_auto_fpp": {
+      "mode": "first_person",
+      "walkState": "READY_TO_WALK",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "camPos": {
+        "x": 20,
+        "y": 1.8,
+        "z": 140
+      },
+      "navPos": {
+        "x": 20,
+        "y": 0.12,
+        "z": 140
+      },
+      "yaw": -0.124,
+      "distTraveledM": 0,
+      "totalDistM": 138.72,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true
+    },
     "16_walking_active": {
       "mode": "first_person",
       "walkState": "WALKING",
@@ -66,17 +91,17 @@
       "fov": 75,
       "eyeHeightM": 1.68,
       "camPos": {
-        "x": 23.21,
-        "y": 1.77,
-        "z": 114.3
+        "x": 23.18,
+        "y": 1.8,
+        "z": 114.53
       },
       "navPos": {
-        "x": 23.21,
+        "x": 23.18,
         "y": 0.12,
-        "z": 114.3
+        "z": 114.53
       },
       "yaw": -0.124,
-      "distTraveledM": 25.9,
+      "distTraveledM": 25.67,
       "totalDistM": 138.72,
       "trackPointCount": 6,
       "hudVisible": true,
@@ -92,17 +117,17 @@
       "fov": 75,
       "eyeHeightM": 1.68,
       "camPos": {
-        "x": 23.39,
+        "x": 23.36,
         "y": 1.8,
-        "z": 112.85
+        "z": 113.15
       },
       "navPos": {
-        "x": 23.39,
+        "x": 23.36,
         "y": 0.12,
-        "z": 112.85
+        "z": 113.15
       },
       "yaw": -0.124,
-      "distTraveledM": 27.36,
+      "distTraveledM": 27.06,
       "totalDistM": 138.72,
       "trackPointCount": 6,
       "hudVisible": true,
@@ -144,17 +169,17 @@
       "fov": 45,
       "eyeHeightM": 1.68,
       "camPos": {
-        "x": 42.64,
-        "y": 20.23,
-        "z": 96.96
+        "x": 26.51,
+        "y": 4.84,
+        "z": 88.19
       },
       "navPos": {
-        "x": 28.06,
+        "x": 28.03,
         "y": 0.12,
-        "z": 75.53
+        "z": 75.76
       },
       "yaw": -0.124,
-      "distTraveledM": 64.98,
+      "distTraveledM": 64.74,
       "totalDistM": 138.72,
       "trackPointCount": 6,
       "hudVisible": true,
@@ -377,127 +402,127 @@
       "filename": "01_normal_campus_overview.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 628880,
-      "md5": "f2fdbadf3ef174c47495e93c41b584ba"
+      "bytes": 628850,
+      "md5": "afcca4103d3d5d93df9cc414ee6ad0c3"
     },
     {
       "filename": "02_route_calculated.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 516992,
-      "md5": "f579a7287daab10d23ef10fea3d048ea"
+      "bytes": 516998,
+      "md5": "0a6b3f43c43c743c6a2d638dc960a74f"
     },
     {
       "filename": "03_automatic_fpp_transition.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 549370,
-      "md5": "d96e2693e189f20f97aff607bfefd137"
+      "bytes": 549313,
+      "md5": "bf6dc8ecca522ec4a28ccae2c049c930"
     },
     {
       "filename": "04_fpp_fet_exterior_view.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 555891,
-      "md5": "89a84fedc34a414c13f68cac393d2832"
+      "bytes": 555133,
+      "md5": "3e6c4f6c34bdb8ee2665e2b4b85b2283"
     },
     {
       "filename": "05_fpp_fet_entrance.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 536088,
-      "md5": "ae3256c217a50db0e03f66bc021e0c17"
+      "bytes": 534559,
+      "md5": "fcea8d8fee7a0cdf012f5349c4cb2dd3"
     },
     {
       "filename": "06_fpp_fet_corridor_view.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 564887,
-      "md5": "a9ef279f481a0737a512e7ae9dca7638"
+      "bytes": 564975,
+      "md5": "b211ee51f49b4bf95f3f74733464b8a6"
     },
     {
       "filename": "07_fpp_elevator_transition.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 535655,
-      "md5": "e8ad74ee040567d56a81d73c0850bc72"
+      "bytes": 535647,
+      "md5": "bce35e6cc58f45adab11c1d81ba7d144"
     },
     {
       "filename": "08_fpp_canteen_entrance.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 523363,
-      "md5": "1702360a4af5e7a3c4db9ba8818c10a0"
+      "bytes": 523364,
+      "md5": "cc18267e3aa8c062ad5c59b2bcf95f11"
     },
     {
       "filename": "09_fpp_canteen_interior.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 579208,
-      "md5": "98144a368d6a8ef3e83b6c2e97dd2d32"
+      "bytes": 579209,
+      "md5": "078b7bfe22443a680ef277fc2cb6a2e3"
     },
     {
       "filename": "10_fpp_dining_tables_chairs.png",
       "width": 1920,
       "height": 1080,
       "bytes": 575131,
-      "md5": "b5ad62511cb8176d986ef00a2c44b00f"
+      "md5": "cceb329ca5f677b7c7c650729fa32d07"
     },
     {
       "filename": "11_fpp_food_counter_view.png",
       "width": 1920,
       "height": 1080,
       "bytes": 524358,
-      "md5": "0183d638ea5263d982a453f9cb938512"
+      "md5": "3460977105eccde217eb18c3c86f6dee"
     },
     {
       "filename": "12_third_person_walking_view.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 585435,
-      "md5": "532190b436dec6ef260ffa95051ad7d0"
+      "bytes": 585270,
+      "md5": "9a3395a163bdded9867b7e8e052c86e6"
     },
     {
       "filename": "13_follow_route_view.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 608870,
-      "md5": "5b0db927361e31c5222e7a372b2ad0c8"
+      "bytes": 609649,
+      "md5": "f64bb72f4ddf8118ee14ec9d4c672f3a"
     },
     {
       "filename": "14_junction_turning_camera.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 641084,
-      "md5": "e377c0b2aa113d7ab4a0a69bd154c520"
+      "bytes": 641093,
+      "md5": "bf91ac8b9eafd55a2d9f93a9462d8668"
     },
     {
       "filename": "15_paused_navigation.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 576863,
-      "md5": "767a34a8eebdfd259d61f57392127402"
+      "bytes": 578035,
+      "md5": "1494df23a7de0d3e2a5094d92fe8649b"
     },
     {
       "filename": "16_resumed_navigation.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 579047,
-      "md5": "3188ad5571ee8c3bcf15594fbb3639cd"
+      "bytes": 579943,
+      "md5": "0ee2cc0254c2f02378b359ceb9e2385f"
     },
     {
       "filename": "17_destination_arrival.png",
       "width": 1920,
       "height": 1080,
-      "bytes": 527941,
-      "md5": "9ac261307ba0eefec9c3745a214eb445"
+      "bytes": 527938,
+      "md5": "7bf1b6d659475a8b0722ac7b3970d4b8"
     },
     {
       "filename": "18_mobile_first_person_view.png",
       "width": 390,
       "height": 844,
-      "bytes": 107116,
-      "md5": "70ac0bc667512406c193df408e0d4bea"
+      "bytes": 107145,
+      "md5": "279b4560629e2e3544d5fff7c870104c"
     }
   ]
 }
