@@ -1,0 +1,43 @@
+{
+  "colors": {
+    "bg_primary": "#07130F",
+    "bg_secondary": "#0D1F18",
+    "surface_card": "#122820",
+    "primary_green": "#16A36A",
+    "accent_green": "#35D99A",
+    "soft_mint": "#A7F3D0",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#9CAFA5",
+    "warning": "#F5B942",
+    "error": "#F87171",
+    "info": "#60A5FA",
+    "disabled": "#64748B",
+    "border_subtle": "rgba(53, 217, 154, 0.16)",
+    "border_strong": "rgba(53, 217, 154, 0.36)"
+  },
+  "radii": {
+    "sm": "8px",
+    "md": "12px",
+    "lg": "16px",
+    "pill": "999px"
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px"
+  },
+  "shadows": {
+    "card": "0 8px 24px -4px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(167, 243, 208, 0.08)",
+    "hover": "0 12px 28px -4px rgba(0, 0, 0, 0.6), 0 0 16px rgba(22, 163, 106, 0.22)"
+  },
+  "breakpoints": {
+    "mobile_sm": "360px",
+    "mobile": "480px",
+    "tablet": "768px",
+    "laptop": "1024px",
+    "desktop": "1440px",
+    "wide": "1920px"
+  }
+}

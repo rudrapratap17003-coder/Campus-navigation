@@ -2,7 +2,7 @@
 
 Provides multi-floor topological layouts, architectural floor plan zoning, floor-by-floor filtering,
 cross-floor elevator transitions, live destination search, route highlighting, and real-time obstacle visualization.
-Supports both JAIN Global Campus (79 locations) and the Benchmark Model (15 locations).
+Supports both JAIN Global Campus (88 locations) and the Benchmark Model (15 locations).
 """
 
 from __future__ import annotations
@@ -40,6 +40,7 @@ from modules.ui_theme import (
     WHITE,
     apply_custom_theme,
     get_app_services,
+    render_page_header,
 )
 
 apply_custom_theme()
@@ -49,23 +50,16 @@ benchmark_cmap = services["campus_map"]
 benchmark_rf = services["route_finder"]
 obs_manager = services["obstacle_manager"]
 
-st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-title">🗺️ Interactive Indoor Campus Map & Cartography</div>
-        <div class="hero-subtitle">
-            Explore architectural floor plan layouts, inspect room accessibility, track active barrier detours,
-            and visualize step-free routes across JAIN Global Campus and the 5-Floor FET Building.
-        </div>
-        <div class="hero-chip-container">
-            <span class="hero-chip">🏛️ JAIN Global Campus 2D Digital Twin</span>
-            <span class="hero-chip">🏢 5-Floor Architectural Layouts</span>
-            <span class="hero-chip">🛗 Elevator & Stair Connector Tracking</span>
-            <span class="hero-chip">♿ Step-Free Wheelchair Routing</span>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+render_page_header(
+    "🗺️ Interactive Indoor Campus Map & Cartography",
+    "Explore architectural floor plan layouts, inspect room accessibility, track active barrier detours, and visualize step-free routes across JAIN Global Campus and the 5-Floor FET Building.",
+    chips=[
+        "🏛️ JAIN Global Campus 2D Digital Twin",
+        "🏢 5-Floor Architectural Layouts",
+        "🛗 Elevator & Stair Connector Tracking",
+        "♿ Step-Free Wheelchair Routing",
+    ],
+    breadcrumbs=["Overview", "Navigation", "2D Campus Map"],
 )
 
 # Mandatory Architectural Disclaimer
@@ -103,13 +97,14 @@ with c_env2:
 
 # Load appropriate CampusMap, RouteFinder, and AccessibilityEngine from Single Source of Truth
 if is_jain:
-    cmap = load_expanded_campus_map()
+    cmap = services.get("expanded_campus_map") or load_expanded_campus_map()
     obs_manager.sync_obstacles_to_campus_map(cmap)
-    route_finder = RouteFinder(cmap)
+    route_finder = services.get("expanded_route_finder") or RouteFinder(cmap)
+    acc_engine = services.get("expanded_accessibility_engine") or AccessibilityEngine(cmap)
 else:
     cmap = benchmark_cmap
     route_finder = benchmark_rf
-acc_engine = AccessibilityEngine(cmap)
+    acc_engine = services.get("accessibility_engine") or AccessibilityEngine(cmap)
 
 floors = get_floors_in_campus(cmap)
 all_locations = sorted(cmap.get_all_locations(), key=lambda x: (int(x.get("floor", 0)), str(x.get("name", ""))))
@@ -192,73 +187,73 @@ with ctrl_c1:
     with st.container(border=True):
         st.markdown("##### 🏢 Building Floor Filter")
 
-    if is_jain:
-        floor_options = [
-            "🌳 Complete Campus Overview (Outdoor & Buildings)",
-            "All Campus & 5 FET Floors (Combined)",
-            "Level 0 — FET Ground Floor",
-            "Level 1 — FET First Floor",
-            "Level 2 — FET Second Floor",
-            "Level 3 — FET Third Floor",
-            "Level 4 — FET Fourth Floor (HPC)",
-        ]
-        selected_floor_str = st.radio(
-            "Display Level:",
-            options=floor_options,
-            index=0,  # Default to Complete Campus Overview (-1)
-            key="jain_floor_filter_radio",
-            help="Switch between full campus outdoor overview, combined multi-floor view, or FET 5-floor indoor layouts.",
-        )
-        floor_filter: int | None = None
-        if "Level 0" in selected_floor_str:
-            floor_filter = 0
-        elif "Level 1" in selected_floor_str:
-            floor_filter = 1
-        elif "Level 2" in selected_floor_str:
-            floor_filter = 2
-        elif "Level 3" in selected_floor_str:
-            floor_filter = 3
-        elif "Level 4" in selected_floor_str:
-            floor_filter = 4
-        elif "Complete Campus Overview" in selected_floor_str:
-            floor_filter = -1
-        else:
-            floor_filter = None
+        if is_jain:
+            floor_options = [
+                "🌳 Complete Campus Overview (Outdoor & Buildings)",
+                "All Campus & 5 FET Floors (Combined)",
+                "Level 0 — FET Ground Floor",
+                "Level 1 — FET First Floor",
+                "Level 2 — FET Second Floor",
+                "Level 3 — FET Third Floor",
+                "Level 4 — FET Fourth Floor (HPC)",
+            ]
+            selected_floor_str = st.radio(
+                "Display Level:",
+                options=floor_options,
+                index=0,  # Default to Complete Campus Overview (-1)
+                key="jain_floor_filter_radio",
+                help="Switch between full campus outdoor overview, combined multi-floor view, or FET 5-floor indoor layouts.",
+            )
+            floor_filter: int | None = None
+            if "Level 0" in selected_floor_str:
+                floor_filter = 0
+            elif "Level 1" in selected_floor_str:
+                floor_filter = 1
+            elif "Level 2" in selected_floor_str:
+                floor_filter = 2
+            elif "Level 3" in selected_floor_str:
+                floor_filter = 3
+            elif "Level 4" in selected_floor_str:
+                floor_filter = 4
+            elif "Complete Campus Overview" in selected_floor_str:
+                floor_filter = -1
+            else:
+                floor_filter = None
 
-        st.markdown("##### 🏛️ Campus Building / Zone Focus")
-        selected_bld_str = st.selectbox(
-            "Focus Building:",
-            options=bld_options,
-            index=0,
-            key="campus_map_building_focus",
-        )
-        highlighted_building_id: str | None = None
-        if "[" in selected_bld_str and selected_bld_str.endswith("]"):
-            highlighted_building_id = selected_bld_str.split("[")[-1].rstrip("]")
-        if selected_bld_str != st.session_state.get("_map2d_prev_bld_sel"):
-            st.session_state["_map2d_prev_bld_sel"] = selected_bld_str
-            if highlighted_building_id:
-                st.session_state["selected_campus_target"] = highlighted_building_id
-                st.session_state["_map2d_last_synced_target"] = None
-                st.rerun()
-    else:
-        highlighted_building_id = None
-        floor_options = ["All Floors (Side-by-Side)"] + [
-            f"Ground Floor (Floor 0)" if fl == 0 else f"First Floor (Floor {fl})"
-            for fl in floors
-        ]
-        selected_floor_str = st.radio(
-            "Display Level:",
-            options=floor_options,
-            index=0,
-            key="bench_floor_filter_radio",
-            help="Switch between individual floor layouts or view both floors side-by-side.",
-        )
-        floor_filter = None
-        if "Floor 0" in selected_floor_str:
-            floor_filter = 0
-        elif "Floor 1" in selected_floor_str:
-            floor_filter = 1
+            st.markdown("##### 🏛️ Campus Building / Zone Focus")
+            selected_bld_str = st.selectbox(
+                "Focus Building:",
+                options=bld_options,
+                index=0,
+                key="campus_map_building_focus",
+            )
+            highlighted_building_id: str | None = None
+            if "[" in selected_bld_str and selected_bld_str.endswith("]"):
+                highlighted_building_id = selected_bld_str.split("[")[-1].rstrip("]")
+            if selected_bld_str != st.session_state.get("_map2d_prev_bld_sel"):
+                st.session_state["_map2d_prev_bld_sel"] = selected_bld_str
+                if highlighted_building_id:
+                    st.session_state["selected_campus_target"] = highlighted_building_id
+                    st.session_state["_map2d_last_synced_target"] = None
+                    st.rerun()
+        else:
+            highlighted_building_id = None
+            floor_options = ["All Floors (Side-by-Side)"] + [
+                f"Ground Floor (Floor 0)" if fl == 0 else f"First Floor (Floor {fl})"
+                for fl in floors
+            ]
+            selected_floor_str = st.radio(
+                "Display Level:",
+                options=floor_options,
+                index=0,
+                key="bench_floor_filter_radio",
+                help="Switch between individual floor layouts or view both floors side-by-side.",
+            )
+            floor_filter = None
+            if "Floor 0" in selected_floor_str:
+                floor_filter = 0
+            elif "Floor 1" in selected_floor_str:
+                floor_filter = 1
 
 with ctrl_c2:
     with st.container(border=True):

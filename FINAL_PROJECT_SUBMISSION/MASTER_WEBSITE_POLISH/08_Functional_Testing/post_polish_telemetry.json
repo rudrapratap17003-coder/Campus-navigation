@@ -1,0 +1,437 @@
+{
+  "initial_load_ms": 6939.7,
+  "wait_ready_ms": 6923.3,
+  "pages": [
+    {
+      "page": "Sign In / Register",
+      "slug": "02_login",
+      "clicked": true,
+      "switch_ms": 1759.3,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 0,
+        "breadcrumbs": 1,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 6,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      },
+      "screenshot": {
+        "filename": "after_02_login_guest.png",
+        "path": "c:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\MASTER_WEBSITE_POLISH\\06_Administrative_Pages\\after_02_login_guest.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 452683
+      }
+    },
+    {
+      "page": "Live Navigation",
+      "slug": "03_live_navigation",
+      "clicked": true,
+      "switch_ms": 5926.1,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 4,
+        "breadcrumbs": 1,
+        "charts": 1,
+        "iframes": 1,
+        "buttonCount": 20,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      },
+      "screenshot": {
+        "filename": "after_03_live_navigation.png",
+        "path": "c:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\MASTER_WEBSITE_POLISH\\05_Navigation\\after_03_live_navigation.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 510658
+      }
+    },
+    {
+      "page": "Find Accessible Route",
+      "slug": "04_find_accessible_route",
+      "clicked": true,
+      "switch_ms": 2132.6,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 0,
+        "breadcrumbs": 1,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 16,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      },
+      "screenshot": {
+        "filename": "after_04_find_accessible_route.png",
+        "path": "c:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\MASTER_WEBSITE_POLISH\\05_Navigation\\after_04_find_accessible_route.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 488360
+      }
+    },
+    {
+      "page": "Campus Map",
+      "slug": "05_campus_map_2d",
+      "clicked": true,
+      "switch_ms": 2909.6,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 3,
+        "breadcrumbs": 1,
+        "charts": 1,
+        "iframes": 0,
+        "buttonCount": 31,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      },
+      "screenshot": {
+        "filename": "after_05_campus_map_2d.png",
+        "path": "c:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\MASTER_WEBSITE_POLISH\\04_Maps\\after_05_campus_map_2d.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 554132
+      }
+    },
+    {
+      "page": "3D Campus Map",
+      "slug": "06_campus_map_3d",
+      "clicked": true,
+      "switch_ms": 17150.2,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 9,
+        "breadcrumbs": 1,
+        "charts": 0,
+        "iframes": 1,
+        "buttonCount": 35,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      },
+      "screenshot": {
+        "filename": "after_06_campus_map_3d.png",
+        "path": "c:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\MASTER_WEBSITE_POLISH\\04_Maps\\after_06_campus_map_3d.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 629901
+      }
+    },
+    {
+      "page": "Building Explorer",
+      "slug": "07_building_explorer",
+      "clicked": true,
+      "switch_ms": 4804.4,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 4,
+        "breadcrumbs": 1,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 57,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      },
+      "screenshot": {
+        "filename": "after_07_building_explorer.png",
+        "path": "c:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\MASTER_WEBSITE_POLISH\\05_Navigation\\after_07_building_explorer.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 569276
+      }
+    },
+    {
+      "page": "Accessibility Overview",
+      "slug": "08_accessibility_overview",
+      "clicked": true,
+      "switch_ms": 1842.9,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 5,
+        "breadcrumbs": 1,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 9,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      },
+      "screenshot": {
+        "filename": "after_08_accessibility_overview.png",
+        "path": "c:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\MASTER_WEBSITE_POLISH\\06_Administrative_Pages\\after_08_accessibility_overview.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 510625
+      }
+    },
+    {
+      "page": "Obstacle Reports",
+      "slug": "09_obstacle_reports",
+      "clicked": true,
+      "switch_ms": 1698.0,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 4,
+        "breadcrumbs": 1,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 14,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      },
+      "screenshot": {
+        "filename": "after_09_obstacle_reports.png",
+        "path": "c:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\MASTER_WEBSITE_POLISH\\06_Administrative_Pages\\after_09_obstacle_reports.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 462377
+      }
+    },
+    {
+      "page": "Dashboard",
+      "slug": "01_dashboard",
+      "clicked": true,
+      "switch_ms": 3722.5,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 16,
+        "breadcrumbs": 1,
+        "charts": 6,
+        "iframes": 0,
+        "buttonCount": 49,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      },
+      "screenshot": {
+        "filename": "after_01_dashboard.png",
+        "path": "c:\\Users\\rudra pratap\\OneDrive\\Documents\\Campus navigation\\FINAL_PROJECT_SUBMISSION\\MASTER_WEBSITE_POLISH\\03_Dashboard\\after_01_dashboard.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 525832
+      }
+    },
+    {
+      "page": "Administrative Console (Guest RBAC Check)",
+      "slug": "10_admin_unauthorized",
+      "clicked": false,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "uiCards": 16,
+        "breadcrumbs": 1,
+        "charts": 6,
+        "iframes": 0,
+        "buttonCount": 51,
+        "clippedButtons": [],
+        "exceptions": [],
+        "tinyBorderContainers": [],
+        "bodyHasStale79": false
+      }
+    }
+  ],
+  "viewports": [
+    {
+      "viewport": "1920x1080",
+      "clientWidth": 1920,
+      "scrollWidth": 1920,
+      "overflowPx": 0,
+      "scrollHeight": 1080,
+      "uiCards": 12,
+      "breadcrumbs": 1,
+      "charts": 6,
+      "iframes": 0,
+      "buttonCount": 50,
+      "clippedButtons": [],
+      "exceptions": [],
+      "tinyBorderContainers": [],
+      "bodyHasStale79": false
+    },
+    {
+      "viewport": "1366x768",
+      "clientWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0,
+      "scrollHeight": 768,
+      "uiCards": 16,
+      "breadcrumbs": 1,
+      "charts": 6,
+      "iframes": 0,
+      "buttonCount": 49,
+      "clippedButtons": [],
+      "exceptions": [],
+      "tinyBorderContainers": [],
+      "bodyHasStale79": false
+    },
+    {
+      "viewport": "1280x720",
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "overflowPx": 0,
+      "scrollHeight": 720,
+      "uiCards": 16,
+      "breadcrumbs": 1,
+      "charts": 6,
+      "iframes": 0,
+      "buttonCount": 49,
+      "clippedButtons": [],
+      "exceptions": [],
+      "tinyBorderContainers": [],
+      "bodyHasStale79": false
+    },
+    {
+      "viewport": "768x1024",
+      "clientWidth": 768,
+      "scrollWidth": 768,
+      "overflowPx": 0,
+      "scrollHeight": 1024,
+      "uiCards": 16,
+      "breadcrumbs": 1,
+      "charts": 6,
+      "iframes": 0,
+      "buttonCount": 49,
+      "clippedButtons": [],
+      "exceptions": [],
+      "tinyBorderContainers": [],
+      "bodyHasStale79": false
+    },
+    {
+      "viewport": "390x844",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0,
+      "scrollHeight": 844,
+      "uiCards": 16,
+      "breadcrumbs": 1,
+      "charts": 6,
+      "iframes": 0,
+      "buttonCount": 49,
+      "clippedButtons": [],
+      "exceptions": [],
+      "tinyBorderContainers": [],
+      "bodyHasStale79": false
+    },
+    {
+      "viewport": "360x800",
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "scrollHeight": 800,
+      "uiCards": 16,
+      "breadcrumbs": 1,
+      "charts": 6,
+      "iframes": 0,
+      "buttonCount": 49,
+      "clippedButtons": [],
+      "exceptions": [],
+      "tinyBorderContainers": [],
+      "bodyHasStale79": false
+    }
+  ],
+  "functional_checks": {
+    "live_nav_kpi_cards_count": 4,
+    "route_calc_cards": 3,
+    "fpp_started": true,
+    "explorer_search_hpc_ok": false
+  },
+  "multi_role_isolated": {
+    "admin_console_dom": {
+      "clientWidth": 1920,
+      "scrollWidth": 1920,
+      "overflowPx": 0,
+      "scrollHeight": 1080,
+      "uiCards": 1,
+      "breadcrumbs": 1,
+      "charts": 0,
+      "iframes": 0,
+      "buttonCount": 15,
+      "clippedButtons": [],
+      "exceptions": [],
+      "tinyBorderContainers": [],
+      "bodyHasStale79": false
+    },
+    "admin_role_verified": true,
+    "staff_obstacle_dom": {
+      "clientWidth": 1920,
+      "scrollWidth": 1920,
+      "overflowPx": 0,
+      "scrollHeight": 1080,
+      "uiCards": 4,
+      "breadcrumbs": 1,
+      "charts": 0,
+      "iframes": 0,
+      "buttonCount": 17,
+      "clippedButtons": [],
+      "exceptions": [],
+      "tinyBorderContainers": [],
+      "bodyHasStale79": false
+    },
+    "student_profile_dom": {
+      "clientWidth": 1920,
+      "scrollWidth": 1920,
+      "overflowPx": 0,
+      "scrollHeight": 1080,
+      "uiCards": 2,
+      "breadcrumbs": 1,
+      "charts": 0,
+      "iframes": 0,
+      "buttonCount": 7,
+      "clippedButtons": [],
+      "exceptions": [],
+      "tinyBorderContainers": [],
+      "bodyHasStale79": false
+    }
+  },
+  "console_errors": [
+    {
+      "text": "The page that you have requested does not seem to exist. Running the app's main page."
+    }
+  ],
+  "exceptions": [],
+  "failed_requests": []
+}

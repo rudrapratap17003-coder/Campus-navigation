@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from modules.campus_expansion import load_expanded_campus_map
 from modules.ui_theme import (
     ACCENT_GREEN,
     ERROR,
@@ -14,19 +15,21 @@ from modules.ui_theme import (
     WARNING,
     WHITE,
     apply_custom_theme,
+    format_safe_error,
     get_app_services,
     get_current_user,
+    render_empty_state,
     render_kpi_card,
+    render_page_header,
+    render_section_header,
 )
-
-from modules.campus_expansion import load_expanded_campus_map
 
 apply_custom_theme()
 services = get_app_services()
 
 obs_manager = services["obstacle_manager"]
 benchmark_cmap = services["campus_map"]
-jain_cmap = load_expanded_campus_map()
+jain_cmap = services.get("expanded_campus_map") or load_expanded_campus_map()
 obs_manager.register_campus_map(jain_cmap)
 cmap = benchmark_cmap
 
@@ -34,17 +37,15 @@ current_user = get_current_user()
 user_role = current_user.get("role") if current_user else None
 is_staff_or_admin = user_role in ("Field Staff", "Administrator")
 
-st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-title">⚠️ Campus Barrier & Hazard Management</div>
-        <div class="hero-subtitle">
-            Community incident reporting, field staff inspection queues, and real-time obstacle avoidance.
-            Verified barriers dynamically detour active navigation routes.
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+render_page_header(
+    "⚠️ Campus Barrier & Hazard Management",
+    "Community incident reporting, field staff inspection queues, and real-time obstacle avoidance. Verified barriers dynamically detour active navigation routes.",
+    chips=[
+        "🛡️ Verified Route Detours",
+        "🔍 Community Hazard Log",
+        f"📍 {len(jain_cmap.get_all_locations())} Campus Locations",
+    ],
+    breadcrumbs=["Overview", "Accessibility & Operations", "Obstacle Reports"],
 )
 
 # Fetch stats and reports from SQLite
@@ -137,7 +138,7 @@ if is_staff_or_admin:
                                 st.success(f"Report {p['report_id']} verified. Route blocked on graph.")
                                 st.rerun()
                             except Exception as ex:
-                                st.error(f"Failed to verify report: {ex}")
+                                st.error(format_safe_error(ex, "Could not verify the report. Please refresh and try again."))
 
                     with act_col2:
                         with st.popover("❌ Reject Report"):
@@ -148,7 +149,7 @@ if is_staff_or_admin:
                                     st.info(f"Report {p['report_id']} rejected.")
                                     st.rerun()
                                 except Exception as ex:
-                                    st.error(f"Failed to reject report: {ex}")
+                                    st.error(format_safe_error(ex, "Could not reject the report. Please try again."))
 
     with staff_tab2:
         verified_list = [r for r in all_reports if r["status"] == "Verified"]
@@ -180,14 +181,14 @@ if is_staff_or_admin:
                                     st.success(f"Report {v['report_id']} marked as Resolved. Pathway restored!")
                                     st.rerun()
                                 except Exception as ex:
-                                    st.error(f"Failed to resolve report: {ex}")
+                                    st.error(format_safe_error(ex, "Could not mark the obstacle as resolved. Please try again."))
 
     st.markdown("---")
 
 # =============================================================================
 # FILTERING CONTROLS
 # =============================================================================
-st.markdown("### 🔍 Browse Incident Log")
+render_section_header("🔍 Browse Incident Log")
 f_col1, f_col2, f_col3 = st.columns(3)
 
 with f_col1:
@@ -195,6 +196,7 @@ with f_col1:
         "Filter by Status:",
         options=["All Statuses", "Pending", "Verified", "Resolved", "Rejected"],
         index=0,
+        key="obs_status_filter",
     )
 
 with f_col2:
@@ -202,6 +204,7 @@ with f_col2:
         "Filter by Severity:",
         options=["All Severities", "Critical", "High", "Medium", "Low"],
         index=0,
+        key="obs_severity_filter",
     )
 
 with f_col3:
@@ -209,6 +212,7 @@ with f_col3:
         "Filter by Category:",
         options=["All Categories"] + list(obs_manager.ALLOWED_CATEGORIES),
         index=0,
+        key="obs_category_filter",
     )
 
 # Apply filters
@@ -232,10 +236,23 @@ if current_user and not is_staff_or_admin:
 st.markdown(f"<div style='color:#9CAFA5;margin-bottom:10px;'>Found <b>{len(filtered_reports)}</b> matching incident record(s)</div>", unsafe_allow_html=True)
 
 if not filtered_reports:
-    st.info(
-        "No obstacle reports match the selected filters. "
-        "When campus barriers or maintenance issues are logged, they will appear here."
+    render_empty_state(
+        "No Matching Incident Reports",
+        "No obstacle reports match the selected status, severity, or category filters.",
+        icon="⚠️",
     )
+    if any(
+        val != default_val
+        for val, default_val in (
+            (status_filter, "All Statuses"),
+            (severity_filter, "All Severities"),
+            (category_filter, "All Categories"),
+        )
+    ):
+        if st.button("🔄 Reset Obstacle Filters", key="obs_reset_filters"):
+            for fk in ("obs_status_filter", "obs_severity_filter", "obs_category_filter"):
+                st.session_state.pop(fk, None)
+            st.rerun()
 else:
     table_data = []
     for r in filtered_reports:
@@ -277,7 +294,10 @@ with st.expander("➕ Log a New Obstacle or Hazard Report", expanded=False):
 
     rep_dataset = st.radio(
         "Campus Dataset for Report Target:",
-        options=["🏛️ JAIN Global Campus (79 Locations)", "📐 Benchmark Model (15 Locations)"],
+        options=[
+            f"🏛️ JAIN Global Campus ({len(jain_cmap.get_all_locations())} Locations)",
+            f"📐 Benchmark Model ({len(benchmark_cmap.get_all_locations())} Locations)",
+        ],
         index=0,
         horizontal=True,
         key="obs_rep_dataset_select",
@@ -350,4 +370,4 @@ with st.expander("➕ Log a New Obstacle or Hazard Report", expanded=False):
                 st.success(f"Report **{new_rep['report_id']}** successfully submitted with status **Pending**!")
                 st.rerun()
             except Exception as ex:
-                st.error(f"Failed to submit report: {ex}")
+                st.error(format_safe_error(ex, "Unable to submit the obstacle report. Please verify your inputs and try again."))

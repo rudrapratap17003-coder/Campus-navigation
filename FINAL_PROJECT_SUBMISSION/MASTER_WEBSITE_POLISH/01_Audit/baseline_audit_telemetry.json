@@ -1,0 +1,364 @@
+{
+  "initial_load_ms": 1699.9,
+  "wait_ready_ms": 1677.7,
+  "pages": [
+    {
+      "page": "Dashboard",
+      "slug": "01_dashboard",
+      "clicked": true,
+      "switch_ms": 6026.2,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 6,
+        "iframes": 0,
+        "buttonCount": 39,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 39,
+        "alerts": [],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_01_dashboard.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 516984
+      }
+    },
+    {
+      "page": "Sign In / Register",
+      "slug": "02_login",
+      "clicked": true,
+      "switch_ms": 1873.2,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 6,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 5,
+        "alerts": [],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_02_login.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 403479
+      }
+    },
+    {
+      "page": "Live Navigation",
+      "slug": "03_live_navigation",
+      "clicked": true,
+      "switch_ms": 9311.3,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 1,
+        "iframes": 1,
+        "buttonCount": 20,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 3,
+        "alerts": [
+          "",
+          ""
+        ],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_03_live_navigation.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 521628
+      }
+    },
+    {
+      "page": "Find Accessible Route",
+      "slug": "04_find_accessible_route",
+      "clicked": true,
+      "switch_ms": 1840.3,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 16,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 6,
+        "alerts": [],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_04_find_accessible_route.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 487254
+      }
+    },
+    {
+      "page": "Campus Map",
+      "slug": "05_campus_map_2d",
+      "clicked": true,
+      "switch_ms": 4355.4,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 1,
+        "iframes": 0,
+        "buttonCount": 42,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 24,
+        "alerts": [
+          "\u2195\ufe0f Multi-Floor Elevator Transfer (Step 3): Transition between Floor -1 and Floor 0. (Distance: 8.0 m)",
+          "\ud83d\uded7 Multi-Floor Elevator Transfer (Step 4): Board the elevator at Ground Floor - Main Accessible Elevator Bank (Floor 0) and exit on Floor 1 ",
+          "\ud83d\uded7 Multi-Floor Elevator Transfer (Step 5): Board the elevator at First Floor - Main Accessible Elevator Bank (Floor 1) and exit on Floor 2 a"
+        ],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_05_campus_map_2d.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 567044
+      }
+    },
+    {
+      "page": "3D Campus Map",
+      "slug": "06_campus_map_3d",
+      "clicked": true,
+      "switch_ms": 7505.1,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 0,
+        "iframes": 1,
+        "buttonCount": 35,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 12,
+        "alerts": [
+          "\ud83e\ude9c\n\nVertical Transition Alert: Follow the accessible ramp from FET West Accessible Entrance Ramp to Ground Floor - Main Accessible Elevator ",
+          "\ud83d\uded7\n\nVertical Transition Alert: Take the elevator from Ground Floor - Main Accessible Elevator Bank (Floor 0) to First Floor - Main Accessibl",
+          "\ud83d\uded7\n\nVertical Transition Alert: Take the elevator from First Floor - Main Accessible Elevator Bank (Floor 1) to Second Floor - Main Accessibl",
+          ""
+        ],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_06_campus_map_3d.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 625639
+      }
+    },
+    {
+      "page": "Building Explorer",
+      "slug": "07_building_explorer",
+      "clicked": true,
+      "switch_ms": 4571.3,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 53,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 3,
+        "alerts": [],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_07_building_explorer.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 589894
+      }
+    },
+    {
+      "page": "Accessibility Overview",
+      "slug": "08_accessibility_overview",
+      "clicked": true,
+      "switch_ms": 2417.5,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 8,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 7,
+        "alerts": [
+          "All 88 nodes, 130 pathways, vertical floor transitions, and accessibility attributes passed topological integrity checks.",
+          "Standard indoor campus node without dedicated mobility specialty fixtures."
+        ],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_08_accessibility_overview.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 492611
+      }
+    },
+    {
+      "page": "Obstacle Reports",
+      "slug": "09_obstacle_reports",
+      "clicked": true,
+      "switch_ms": 2437.2,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 0,
+        "iframes": 0,
+        "buttonCount": 14,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 7,
+        "alerts": [],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_09_obstacle_reports.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 440625
+      }
+    },
+    {
+      "page": "Administrative Console (Guest RBAC Check)",
+      "slug": "10_admin_unauthorized",
+      "clicked": false,
+      "dom": {
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "overflowPx": 0,
+        "scrollHeight": 1080,
+        "charts": 6,
+        "iframes": 0,
+        "buttonCount": 41,
+        "clippedButtons": [],
+        "smallTouchButtonsCount": 41,
+        "alerts": [],
+        "exceptions": [],
+        "tinyBorderContainers": []
+      },
+      "screenshot": {
+        "filename": "before_10_admin_unauthorized.png",
+        "width": 1920,
+        "height": 1080,
+        "bytes": 472217
+      }
+    }
+  ],
+  "viewports": [
+    {
+      "viewport": "1366x768",
+      "clientWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0,
+      "scrollHeight": 768,
+      "charts": 5,
+      "iframes": 0,
+      "buttonCount": 32,
+      "clippedButtons": [],
+      "smallTouchButtonsCount": 32,
+      "alerts": [],
+      "exceptions": [],
+      "tinyBorderContainers": []
+    },
+    {
+      "viewport": "1280x720",
+      "clientWidth": 1280,
+      "scrollWidth": 1280,
+      "overflowPx": 0,
+      "scrollHeight": 720,
+      "charts": 5,
+      "iframes": 0,
+      "buttonCount": 32,
+      "clippedButtons": [],
+      "smallTouchButtonsCount": 32,
+      "alerts": [],
+      "exceptions": [],
+      "tinyBorderContainers": []
+    },
+    {
+      "viewport": "768x1024",
+      "clientWidth": 768,
+      "scrollWidth": 768,
+      "overflowPx": 0,
+      "scrollHeight": 1024,
+      "charts": 5,
+      "iframes": 0,
+      "buttonCount": 32,
+      "clippedButtons": [],
+      "smallTouchButtonsCount": 32,
+      "alerts": [],
+      "exceptions": [],
+      "tinyBorderContainers": []
+    },
+    {
+      "viewport": "390x844",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0,
+      "scrollHeight": 844,
+      "charts": 5,
+      "iframes": 0,
+      "buttonCount": 32,
+      "clippedButtons": [],
+      "smallTouchButtonsCount": 32,
+      "alerts": [],
+      "exceptions": [],
+      "tinyBorderContainers": []
+    },
+    {
+      "viewport": "360x800",
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0,
+      "scrollHeight": 800,
+      "charts": 6,
+      "iframes": 0,
+      "buttonCount": 39,
+      "clippedButtons": [],
+      "smallTouchButtonsCount": 39,
+      "alerts": [],
+      "exceptions": [],
+      "tinyBorderContainers": []
+    }
+  ],
+  "console_errors": [
+    {
+      "text": "The page that you have requested does not seem to exist. Running the app's main page."
+    }
+  ],
+  "exceptions": [],
+  "failed_requests": []
+}

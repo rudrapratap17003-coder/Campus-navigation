@@ -23,35 +23,31 @@ from modules.ui_theme import (
     WHITE,
     apply_custom_theme,
     get_app_services,
+    render_empty_state,
     render_kpi_card,
+    render_page_header,
+    render_section_header,
 )
 
 apply_custom_theme()
 services = get_app_services()
 obs_manager = services["obstacle_manager"]
 
-cmap = load_expanded_campus_map()
+cmap = services.get("expanded_campus_map") or load_expanded_campus_map()
 obs_manager.sync_obstacles_to_campus_map(cmap)
-stats = compute_campus_expansion_stats(cmap)
+stats = services.get("expanded_stats") or compute_campus_expansion_stats(cmap)
 buildings = get_campus_buildings(cmap)
 
-st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-title">🏛️ Campus Building Explorer & Facility Directory</div>
-        <div class="hero-subtitle">
-            Browse every academic building, residential hostel complex, dining hall, sports plaza, parkland pond,
-            and indoor FET facility across JAIN Global Campus — with direct handoff to 2D Map, 3D Digital Twin, and Route Planner.
-        </div>
-        <div class="hero-chips">
-            <span class="hero-chip">🏢 11 Campus Structures</span>
-            <span class="hero-chip">📍 88 Navigable Locations</span>
-            <span class="hero-chip">🛣️ 130 Pedestrian Pathways</span>
-            <span class="hero-chip">♿ Accessibility & Confidence Audited</span>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+render_page_header(
+    "🏛️ Campus Building Explorer & Facility Directory",
+    "Browse every academic building, residential hostel complex, dining hall, sports plaza, parkland pond, and indoor FET facility across JAIN Global Campus — with direct handoff to 2D Map, 3D Digital Twin, and Route Planner.",
+    chips=[
+        f"🏢 {stats['total_buildings']} Campus Structures",
+        f"📍 {stats['total_locations']} Navigable Locations",
+        f"🛣️ {stats['total_pathways']} Pedestrian Pathways",
+        "♿ Accessibility & Confidence Audited",
+    ],
+    breadcrumbs=["Overview", "Navigation", "Building Explorer"],
 )
 
 st.markdown(
@@ -154,7 +150,10 @@ with f4:
     wc_only = st.checkbox("♿ Step-Free Only", value=False, key="dir_wc_only")
 
 # --- TIERED BUILDING GALLERY ---
-st.markdown("### 🏢 Campus Buildings & Complexes (Aerial & Evacuation Plan Hierarchy)")
+render_section_header(
+    "🏢 Campus Buildings & Complexes",
+    "Aerial-derived campus structures paired with official FET evacuation plan levels.",
+)
 layer_filtered_blds = [
     b for b in buildings
     if selected_layer_id == "all_campus" or str(b.get("layer", "")).lower() == selected_layer_id
@@ -172,7 +171,15 @@ else:
     filtered_blds = layer_filtered_blds
 
 if not filtered_blds:
-    st.info("No buildings match your current search/layer filters — browse filtered indoor/outdoor facilities below or clear filters.")
+    render_empty_state(
+        "No Matching Campus Buildings",
+        "No buildings match your current search or layer filter. Clear filters to view all 11 campus structures.",
+        icon="🏛️",
+    )
+    if st.button("🔄 Reset Explorer Filters", key="dir_reset_bld_filters"):
+        for k_reset in ("dir_search_input", "dir_layer_sel", "dir_floor_sel", "dir_wc_only"):
+            st.session_state.pop(k_reset, None)
+        st.rerun()
 else:
     for idx in range(0, len(filtered_blds), 2):
         row_cols = st.columns(2, gap="medium")
@@ -312,4 +319,12 @@ if filtered_matches:
             }
             st.switch_page("pages/navigation.py")
 else:
-    st.warning("No destinations match the selected query, level, and accessibility filters.")
+    render_empty_state(
+        "No Matching Facilities Found",
+        "No indoor rooms or outdoor landmarks match your query, level, and accessibility filters.",
+        icon="🔎",
+    )
+    if st.button("🔄 Clear Facility Filters", key="dir_reset_loc_filters"):
+        for k_reset in ("dir_search_input", "dir_layer_sel", "dir_floor_sel", "dir_wc_only"):
+            st.session_state.pop(k_reset, None)
+        st.rerun()

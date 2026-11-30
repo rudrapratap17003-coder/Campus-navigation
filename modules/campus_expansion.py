@@ -54,6 +54,7 @@ _CATEGORY_TO_DEFAULT_LAYER: Dict[str, str] = {
 }
 
 _BUNDLE_CACHE: Optional[Dict[str, Any]] = None
+_JAIN_BASE_RAW_CACHE: Optional[Dict[str, Any]] = None
 
 
 def _read_json(path: Path) -> Dict[str, Any]:
@@ -80,6 +81,17 @@ def load_campus_expansion_bundle(use_cache: bool = True) -> Dict[str, Any]:
     if use_cache:
         _BUNDLE_CACHE = copy.deepcopy(bundle)
     return bundle
+
+
+def _load_base_jain_raw(use_cache: bool = True) -> Dict[str, Any]:
+    """Read and optionally cache base JAIN Global Campus JSON payload."""
+    global _JAIN_BASE_RAW_CACHE
+    if use_cache and _JAIN_BASE_RAW_CACHE is not None:
+        return _JAIN_BASE_RAW_CACHE
+    data = _read_json(JAIN_BASE_DATA_FILE)
+    if use_cache:
+        _JAIN_BASE_RAW_CACHE = data
+    return data
 
 
 def infer_location_layer(loc: Dict[str, Any], base_outdoor_map: Optional[Dict[str, Dict[str, str]]] = None) -> str:
@@ -109,9 +121,12 @@ def load_expanded_campus_map(use_cache: bool = True) -> CampusMap:
     aerial-verified sports courts, parkland, retention pond, east academic complex,
     west parking/substation, north hostel cluster, campus roads, and zone boundaries.
     """
-    bundle = load_campus_expansion_bundle(use_cache=use_cache)
-    with open(JAIN_BASE_DATA_FILE, "r", encoding="utf-8") as fh:
-        raw_data = json.load(fh)
+    global _BUNDLE_CACHE
+    if use_cache and _BUNDLE_CACHE is not None:
+        bundle = _BUNDLE_CACHE
+    else:
+        bundle = load_campus_expansion_bundle(use_cache=use_cache)
+    raw_data = _load_base_jain_raw(use_cache=use_cache)
 
     fac_data = bundle["facilities"]
     base_outdoor_map: Dict[str, Dict[str, str]] = fac_data.get("base_outdoor_layer_map", {})

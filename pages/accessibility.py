@@ -5,7 +5,9 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
-from modules.accessibility import AccessibilityClassification
+from modules.accessibility import AccessibilityClassification, AccessibilityEngine
+from modules.campus_expansion import load_expanded_campus_map
+from modules.campus_map import validate_campus_graph
 from modules.ui_theme import (
     ACCENT_GREEN,
     ERROR,
@@ -16,23 +18,20 @@ from modules.ui_theme import (
     WHITE,
     apply_custom_theme,
     get_app_services,
+    render_empty_state,
     render_kpi_card,
+    render_page_header,
+    render_section_header,
 )
 
 apply_custom_theme()
 services = get_app_services()
 
-st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-title">♿ Accessibility Intelligence & Infrastructure Audit</div>
-        <div class="hero-subtitle">
-            Comprehensive heuristic accessibility evaluation across all surveyed campus pathways,
-            architectural connectors, and assistive mobility infrastructure.
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+render_page_header(
+    "♿ Accessibility Intelligence & Infrastructure Audit",
+    "Comprehensive heuristic accessibility evaluation across all surveyed campus pathways, architectural connectors, and assistive mobility infrastructure.",
+    chips=["♿ Heuristic Routing Ratings", "🛡️ Graph Validated", "📐 130 Pathways"],
+    breadcrumbs=["Overview", "Accessibility & Operations", "Accessibility Overview"],
 )
 
 # Dataset Selector
@@ -50,12 +49,14 @@ with c_acc1:
     )
 is_jain = "JAIN" in acc_env_choice
 
-from modules.campus_expansion import load_expanded_campus_map
-from modules.accessibility import AccessibilityEngine
-from modules.campus_map import validate_campus_graph
-cmap = load_expanded_campus_map() if is_jain else services["campus_map"]
+cmap = (services.get("expanded_campus_map") or load_expanded_campus_map()) if is_jain else services["campus_map"]
 services["obstacle_manager"].sync_obstacles_to_campus_map(cmap)
-acc_engine = AccessibilityEngine(cmap)
+if is_jain and services.get("expanded_accessibility_engine"):
+    acc_engine = services["expanded_accessibility_engine"]
+elif not is_jain and services.get("accessibility_engine"):
+    acc_engine = services["accessibility_engine"]
+else:
+    acc_engine = AccessibilityEngine(cmap)
 summary = acc_engine.get_accessibility_summary()
 graph_report = validate_campus_graph(cmap)
 
@@ -186,7 +187,10 @@ with st.expander(
 st.markdown("---")
 
 # --- DETAILED PATHWAYS TABLE ---
-st.markdown("### 🔍 Complete Pathway Accessibility Inventory")
+render_section_header(
+    "🔍 Complete Pathway Accessibility Inventory",
+    "Filter individual corridor segments, ramps, elevators, and stair connectors by keyword or classification.",
+)
 
 pathway_records = []
 for u, v, data in cmap.graph.edges(data=True):
@@ -210,7 +214,42 @@ for u, v, data in cmap.graph.edges(data=True):
     )
 
 df_pathways = pd.DataFrame(pathway_records)
-st.dataframe(df_pathways, width="stretch", hide_index=True)
+pf1, pf2, pf3 = st.columns([2, 1.4, 1.1])
+with pf1:
+    pw_search = st.text_input(
+        "Filter Pathways by Location or ID:",
+        placeholder="e.g. FET, Elevator, Gate, Canteen...",
+        key="acc_pathway_search",
+    )
+with pf2:
+    cls_opts = ["All Classifications"] + sorted(df_pathways["Classification"].unique().tolist()) if not df_pathways.empty else ["All Classifications"]
+    pw_class = st.selectbox("Classification Tier:", options=cls_opts, key="acc_pathway_class")
+with pf3:
+    st.markdown("<div style='height: 26px;'></div>", unsafe_allow_html=True)
+    pw_wc_only = st.checkbox("♿ Step-Free Only", value=False, key="acc_pathway_wc_only")
+
+filtered_df = df_pathways
+if not filtered_df.empty:
+    if pw_search.strip():
+        q_pw = pw_search.strip().lower()
+        filtered_df = filtered_df[
+            filtered_df["Connection"].str.lower().str.contains(q_pw, na=False)
+            | filtered_df["Locations"].str.lower().str.contains(q_pw, na=False)
+        ]
+    if pw_class != "All Classifications":
+        filtered_df = filtered_df[filtered_df["Classification"] == pw_class]
+    if pw_wc_only:
+        filtered_df = filtered_df[filtered_df["Wheelchair Friendly"] == "Yes"]
+
+if filtered_df.empty:
+    render_empty_state(
+        "No Pathways Match Filters",
+        "Try clearing the search query or relaxing the classification or step-free requirement.",
+        icon="🛤️",
+    )
+else:
+    st.caption(f"Showing {len(filtered_df)} of {len(df_pathways)} surveyed pathways.")
+    st.dataframe(filtered_df, width="stretch", hide_index=True)
 
 st.markdown("---")
 

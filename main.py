@@ -103,12 +103,12 @@ elif user_role in ("Field Staff", "Student"):
         "Account": [auth_page],
     }
 else:
-    # Unauthenticated / Guest Mode
+    # Unauthenticated / Guest Mode — preserve consistent section hierarchy
     nav_structure = {
-        "Account Access": [auth_page],
         "Overview": [dashboard_page],
         "Navigation": [live_nav_page, nav_route_page, map_page, three_d_map_page, directory_page],
-        "Accessibility": [accessibility_page, obstacles_page],
+        "Accessibility & Operations": [accessibility_page, obstacles_page],
+        "Account": [auth_page],
     }
 
 # Initialize multi-page router

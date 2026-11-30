@@ -14,9 +14,13 @@ from modules.ui_theme import (
     WARNING,
     WHITE,
     apply_custom_theme,
+    format_safe_error,
     get_app_services,
     get_current_user,
+    render_empty_state,
     render_kpi_card,
+    render_page_header,
+    render_section_header,
 )
 
 apply_custom_theme()
@@ -24,30 +28,43 @@ services = get_app_services()
 
 db_manager = services["db_manager"]
 obs_manager = services["obstacle_manager"]
-cmap = services["campus_map"]
+cmap = services.get("expanded_campus_map") or services["campus_map"]
 
 current_user = get_current_user()
 
 # Defensive access check: Only active Administrators may view or operate this page
 if not current_user or current_user.get("role") != "Administrator":
+    render_page_header(
+        "🛡️ Administrative Governance & Security Console",
+        "Role-gated campus administration console for user governance, obstacle verification, and audit review.",
+        breadcrumbs=["Overview", "Administration", "Access Restricted"],
+    )
     st.error("⛔ **Access Denied**: You must be signed in with an active **Administrator** account to access this console.")
+    g1, g2 = st.columns(2)
+    with g1:
+        if st.button("🔐 Sign In as Administrator", key="admin_guard_login", type="primary", width="stretch"):
+            st.switch_page("pages/login.py")
+    with g2:
+        if st.button("📊 Return to Dashboard", key="admin_guard_dash", type="secondary", width="stretch"):
+            st.switch_page("pages/dashboard.py")
     st.stop()
 
 if current_user.get("account_status") != "Active":
+    render_page_header(
+        "🛡️ Administrative Governance & Security Console",
+        "Role-gated campus administration console.",
+        breadcrumbs=["Overview", "Administration", "Account Inactive"],
+    )
     st.error("⛔ **Access Denied**: Your Administrator account is currently inactive. Please contact system support.")
+    if st.button("📊 Return to Dashboard", key="admin_inactive_dash", type="secondary"):
+        st.switch_page("pages/dashboard.py")
     st.stop()
 
-st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-title">🛡️ Administrative Governance & Security Console</div>
-        <div class="hero-subtitle">
-            Enterprise management dashboard for campus user identities, role permissions, field inspection queues,
-            and immutable audit trail verification.
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+render_page_header(
+    "🛡️ Administrative Governance & Security Console",
+    "Enterprise management dashboard for campus user identities, role permissions, field inspection queues, and immutable audit trail verification.",
+    chips=["RBAC Protected", "Audit Trail Enabled", f"Signed In: @{current_user.get('username')}"],
+    breadcrumbs=["Overview", "System Administration", "Administrative Console"],
 )
 
 # Aggregate statistics directly from database
@@ -90,12 +107,17 @@ tab_users, tab_queue, tab_audit = st.tabs([
 # TAB 1: USER MANAGEMENT
 # =============================================================================
 with tab_users:
-    st.markdown("### 👥 Registered User Directory")
+    render_section_header("👥 Registered User Directory", "Search accounts by name, username, or role.")
     all_users = db_manager.get_all_users()
 
     if not all_users:
-        st.info("No registered users found in the database.")
+        render_empty_state("No Registered Users", "No user accounts exist in the database yet.", icon="👥")
     else:
+        u_search = st.text_input(
+            "Filter Users (Name, Username, Role, Status):",
+            placeholder="e.g. admin, Field Staff, Active...",
+            key="admin_user_search",
+        )
         user_rows = []
         for u in all_users:
             user_rows.append({
@@ -108,7 +130,18 @@ with tab_users:
                 "Updated (UTC)": u.get("updated_at", "")[:19].replace("T", " "),
             })
         df_users = pd.DataFrame(user_rows)
-        st.dataframe(df_users, width="stretch", hide_index=True)
+        if u_search.strip():
+            uq = u_search.strip().lower()
+            df_users = df_users[
+                df_users["Full Name"].str.lower().str.contains(uq, na=False)
+                | df_users["Username"].str.lower().str.contains(uq, na=False)
+                | df_users["Role"].str.lower().str.contains(uq, na=False)
+                | df_users["Account Status"].str.lower().str.contains(uq, na=False)
+            ]
+        if df_users.empty:
+            render_empty_state("No Matching Accounts", "Clear the user search filter to display all accounts.", icon="🔍")
+        else:
+            st.dataframe(df_users, width="stretch", hide_index=True)
 
     st.markdown("---")
     st.markdown("### 🔧 Modify User Role or Account Status")
@@ -157,7 +190,7 @@ with tab_users:
                     else:
                         st.info("No modifications were made (selected role and status match current values).")
                 except Exception as ex:
-                    st.error(f"Failed to update user: {ex}")
+                    st.error(format_safe_error(ex, "Unable to update account permissions. Please verify inputs and try again."))
 
     st.markdown("### ➕ Provision Elevated Staff or Administrator Account")
     with st.expander("Register New Staff / Admin Member", expanded=False):
@@ -187,7 +220,7 @@ with tab_users:
                         st.success(f"Account for @{new_acc['username']} created successfully with role **{prov_role}**!")
                         st.rerun()
                     except Exception as ex:
-                        st.error(f"Failed to provision account: {ex}")
+                        st.error(format_safe_error(ex, "Unable to provision account. The username may already exist or be invalid."))
 
 # =============================================================================
 # TAB 2: OBSTACLE QUEUE
@@ -225,7 +258,7 @@ with tab_queue:
                             st.success(f"Report {r['report_id']} verified. Graph operational state updated.")
                             st.rerun()
                         except Exception as ex:
-                            st.error(f"Failed to verify report: {ex}")
+                            st.error(format_safe_error(ex, "Unable to verify obstacle report. Please refresh and retry."))
 
                 with q_col2:
                     with st.popover(f"❌ Reject Report #{r['report_id']}"):
@@ -236,24 +269,26 @@ with tab_queue:
                                 st.info(f"Report {r['report_id']} marked as Rejected.")
                                 st.rerun()
                             except Exception as ex:
-                                st.error(f"Failed to reject report: {ex}")
+                                st.error(format_safe_error(ex, "Unable to reject report. Please ensure notes are valid and retry."))
 
 # =============================================================================
 # TAB 3: AUDIT TRAIL
 # =============================================================================
 with tab_audit:
-    st.markdown("### 📜 Administrative & Operational Audit Trail")
-    st.markdown(
-        "<div style='color:#9CAFA5;font-size:0.88rem;margin-bottom:14px;'>"
-        "Immutable chronological record of administrative actions, user role modifications, and obstacle verifications."
-        "</div>",
-        unsafe_allow_html=True,
+    render_section_header(
+        "📜 Administrative & Operational Audit Trail",
+        "Immutable chronological record of administrative actions, user role modifications, and obstacle verifications.",
     )
 
     audit_logs = db_manager.get_audit_logs(limit=100)
     if not audit_logs:
-        st.info("No administrative audit entries have been recorded yet.")
+        render_empty_state("No Audit Entries Recorded", "Administrative actions and obstacle verifications will appear here.", icon="📜")
     else:
+        audit_search = st.text_input(
+            "Filter Audit Trail (Action, Target ID, Notes):",
+            placeholder="e.g. VERIFY_OBSTACLE, ROLE_UPDATE...",
+            key="admin_audit_search",
+        )
         audit_rows = []
         for a in audit_logs:
             audit_rows.append({
@@ -268,4 +303,14 @@ with tab_audit:
                 "Notes": a["notes"] or "",
             })
         df_audit = pd.DataFrame(audit_rows)
-        st.dataframe(df_audit, width="stretch", hide_index=True)
+        if audit_search.strip():
+            aq = audit_search.strip().lower()
+            df_audit = df_audit[
+                df_audit["Action"].str.lower().str.contains(aq, na=False)
+                | df_audit["Target ID"].astype(str).str.lower().str.contains(aq, na=False)
+                | df_audit["Notes"].str.lower().str.contains(aq, na=False)
+            ]
+        if df_audit.empty:
+            render_empty_state("No Matching Audit Entries", "Try adjusting your audit filter query.", icon="🔍")
+        else:
+            st.dataframe(df_audit, width="stretch", hide_index=True)

@@ -26,28 +26,22 @@ from modules.ui_theme import (
     apply_custom_theme,
     get_app_services,
     render_kpi_card,
+    render_page_header,
 )
 
 apply_custom_theme()
 services = get_app_services()
 
-st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-title">🧭 Accessible Route Planner</div>
-        <div class="hero-subtitle">
-            Calculate barrier-free pedestrian routes across campus facilities.
-            Automatically avoids stairways and active hazard reports while utilizing code-compliant ramps and elevators.
-        </div>
-        <div class="hero-chips">
-            <span class="hero-chip">🏛️ JAIN Global Campus & FET</span>
-            <span class="hero-chip">🏢 Multi-Floor Wayfinding</span>
-            <span class="hero-chip">♿ Step-Free Routing</span>
-            <span class="hero-chip">🛗 Elevator Guidance</span>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+render_page_header(
+    "🧭 Accessible Route Planner",
+    "Calculate barrier-free pedestrian routes across campus facilities. Automatically avoids stairways and active hazard reports while utilizing code-compliant ramps and elevators.",
+    chips=[
+        "🏛️ JAIN Global Campus & FET",
+        "🏢 Multi-Floor Wayfinding",
+        "♿ Step-Free Routing",
+        "🛗 Elevator Guidance",
+    ],
+    breadcrumbs=["Overview", "Navigation", "Find Accessible Route"],
 )
 
 # --- CAMPUS ENVIRONMENT SELECTOR & TOOLBAR ---
@@ -72,14 +66,14 @@ with c_env2:
 
 obs_manager = services["obstacle_manager"]
 if is_jain:
-    cmap = load_expanded_campus_map()
+    cmap = services.get("expanded_campus_map") or load_expanded_campus_map()
     obs_manager.sync_obstacles_to_campus_map(cmap)
-    route_finder = RouteFinder(cmap)
-    acc_engine = AccessibilityEngine(cmap)
+    route_finder = services.get("expanded_route_finder") or RouteFinder(cmap)
+    acc_engine = services.get("expanded_accessibility_engine") or AccessibilityEngine(cmap)
 else:
     cmap = services["campus_map"]
     route_finder = services["route_finder"]
-    acc_engine = AccessibilityEngine(cmap)
+    acc_engine = services.get("accessibility_engine") or AccessibilityEngine(cmap)
 
 locations = sorted(cmap.get_all_locations(), key=lambda x: (int(x.get("floor", 0)), str(x.get("name", ""))))
 

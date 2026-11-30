@@ -10,11 +10,14 @@ from modules.ui_theme import (
     PRIMARY_GREEN,
     WHITE,
     apply_custom_theme,
+    format_safe_error,
     get_app_services,
     get_current_user,
     login_user,
     logout_user,
     render_kpi_card,
+    render_page_header,
+    render_section_header,
 )
 
 apply_custom_theme()
@@ -24,16 +27,11 @@ db_manager = services["db_manager"]
 current_user = get_current_user()
 
 if current_user:
-    st.markdown(
-        """
-        <div class="hero-banner">
-            <div class="hero-title">👤 Account Profile & Session Management</div>
-            <div class="hero-subtitle">
-                Authenticated session with active role privileges and administrative routing access.
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    render_page_header(
+        "👤 Account Profile & Session Management",
+        "Authenticated session with active role privileges and campus navigation tools.",
+        chips=[f"Role: {current_user.get('role', 'Student')}", "Session Active"],
+        breadcrumbs=["Overview", "Account", "Profile"],
     )
 
     col1, col2 = st.columns([3, 2])
@@ -71,7 +69,7 @@ if current_user:
         st.markdown(
             """
             <div class="ui-card">
-                <div class="ui-card-title">Session Security Guidelines</div>
+                <div class="ui-card-title">Session Security & Quick Links</div>
                 <p style="font-size: 0.85rem; color: #9CAFA5; line-height: 1.5; margin-top: 6px;">
                     Operational barrier verification, route blocking, and user administration are cryptographically gated by your assigned role.
                     Always sign out when using shared campus lab terminals.
@@ -80,6 +78,13 @@ if current_user:
             """,
             unsafe_allow_html=True,
         )
+        ql1, ql2 = st.columns(2)
+        with ql1:
+            if st.button("📊 Open Dashboard", key="profile_go_dash", width="stretch"):
+                st.switch_page("pages/dashboard.py")
+        with ql2:
+            if st.button("⚠️ Obstacle Reports", key="profile_go_obs", width="stretch"):
+                st.switch_page("pages/obstacle_reports.py")
         if st.button("🚪 Terminate Session & Sign Out", type="primary", width="stretch"):
             logout_user()
             st.info("You have been signed out.")
@@ -89,31 +94,20 @@ else:
     has_admin = db_manager.has_admin_user()
 
     if not has_admin:
-        st.markdown(
-            """
-            <div class="hero-banner">
-                <div class="hero-title">🛡️ Initial System Setup Required</div>
-                <div class="hero-subtitle">
-                    No active Administrator account was detected in the database.
-                    Please initialize the primary Administrator account below to establish system governance.
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        render_page_header(
+            "🛡️ Initial System Setup Required",
+            "No active Administrator account was detected in the database. Initialize the primary Administrator account below to establish governance.",
+            chips=["First-Run Setup", "PBKDF2 Protected"],
+            breadcrumbs=["Overview", "Account", "Initial Setup"],
         )
 
         center_col1, center_col2, center_col3 = st.columns([1, 2, 1])
         with center_col2:
-            st.markdown(
-                """
-                <div class="ui-card">
-                    <div class="ui-card-title">Bootstrap Wizard</div>
-                    <div style="font-weight: 700; color: #F8FAFC; margin-bottom: 12px;">Create Lead Administrator Account</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
             with st.form("admin_bootstrap_form"):
+                render_section_header(
+                    "Bootstrap Wizard — Lead Administrator",
+                    "Create the primary Administrator credentials for system governance and queue management.",
+                )
                 full_name = st.text_input("Administrator Full Name:", placeholder="e.g. Lead Facilities Manager")
                 username = st.text_input("Administrator Username:", placeholder="e.g. admin")
                 password = st.text_input("Master Password (min 8 chars):", type="password", placeholder="••••••••")
@@ -141,21 +135,14 @@ else:
                             st.success("Primary Administrator account initialized successfully! You are now logged in.")
                             st.rerun()
                         except Exception as exc:
-                            st.error(f"Initialization failed: {exc}")
+                            st.error(format_safe_error(exc, "Initialization failed. Please verify the details and try again."))
 
     else:
-        st.markdown(
-            """
-            <div class="hero-banner" style="text-align: center;">
-                <div style="font-size: 2.4rem; margin-bottom: 8px;">🔐</div>
-                <div class="hero-title">Accessible Campus Navigator</div>
-                <div class="hero-subtitle" style="margin: 0 auto;">
-                    Secure identity and role-based access control. Sign in to submit barrier reports,
-                    verify field obstacles, or access administrative governance.
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        render_page_header(
+            "🔐 Accessible Campus Navigator",
+            "Secure identity and role-based access control. Sign in to submit barrier reports, verify field obstacles, or access administrative governance.",
+            chips=["Role-Based Access", "Encrypted Credentials"],
+            breadcrumbs=["Overview", "Account", "Sign In / Register"],
         )
 
         center_col1, center_col2, center_col3 = st.columns([1, 2, 1])
@@ -227,4 +214,4 @@ else:
                                 st.success("Account created successfully! You are now logged in.")
                                 st.rerun()
                             except Exception as exc:
-                                st.error(f"Registration failed: {exc}")
+                                st.error(format_safe_error(exc, "Registration failed. Please verify the username is available and inputs meet requirements."))

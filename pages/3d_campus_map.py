@@ -59,6 +59,7 @@ from modules.ui_theme import (
     apply_custom_theme,
     get_app_services,
     get_current_user,
+    render_breadcrumbs,
     render_kpi_card,
 )
 
@@ -76,6 +77,7 @@ current_user_id = current_user.get("user_id") if current_user else "guest"
 user_role = current_user.get("role") if current_user else "Guest"
 
 # Hero Banner
+render_breadcrumbs([("Overview", None), ("Navigation", None), ("3D Campus Map", None)])
 st.markdown(
     """
     <div class="hero-banner">
@@ -231,9 +233,9 @@ is_jain_twin = "JAIN" in model_choice
 
 # Prepare active map, route finder, and accessibility engine from single source of truth
 if is_jain_twin:
-    active_cmap = load_expanded_campus_map()
+    active_cmap = services.get("expanded_campus_map") or load_expanded_campus_map()
     obs_manager.sync_obstacles_to_campus_map(active_cmap)
-    active_rf = RouteFinder(active_cmap)
+    active_rf = services.get("expanded_route_finder") or RouteFinder(active_cmap)
 
     raw_locs = active_cmap.get_all_locations()
 
@@ -279,7 +281,10 @@ else:
         if "[LOC_12]" in label:
             default_dest_idx = idx
 
-acc_engine = AccessibilityEngine(active_cmap)
+acc_engine = (
+    (services.get("expanded_accessibility_engine") if is_jain_twin else services.get("accessibility_engine"))
+    or AccessibilityEngine(active_cmap)
+)
 
 # Pre-widget Phase 18 Two-Way Synchronization (Explorer / Navigation / 2D Map <-> 3D Twin)
 if is_jain_twin:
@@ -344,109 +349,118 @@ with col_controls:
             "🔍 Search Destination (Lab, Room, Dept, Keyword):",
             placeholder="e.g. AI Lab, HPC, Library, Robotics, Seminar, Mechanical...",
             key="3d_dest_search_input",
-            help="Search 79 campus locations by room name, department, category, abbreviation, or keywords.",
+            help=f"Search {len(all_locs)} campus locations by room name, department, category, abbreviation, or keywords.",
         )
 
-    matched_dest_id = None
-    if dest_search_query.strip() and is_jain_twin:
-        search_matches = search_destinations(dest_search_query, active_cmap, limit=15)
-        if search_matches:
-            st.caption(f"✨ Found {len(search_matches)} match(es) for '{dest_search_query}'")
-            search_options = {
-                f"[{'Outdoor' if m.floor == -1 else f'Floor {m.floor}'}] {m.name} ({m.location_id}) — {m.category.title()}": m.location_id
-                for m in search_matches
-            }
-            matched_labels = list(search_options.keys())
-            selected_match_label = st.selectbox(
-                "Select Matched Facility:",
-                options=matched_labels,
-                index=0,
-                key="3d_matched_dest_select",
-            )
-            matched_dest_id = search_options[selected_match_label]
-        else:
-            st.caption("ℹ️ No exact keyword matches found. Browse via floor filter below.")
-            suggestions = get_search_suggestions(dest_search_query, active_cmap)
-            if suggestions:
-                st.caption("💡 Suggestions: " + ", ".join(suggestions[:5]))
+        matched_dest_id = None
+        if dest_search_query.strip() and is_jain_twin:
+            search_matches = search_destinations(dest_search_query, active_cmap, limit=15)
+            if search_matches:
+                st.caption(f"✨ Found {len(search_matches)} match(es) for '{dest_search_query}'")
+                search_options = {
+                    f"[{'Outdoor' if m.floor == -1 else f'Floor {m.floor}'}] {m.name} ({m.location_id}) — {m.category.title()}": m.location_id
+                    for m in search_matches
+                }
+                matched_labels = list(search_options.keys())
+                selected_match_label = st.selectbox(
+                    "Select Matched Facility:",
+                    options=matched_labels,
+                    index=0,
+                    key="3d_matched_dest_select",
+                )
+                matched_dest_id = search_options[selected_match_label]
+            else:
+                st.caption("ℹ️ No exact keyword matches found. Browse via floor filter below.")
+                suggestions = get_search_suggestions(dest_search_query, active_cmap)
+                if suggestions:
+                    st.caption("💡 Suggestions: " + ", ".join(suggestions[:5]))
 
-    if matched_dest_id:
-        dest_id = matched_dest_id
-    else:
-        if is_jain_twin:
-            filter_floor = st.selectbox(
-                "Filter Destination by Floor:",
-                options=["All Floors & Outdoor", "Outdoor Campus", "Ground Floor (Level 0)", "First Floor (Level 1)", "Second Floor (Level 2)", "Third Floor (Level 3)", "Fourth Floor (Level 4)"],
-                index=0,
-                key="3d_filter_floor",
-            )
-            filtered_labels = loc_labels
-            if filter_floor == "Outdoor Campus":
-                filtered_labels = [l for l in loc_labels if "[Outdoor]" in l]
-            elif filter_floor == "Ground Floor (Level 0)":
-                filtered_labels = [l for l in loc_labels if "[Floor 0]" in l]
-            elif filter_floor == "First Floor (Level 1)":
-                filtered_labels = [l for l in loc_labels if "[Floor 1]" in l]
-            elif filter_floor == "Second Floor (Level 2)":
-                filtered_labels = [l for l in loc_labels if "[Floor 2]" in l]
-            elif filter_floor == "Third Floor (Level 3)":
-                filtered_labels = [l for l in loc_labels if "[Floor 3]" in l]
-            elif filter_floor == "Fourth Floor (Level 4)":
-                filtered_labels = [l for l in loc_labels if "[Floor 4]" in l]
-            
-            if not filtered_labels:
+        dest_label = ""
+        if matched_dest_id:
+            dest_id = matched_dest_id
+            matched_loc = active_cmap.get_location(dest_id) or {}
+            dest_label = matched_loc.get("name", dest_id)
+        else:
+            if is_jain_twin:
+                filter_floor = st.selectbox(
+                    "Filter Destination by Floor:",
+                    options=["All Floors & Outdoor", "Outdoor Campus", "Ground Floor (Level 0)", "First Floor (Level 1)", "Second Floor (Level 2)", "Third Floor (Level 3)", "Fourth Floor (Level 4)"],
+                    index=0,
+                    key="3d_filter_floor",
+                )
                 filtered_labels = loc_labels
-        else:
-            filtered_labels = loc_labels
+                if filter_floor == "Outdoor Campus":
+                    filtered_labels = [l for l in loc_labels if "[Outdoor]" in l]
+                elif filter_floor == "Ground Floor (Level 0)":
+                    filtered_labels = [l for l in loc_labels if "[Floor 0]" in l]
+                elif filter_floor == "First Floor (Level 1)":
+                    filtered_labels = [l for l in loc_labels if "[Floor 1]" in l]
+                elif filter_floor == "Second Floor (Level 2)":
+                    filtered_labels = [l for l in loc_labels if "[Floor 2]" in l]
+                elif filter_floor == "Third Floor (Level 3)":
+                    filtered_labels = [l for l in loc_labels if "[Floor 3]" in l]
+                elif filter_floor == "Fourth Floor (Level 4)":
+                    filtered_labels = [l for l in loc_labels if "[Floor 4]" in l]
 
-        # Destination index within filtered list
-        dest_idx = 0
-        for idx, label in enumerate(filtered_labels):
-            if default_dest_idx < len(loc_labels) and label == loc_labels[default_dest_idx]:
-                dest_idx = idx
-                break
+                if not filtered_labels:
+                    filtered_labels = loc_labels
+            else:
+                filtered_labels = loc_labels
 
-        dest_label = st.selectbox(
-            "Destination Facility:",
-            options=filtered_labels,
-            index=dest_idx,
-            key="3d_route_dest",
-            help="Choose target campus destination.",
+            # Destination index within filtered list
+            dest_idx = 0
+            for idx, label in enumerate(filtered_labels):
+                if default_dest_idx < len(loc_labels) and label == loc_labels[default_dest_idx]:
+                    dest_idx = idx
+                    break
+
+            dest_label = st.selectbox(
+                "Destination Facility:",
+                options=filtered_labels,
+                index=dest_idx,
+                key="3d_route_dest",
+                help="Choose target campus destination.",
+            )
+            dest_id = loc_options[dest_label]
+
+        c_algo, c_wheelchair = st.columns(2)
+        with c_algo:
+            algo_choice = st.selectbox(
+                "Algorithm:",
+                options=["Dijkstra", "BFS"],
+                index=0,
+                key="3d_algo_choice",
+                help="Dijkstra optimizes distance; BFS finds fewest pathway hops.",
+            )
+        with c_wheelchair:
+            st.markdown("<div style='height: 22px;'></div>", unsafe_allow_html=True)
+            wheelchair_only = st.checkbox(
+                "♿ Wheelchair",
+                value=True,
+                key="3d_wheelchair_toggle",
+                help="Strictly avoids stairs and utilizes elevator vertical connections.",
+            )
+
+        calculate_btn = st.button(
+            "🚀 START CALCULATING",
+            type="primary",
+            width="stretch",
+            key="btn_start_calculating",
+            help="Calculate route using the campus navigation engine and enter First-Person 3D view automatically.",
         )
-        dest_id = loc_options[dest_label]
 
-    c_algo, c_wheelchair = st.columns(2)
-    with c_algo:
-        algo_choice = st.selectbox(
-            "Algorithm:",
-            options=["Dijkstra", "BFS"],
-            index=0,
-            key="3d_algo_choice",
-            help="Dijkstra optimizes distance; BFS finds fewest pathway hops.",
-        )
-    with c_wheelchair:
-        st.markdown("<div style='height: 22px;'></div>", unsafe_allow_html=True)
-        wheelchair_only = st.checkbox(
-            "♿ Wheelchair",
-            value=True,
-            key="3d_wheelchair_toggle",
-            help="Strictly avoids stairs and utilizes elevator vertical connections.",
-        )
-
-    calculate_btn = st.button(
-        "🚀 START CALCULATING",
-        type="primary",
-        width="stretch",
-        key="btn_start_calculating",
-        help="Calculate route using the campus navigation engine and enter First-Person 3D view automatically.",
-    )
+    # Initialize or retrieve persistent Navigation Session before Saved Places / Load Route triggers
+    if "nav_session" not in st.session_state or st.session_state["nav_session"] is None:
+        st.session_state["nav_session"] = NavigationSession()
+    nav_session: NavigationSession = st.session_state["nav_session"]
 
     # Phase 18: Bookmark Destination & Saved Places
     if current_user and db_manager and hasattr(db_manager, "save_place"):
         c_bk1, c_bk2 = st.columns(2)
         with c_bk1:
             if st.button("⭐ Bookmark Place", width="stretch", help="Bookmark destination to your saved places profile"):
-                db_manager.save_place(current_user, dest_id, dest_label)
+                safe_place_name = (active_cmap.get_location(dest_id) or {}).get("name") or dest_label or dest_id
+                db_manager.save_place(current_user, dest_id, safe_place_name)
                 st.success("Destination saved to your profile!")
         with c_bk2:
             if st.button("❤️ Save Route", width="stretch", help="Save this route to your favourite routes"):
@@ -463,7 +477,11 @@ with col_controls:
                     sp_col1, sp_col2 = st.columns(2)
                     with sp_col1:
                         if st.button("🎯 Destination", key=f"btn_set_dest_{p.get('saved_id')}", width="stretch"):
-                            st.session_state["3d_matched_dest_select"] = p_loc
+                            matched_saved_lbl = find_matching_dropdown_label(p_loc, loc_labels)
+                            if matched_saved_lbl:
+                                st.session_state["3d_filter_floor"] = "All Floors & Outdoor"
+                                st.session_state["3d_dest_search_input"] = ""
+                                st.session_state["3d_route_dest"] = matched_saved_lbl
                             st.rerun()
                     with sp_col2:
                         if st.button("🗑️ Remove", key=f"btn_del_saved_{p.get('saved_id')}", width="stretch"):
@@ -492,11 +510,6 @@ with col_controls:
                         if st.button("🗑️ Remove", key=f"btn_del_route_{r.get('route_id')}", width="stretch"):
                             db_manager.remove_favourite_route(current_user, r.get("route_id"))
                             st.rerun()
-
-    # Initialize or retrieve persistent Navigation Session in session_state
-    if "nav_session" not in st.session_state or st.session_state["nav_session"] is None:
-        st.session_state["nav_session"] = NavigationSession()
-    nav_session: NavigationSession = st.session_state["nav_session"]
 
     # Check if route calculation or preview update is needed
     session_needs_update = (
@@ -1145,7 +1158,10 @@ if is_jain_twin and db_manager:
     st.markdown("---")
     with st.expander("🛡️ Administrative Campus Data Quality & Verification Governance", expanded=False):
         st.markdown("##### 📊 Campus Graph Verification Distribution")
-        st.caption("Authoritative classification of 79 locations and 106 pathways across the JAIN Global Campus & FET complex.")
+        st.caption(
+            f"Authoritative classification of {len(active_cmap.get_all_locations())} locations "
+            f"and {len(active_cmap.graph.edges())} pathways across the JAIN Global Campus & FET complex."
+        )
 
         # Compute live distribution from active_cmap
         loc_counts = {"VERIFIED": 0, "IMAGE_DERIVED": 0, "APPROXIMATE": 0, "UNVERIFIED": 0}

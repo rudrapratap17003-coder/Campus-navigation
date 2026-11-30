@@ -32,7 +32,10 @@ from modules.ui_theme import (
     apply_custom_theme,
     apply_plotly_dark_theme,
     get_app_services,
+    render_empty_state,
     render_kpi_card,
+    render_page_header,
+    render_section_header,
 )
 
 apply_custom_theme()
@@ -43,26 +46,64 @@ obs_manager = services["obstacle_manager"]
 db_manager = services.get("db_manager")
 
 # --- HERO WELCOME BANNER ---
-st.markdown(
-    """
-    <div class="hero-banner">
-        <div class="hero-title">🧭 Accessible Campus Navigator</div>
-        <div class="hero-subtitle" style="font-size: 1.05rem; font-weight: 500; color: #A7F3D0; margin-bottom: 6px;">
-            An intelligent campus wayfinding system designed to make university spaces easier to explore and more accessible for everyone.
-        </div>
-        <div class="hero-description" style="color: #9CAFA5; font-size: 0.9rem; margin-bottom: 12px;">
-            Find destinations, explore campus buildings, discover accessible routes, and report obstacles through a unified digital navigation platform.
-        </div>
-        <div class="hero-chips">
-            <span class="hero-chip">🏛️ JAIN Global Campus</span>
-            <span class="hero-chip">🏢 5-Floor FET Digital Twin</span>
-            <span class="hero-chip">♿ Heuristic Step-Free Routing</span>
-            <span class="hero-chip">⚠️ Dynamic Obstacle Management</span>
-        </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
+render_page_header(
+    "🧭 Accessible Campus Navigator",
+    "An intelligent campus wayfinding platform to explore JAIN Global Campus, plan barrier-free indoor/outdoor routes, walk in 3D First-Person View, and manage accessibility barriers.",
+    chips=[
+        "🏛️ JAIN Global Campus",
+        "🏢 5-Floor FET Digital Twin",
+        "♿ Heuristic Step-Free Routing",
+        "⚠️ Dynamic Obstacle Management",
+    ],
+    breadcrumbs=["Overview", "Campus Dashboard"],
 )
+
+# --- QUICK ACTIONS & POPULAR DESTINATIONS ---
+with st.container(border=True):
+    render_section_header(
+        "⚡ Quick Wayfinding Actions & Popular Destinations",
+        "Jump directly into navigation workflows or prefill a step-free route from the Main Entrance Gate.",
+    )
+    qa1, qa2, qa3, qa4, qa5, qa6 = st.columns(6)
+    with qa1:
+        if st.button("📡 Live Nav", key="dash_qa_live", type="primary", width="stretch", help="GPS, QR & turn-by-turn live guidance"):
+            st.switch_page("pages/live_navigation.py")
+    with qa2:
+        if st.button("🧭 Plan Route", key="dash_qa_route", type="secondary", width="stretch", help="Calculate shortest or wheelchair-accessible path"):
+            st.switch_page("pages/navigation.py")
+    with qa3:
+        if st.button("🗺️ 2D Map", key="dash_qa_2d", type="secondary", width="stretch", help="Interactive 2D floor & campus map"):
+            st.switch_page("pages/campus_map.py")
+    with qa4:
+        if st.button("🏢 3D Twin", key="dash_qa_3d", type="secondary", width="stretch", help="Explore 3D campus digital twin & FPP walk"):
+            st.switch_page("pages/3d_campus_map.py")
+    with qa5:
+        if st.button("🏛️ Buildings", key="dash_qa_dir", type="secondary", width="stretch", help="Search 88 rooms & 11 campus buildings"):
+            st.switch_page("pages/building_explorer.py")
+    with qa6:
+        if st.button("⚠️ Report", key="dash_qa_obs", type="secondary", width="stretch", help="View or submit accessibility hazards"):
+            st.switch_page("pages/obstacle_reports.py")
+
+    popular_routes = [
+        ("🎓 FET Foyer", "FET_G_ENTRANCE_FOYER"),
+        ("🍽️ Dining Complex", "OUT_DINING_COMPLEX"),
+        ("🏠 Hostels", "OUT_HOSTEL_BLOCKS"),
+        ("🏟️ Colosseum", "OUT_COLOSSEUM"),
+    ]
+    st.markdown("<div style='font-size: 0.78rem; color: #9CAFA5; margin: 8px 0 4px 0;'><b>Popular Step-Free Routes from Main Gate:</b></div>", unsafe_allow_html=True)
+    pd_cols = st.columns(len(popular_routes))
+    for idx_pop, (pop_label, pop_id) in enumerate(popular_routes):
+        with pd_cols[idx_pop]:
+            if st.button(pop_label, key=f"dash_pop_{pop_id}", type="secondary", width="stretch"):
+                st.session_state["selected_campus_target"] = pop_id
+                st.session_state["nav_prefill_dest"] = pop_id
+                st.session_state["shared_route_spec"] = {
+                    "start_id": "OUT_GATE_MAIN",
+                    "dest_id": pop_id,
+                    "algorithm": "dijkstra",
+                    "wheelchair": True,
+                }
+                st.switch_page("pages/navigation.py")
 
 # Campus Dataset Selection
 with st.container(border=True):
@@ -78,9 +119,9 @@ with st.container(border=True):
     )
 
 is_jain = "JAIN" in campus_choice
-active_cmap = load_expanded_campus_map() if is_jain else benchmark_cmap
+active_cmap = (services.get("expanded_campus_map") or load_expanded_campus_map()) if is_jain else benchmark_cmap
 obs_manager.sync_obstacles_to_campus_map(active_cmap)
-expansion_stats = compute_campus_expansion_stats(active_cmap) if is_jain else None
+expansion_stats = (services.get("expanded_stats") or compute_campus_expansion_stats(active_cmap)) if is_jain else None
 
 # Calculate live analytics from genuine database records and spatial graph
 acc_analytics = compute_accessibility_analytics(active_cmap, obs_manager)
@@ -89,7 +130,7 @@ nav_analytics = compute_navigation_analytics(db_manager)
 admin_insights = compute_administrative_insights(active_cmap, db_manager, obs_manager)
 
 # --- TOP ROW: CAMPUS INFRASTRUCTURE & ACCESSIBILITY COVERAGE KPIS ---
-st.markdown("### 🏛️ Infrastructure & Accessibility Coverage")
+render_section_header("🏛️ Infrastructure & Accessibility Coverage")
 kpi_c1, kpi_c2, kpi_c3, kpi_c4 = st.columns(4)
 
 with kpi_c1:
@@ -440,24 +481,17 @@ with c_ch5:
         )
 
 # --- CHARTS ROW 2: NAVIGATION TELEMETRY & WAYFINDING KPIS ---
-st.markdown("### 🚶 Wayfinding Telemetry & Destination Insights")
+render_section_header("🚶 Wayfinding Telemetry & Destination Insights")
 c_nav1, c_nav2 = st.columns(2)
 
 with c_nav1:
     st.markdown("##### 🎯 Frequently Selected Destinations")
     top_dests = nav_analytics["top_destinations"]
     if not top_dests:
-        st.markdown(
-            """
-            <div class="ui-card" style="text-align: center; padding: 36px 18px;">
-                <div style="font-size: 2rem; margin-bottom: 6px;">🧭</div>
-                <div style="font-weight: 700; color: #F8FAFC;">No Historical Navigation Journeys Yet</div>
-                <div style="color: #9CAFA5; font-size: 12px; margin-top: 6px;">
-                    Journeys calculated and completed on the 3D map will record destination telemetry here.
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        render_empty_state(
+            "No Historical Navigation Journeys Yet",
+            "Journeys calculated and completed on the 3D map or Live Navigation will record destination telemetry here.",
+            icon="🧭",
         )
     else:
         df_dests = pd.DataFrame([
@@ -482,44 +516,44 @@ with c_nav2:
     t1, t2 = st.columns(2)
     with t1:
         st.markdown(
-            f"""
-            <div style="background: rgba(13, 31, 24, 0.85); border: 1px solid rgba(53, 217, 154, 0.2); border-radius: 8px; padding: 14px; margin-bottom: 12px;">
-                <div style="font-size: 11px; color: #9CAFA5; font-weight: 700; text-transform: uppercase;">Total Journeys Logged</div>
-                <div style="font-size: 26px; font-weight: 800; color: #F8FAFC; margin-top: 4px;">{nav_analytics['total_journeys']}</div>
-                <div style="font-size: 11px; color: #35D99A; margin-top: 2px;">{nav_analytics['completion_rate_percentage']}% Completion Rate</div>
-            </div>
-            """,
+            render_kpi_card(
+                title="Total Journeys Logged",
+                value=nav_analytics["total_journeys"],
+                desc=f"{nav_analytics['completion_rate_percentage']}% Completion Rate",
+                border_accent=PRIMARY_GREEN,
+                value_color=WHITE,
+            ),
             unsafe_allow_html=True,
         )
         st.markdown(
-            f"""
-            <div style="background: rgba(13, 31, 24, 0.85); border: 1px solid rgba(53, 217, 154, 0.2); border-radius: 8px; padding: 14px;">
-                <div style="font-size: 11px; color: #9CAFA5; font-weight: 700; text-transform: uppercase;">Average Trip Distance</div>
-                <div style="font-size: 26px; font-weight: 800; color: #35D99A; margin-top: 4px;">{nav_analytics['average_route_distance_m']} m</div>
-                <div style="font-size: 11px; color: #9CAFA5; margin-top: 2px;">~{nav_analytics['average_duration_minutes']} min estimated</div>
-            </div>
-            """,
+            render_kpi_card(
+                title="Average Trip Distance",
+                value=f"{nav_analytics['average_route_distance_m']} m",
+                desc=f"~{nav_analytics['average_duration_minutes']} min estimated",
+                border_accent=ACCENT_GREEN,
+                value_color=ACCENT_GREEN,
+            ),
             unsafe_allow_html=True,
         )
     with t2:
         st.markdown(
-            f"""
-            <div style="background: rgba(13, 31, 24, 0.85); border: 1px solid rgba(53, 217, 154, 0.2); border-radius: 8px; padding: 14px; margin-bottom: 12px;">
-                <div style="font-size: 11px; color: #9CAFA5; font-weight: 700; text-transform: uppercase;">Floor Transitions</div>
-                <div style="font-size: 26px; font-weight: 800; color: #38BDF8; margin-top: 4px;">{nav_analytics['total_floor_transitions']}</div>
-                <div style="font-size: 11px; color: #9CAFA5; margin-top: 2px;">Elevator & Stair shaft hops</div>
-            </div>
-            """,
+            render_kpi_card(
+                title="Floor Transitions",
+                value=nav_analytics["total_floor_transitions"],
+                desc="Elevator & Stair shaft hops",
+                border_accent=INFO,
+                value_color=INFO,
+            ),
             unsafe_allow_html=True,
         )
         st.markdown(
-            f"""
-            <div style="background: rgba(13, 31, 24, 0.85); border: 1px solid rgba(245, 185, 66, 0.2); border-radius: 8px; padding: 14px;">
-                <div style="font-size: 11px; color: #9CAFA5; font-weight: 700; text-transform: uppercase;">Detours / Reroutes</div>
-                <div style="font-size: 26px; font-weight: 800; color: #F5B942; margin-top: 4px;">{nav_analytics['rerouted_journeys']}</div>
-                <div style="font-size: 11px; color: #9CAFA5; margin-top: 2px;">Automatic barrier bypasses</div>
-            </div>
-            """,
+            render_kpi_card(
+                title="Detours / Reroutes",
+                value=nav_analytics["rerouted_journeys"],
+                desc="Automatic barrier bypasses",
+                border_accent=WARNING,
+                value_color=WARNING,
+            ),
             unsafe_allow_html=True,
         )
 

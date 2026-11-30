@@ -52,7 +52,17 @@ from modules.route_recalculation import (
     RouteRecalculationEngine,
     find_mode_aware_route,
 )
-from modules.ui_theme import apply_custom_theme, get_app_services, render_kpi_card
+from modules.ui_theme import (
+    ACCENT_GREEN,
+    INFO,
+    PRIMARY_GREEN,
+    WARNING,
+    apply_custom_theme,
+    get_app_services,
+    render_breadcrumbs,
+    render_kpi_card,
+    render_section_header,
+)
 
 apply_custom_theme()
 
@@ -375,9 +385,9 @@ def _status_badge_style(fix: Optional[PositionFix]) -> Tuple[str, str, str]:
 # ---------------------------------------------------------------------------
 services = get_app_services()
 obs_manager = services["obstacle_manager"]
-cmap = load_expanded_campus_map()
+cmap = services.get("expanded_campus_map") or load_expanded_campus_map()
 obs_manager.sync_obstacles_to_campus_map(cmap)
-rf = RouteFinder(cmap)
+rf = services.get("expanded_route_finder") or RouteFinder(cmap)
 checkpoints = load_campus_checkpoints()
 
 all_locs = sorted(cmap.get_all_locations(), key=lambda x: (int(x.get("floor", 99)), str(x.get("name", ""))))
@@ -414,6 +424,7 @@ georef_txt = (
     else ("Calibration: Georeferenced" if georef.is_calibrated else "Calibration: UNCALIBRATED (Surveyed GCPs Needed for Real GPS Snap)")
 )
 
+render_breadcrumbs([("Overview", None), ("Navigation", None), ("Live Navigation", None)])
 st.markdown(
     f"""
     <div class="hero-banner">
@@ -570,7 +581,7 @@ with col_dest:
         sc1, sc2, sc3 = st.columns([1.4, 0.9, 0.7])
         with sc1:
             dest_query = st.text_input(
-                "Search destination (room, lab, building, gate, dining, ramp):",
+                "Search Destination:",
                 placeholder="e.g., Cyber Lab, Canteen, Elevator, Library, Main Gate...",
                 key="p19_dest_search_input",
             )
@@ -651,7 +662,7 @@ active_fix = st.session_state["phase19_tracker"].active_fix
 # ---------------------------------------------------------------------------
 # NAVIGATION ACTION BAR
 # ---------------------------------------------------------------------------
-st.markdown("### 🧭 Live Turn-by-Turn Control Bar")
+render_section_header("🧭 Live Turn-by-Turn Control Bar")
 ab1, ab2, ab3, ab4, ab5, ab6 = st.columns(6)
 with ab1:
     if st.session_state["phase19_nav_state"] in ("IDLE", "ARRIVED"):
@@ -781,15 +792,48 @@ else:
 
     k1, k2, k3, k4 = st.columns(4)
     with k1:
-        render_kpi_card("Remaining Distance", f"{remaining_m:.1f} m", f"Total: {total_dist_m:.1f} m", "📏")
+        st.markdown(
+            render_kpi_card(
+                "📏 Remaining Distance",
+                f"{remaining_m:.1f} m",
+                f"Total: {total_dist_m:.1f} m",
+                border_accent=PRIMARY_GREEN,
+            ),
+            unsafe_allow_html=True,
+        )
     with k2:
-        render_kpi_card("Estimated Time", eta_disp, f"State: {st.session_state['phase19_nav_state']}", "⏱️")
+        st.markdown(
+            render_kpi_card(
+                "⏱️ Estimated Time",
+                eta_disp,
+                f"State: {st.session_state['phase19_nav_state']}",
+                border_accent=INFO,
+            ),
+            unsafe_allow_html=True,
+        )
     with k3:
-        render_kpi_card("Route Progress", f"{pct_done:.0f}%", f"{completed_m:.1f} m completed", "📈")
+        st.markdown(
+            render_kpi_card(
+                "📈 Route Progress",
+                f"{pct_done:.0f}%",
+                f"{completed_m:.1f} m completed",
+                border_accent=ACCENT_GREEN,
+                value_color=ACCENT_GREEN,
+            ),
+            unsafe_allow_html=True,
+        )
     with k4:
         next_wp_id = path[min(step_idx + 1, len(path) - 1)]
         next_wp_name = id_to_loc.get(next_wp_id, {}).get("name", next_wp_id)
-        render_kpi_card("Next Waypoint", next_wp_name[:22], f"{steps_remaining} step(s) left", "🚩")
+        st.markdown(
+            render_kpi_card(
+                "🚩 Next Waypoint",
+                next_wp_name[:22],
+                f"{steps_remaining} step(s) left",
+                border_accent=WARNING,
+            ),
+            unsafe_allow_html=True,
+        )
 
     st.markdown(
         f"""
