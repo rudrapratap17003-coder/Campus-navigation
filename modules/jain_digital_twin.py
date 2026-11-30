@@ -1430,10 +1430,10 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 
       // 2. Material Palette (Restrained Architectural PBR Quality)
       const concreteMat = new THREE.MeshStandardMaterial({{ color: 0x243D31, roughness: 0.78, metalness: 0.08 }});
-      const slabMat = new THREE.MeshStandardMaterial({{ color: 0x123125, roughness: 0.55, metalness: 0.22 }});
+      const slabMat = new THREE.MeshStandardMaterial({{ color: 0x16382A, roughness: 0.52, metalness: 0.22 }});
       const upperSlabMat = slabMat.clone();
       let fetRoofTrim = null;
-      const corridorRingMat = new THREE.MeshStandardMaterial({{ color: 0x1D543D, roughness: 0.65, metalness: 0.15 }});
+      const corridorRingMat = new THREE.MeshStandardMaterial({{ color: 0x35644E, roughness: 0.56, metalness: 0.14 }});
       const wallPartitionMat = new THREE.MeshStandardMaterial({{ color: 0x356852, roughness: 0.5, metalness: 0.2, transparent: true, opacity: 0.88 }});
       const glassCurtainMat = new THREE.MeshStandardMaterial({{ color: 0x38BDF8, roughness: 0.12, metalness: 0.78, transparent: true, opacity: 0.20, depthWrite: false }});
       const mullionMat = new THREE.MeshStandardMaterial({{ color: 0x1E293B, roughness: 0.35, metalness: 0.85 }});
@@ -2002,10 +2002,12 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         floorTag.position.set(37.5, floorElevations[fl] + 2.8, 30.5);
         fetFloorGroups[fl].add(floorTag);
 
-        // Elevator Lobby Portal Arch Trim on this floor
-        const portalFrame = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.6, 0.45), mullionMat);
-        portalFrame.position.set(-6.0, floorElevations[fl] + 1.8, 15.5);
-        fetFloorGroups[fl].add(portalFrame);
+        // Elevator Lobby Portal Arch Side Piers on South Corridor Edge (leaving opening clear at -6, +19.8)
+        [-8.4, -3.6].forEach(px => {{
+          const pier = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.6, 0.55), mullionMat);
+          pier.position.set(px, floorElevations[fl] + 1.8, 19.75);
+          fetFloorGroups[fl].add(pier);
+        }});
 
         // Exterior Curtain Walls & Mullions (8 perimeter segments)
         const wallH = 5.2;
@@ -2035,10 +2037,12 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           spandrel.rotation.y = ang;
           fetFloorGroups[fl].add(spandrel);
 
-          // Structural Corner Mullion Column
-          const col = new THREE.Mesh(new THREE.BoxGeometry(0.75, wallH, 0.75), mullionMat);
-          col.position.set(x1, floorElevations[fl] + wallH / 2, z1);
-          fetFloorGroups[fl].add(col);
+          // Structural Corner Mullion Column (leave Ground Floor South Portico center bay clear at s === 2)
+          if (!(fl === 0 && s === 2)) {{
+            const col = new THREE.Mesh(new THREE.BoxGeometry(0.75, wallH, 0.75), mullionMat);
+            col.position.set(x1, floorElevations[fl] + wallH / 2, z1);
+            fetFloorGroups[fl].add(col);
+          }}
         }}
 
         // Stepped Architectural Stair Flights Inside This Floor Segment (aligned slab-to-slab + metallic handrails)
@@ -2129,10 +2133,10 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         }}
       }}
 
-      // 6. Vertical Circulation (Dynamic Height Elevator Core & 4 Cardinal Stairwell Frames)
+      // 6. Vertical Circulation (Dynamic Height Elevator Core, Illuminated Open-Front 3D Cab & 4 Cardinal Stairwell Frames)
       let elevatorHeight = 26.0;
       const elevShaft = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.0, 4.8), new THREE.MeshStandardMaterial({{
-        color: 0x60A5FA, transparent: true, opacity: 0.28, roughness: 0.12, metalness: 0.8, depthWrite: false
+        color: 0x60A5FA, transparent: true, opacity: 0.14, roughness: 0.12, metalness: 0.8, depthWrite: false
       }}));
       elevShaft.scale.y = elevatorHeight;
       elevShaft.position.set(-6.0, elevatorHeight / 2, 18.0);
@@ -2149,10 +2153,129 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         }});
       }});
 
-      const cabGeo = new THREE.BoxGeometry(3.5, 3.0, 3.5);
-      const cabMat = new THREE.MeshStandardMaterial({{ color: 0x3B82F6, emissive: 0x1D4ED8, emissiveIntensity: 0.65 }});
-      const elevatorCab = new THREE.Mesh(cabGeo, cabMat);
+      const elevatorCab = new THREE.Group();
       elevatorCab.position.set(-6.0, 2.0, 18.0);
+      const cabSteelMat = new THREE.MeshStandardMaterial({{ color: 0x94A3B8, roughness: 0.28, metalness: 0.72 }});
+      const cabWallInnerMat = new THREE.MeshStandardMaterial({{ color: 0xCBD5E1, roughness: 0.36, metalness: 0.42 }});
+      const cabWainscotMat = new THREE.MeshStandardMaterial({{ color: 0x7C4A2D, roughness: 0.5, metalness: 0.1 }});
+      const cabFloorMat = new THREE.MeshStandardMaterial({{ color: 0xE2E8F0, roughness: 0.4, metalness: 0.1 }});
+      const cabDoorMat = new THREE.MeshStandardMaterial({{ color: 0xCBD5E1, roughness: 0.22, metalness: 0.85 }});
+
+      const cabFloor = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 3.4), cabFloorMat);
+      cabFloor.position.set(0, -1.43, 0);
+      const cabCeiling = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 3.4), cabWallInnerMat);
+      cabCeiling.position.set(0, 1.43, 0);
+      const cabLedPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.2, 2.2),
+        new THREE.MeshBasicMaterial({{ color: 0xF8FAFC }})
+      );
+      cabLedPanel.rotation.x = Math.PI / 2;
+      cabLedPanel.position.set(0, 1.35, 0);
+
+      const cabWallN = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.8, 0.14), cabWallInnerMat);
+      cabWallN.position.set(0, 0, -1.66);
+      const cabWallW = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.8, 3.4), cabWallInnerMat);
+      cabWallW.position.set(-1.66, 0, 0);
+      const cabWallE = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.8, 3.4), cabWallInnerMat);
+      cabWallE.position.set(1.66, 0, 0);
+
+      const cabWainscotN = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 0.05), cabWainscotMat);
+      cabWainscotN.position.set(0, -0.92, -1.57);
+      const cabWainscotW = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 3.1), cabWainscotMat);
+      cabWainscotW.position.set(-1.57, -0.92, 0);
+      const cabWainscotE = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.9, 3.1), cabWainscotMat);
+      cabWainscotE.position.set(1.57, -0.92, 0);
+      const cabRailN = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.06, 0.08), cabSteelMat);
+      cabRailN.position.set(0, -0.42, -1.50);
+
+      // Animated Bi-Parting Sliding Cabin Doors on South Corridor Face (z = +1.66 -> world z = 19.66)
+      const cabDoorL = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.55, 0.07), cabDoorMat);
+      cabDoorL.position.set(-0.48, -0.1, 1.66);
+      const cabDoorR = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.55, 0.07), cabDoorMat);
+      cabDoorR.position.set(0.48, -0.1, 1.66);
+      const cabPierL = new THREE.Mesh(new THREE.BoxGeometry(0.76, 2.8, 0.14), cabWallInnerMat);
+      cabPierL.position.set(-1.32, 0, 1.66);
+      const cabPierR = new THREE.Mesh(new THREE.BoxGeometry(0.76, 2.8, 0.14), cabWallInnerMat);
+      cabPierR.position.set(1.32, 0, 1.66);
+
+      // Live Interior Digital Floor Display (on North wall facing South entrance) & East Side Control Panel
+      const elevDispCanvas = document.createElement('canvas');
+      elevDispCanvas.width = 256;
+      elevDispCanvas.height = 96;
+      const elevDispCtx = elevDispCanvas.getContext('2d');
+      const elevDispTex = new THREE.CanvasTexture(elevDispCanvas);
+      const elevDispBoard = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.25, 0.46),
+        new THREE.MeshBasicMaterial({{ map: elevDispTex }})
+      );
+      elevDispBoard.position.set(0.0, 0.98, -1.55);
+
+      const elevPanelBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 1.05, 0.36),
+        new THREE.MeshStandardMaterial({{ color: 0x0F172A, metalness: 0.7, roughness: 0.3 }})
+      );
+      elevPanelBoard.position.set(1.56, -0.1, 0.45);
+      for (let b = 0; b < 5; b++) {{
+        const btnGlow = new THREE.Mesh(
+          new THREE.BoxGeometry(0.03, 0.08, 0.12),
+          new THREE.MeshBasicMaterial({{ color: 0x38BDF8 }})
+        );
+        btnGlow.position.set(1.53, -0.35 + b * 0.16, 0.45);
+        elevatorCab.add(btnGlow);
+      }}
+
+      let lastElevDispText = '';
+      function updateElevCabDisplay(floorIdx, statusText = 'READY') {{
+        const flStr = floorIdx === 0 ? 'G' : (floorIdx + 'F');
+        const key = flStr + '|' + statusText;
+        if (key === lastElevDispText || !elevDispCtx) return;
+        lastElevDispText = key;
+        elevDispCtx.fillStyle = '#07130F';
+        elevDispCtx.fillRect(0, 0, 256, 96);
+        elevDispCtx.strokeStyle = '#38BDF8';
+        elevDispCtx.lineWidth = 4;
+        elevDispCtx.strokeRect(3, 3, 250, 90);
+        elevDispCtx.fillStyle = '#35D99A';
+        elevDispCtx.font = 'bold 34px monospace';
+        elevDispCtx.textAlign = 'center';
+        elevDispCtx.fillText(flStr, 128, 42);
+        elevDispCtx.fillStyle = '#93C5FD';
+        elevDispCtx.font = 'bold 18px sans-serif';
+        elevDispCtx.fillText(String(statusText).slice(0, 18), 128, 76);
+        elevDispTex.needsUpdate = true;
+      }}
+      updateElevCabDisplay(0, 'GROUND FLOOR');
+
+      let cabDoorOpenProg = 0.0;
+      let targetCabDoorOpen = 0.0;
+      let activeElevLandingFloor = 0;
+      function updateElevatorDoorsAnimation(delta) {{
+        cabDoorOpenProg += (targetCabDoorOpen - cabDoorOpenProg) * Math.min(1.0, delta * 7.5);
+        const shift = cabDoorOpenProg * 0.88;
+        cabDoorL.position.x = -0.48 - shift;
+        cabDoorR.position.x = 0.48 + shift;
+        if (typeof elevatorLandingDoors !== 'undefined') {{
+          Object.keys(elevatorLandingDoors).forEach(k => {{
+            const ld = elevatorLandingDoors[k];
+            if (!ld) return;
+            const flNum = Number(k);
+            const tgt = (flNum === activeElevLandingFloor) ? targetCabDoorOpen : 0.0;
+            ld.openProg += (tgt - ld.openProg) * Math.min(1.0, delta * 7.5);
+            const lShift = ld.openProg * 0.88;
+            ld.left.position.x = -0.48 - lShift;
+            ld.right.position.x = 0.48 + lShift;
+          }});
+        }}
+      }}
+
+      const elevCabLight = new THREE.PointLight(0xFFFBEB, 2.6, 14);
+      elevCabLight.position.set(0, 1.05, 0);
+
+      elevatorCab.add(
+        cabFloor, cabCeiling, cabLedPanel, cabWallN, cabWallW, cabWallE,
+        cabWainscotN, cabWainscotW, cabWainscotE, cabRailN, cabDoorL, cabDoorR,
+        cabPierL, cabPierR, elevDispBoard, elevPanelBoard, elevCabLight
+      );
       verticalConnectorsGroup.add(elevatorCab);
 
       const stairwellPositions = [
@@ -2648,33 +2771,110 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         while (grp.children.length > 0) {{
           const child = grp.children[0];
           grp.remove(child);
+          if (child.userData && child.userData.disposeGeo && child.geometry && child.geometry.dispose) {{
+            child.geometry.dispose();
+          }}
+          if (child.userData && child.userData.disposeMat && child.material && child.material.dispose) {{
+            child.material.dispose();
+          }}
+        }}
+      }}
+
+      let routeOverviewTube = null;
+      let routeFppLineMesh = null;
+
+      function syncRouteAppearanceForMode() {{
+        const isImm = document.body.classList.contains('fpp-ui-immersive');
+        if (routeOverviewTube) routeOverviewTube.visible = !isImm;
+        if (routeFppLineMesh) routeFppLineMesh.visible = isImm;
+        if (typeof stairShaftMeshes !== 'undefined') {{
+          stairShaftMeshes.forEach(m => {{
+            if (m && m.material) m.material.opacity = isImm ? 0.05 : 0.18;
+          }});
+        }}
+        if (typeof routeStaticGroup !== 'undefined' && routeStaticGroup) {{
+          routeStaticGroup.children.forEach(ch => {{
+            if (ch && ch.userData && ch.userData.overviewOnly) ch.visible = !isImm;
+          }});
+        }}
+        if (typeof elevShaft !== 'undefined' && elevShaft && elevShaft.material) {{
+          elevShaft.material.opacity = isImm ? 0.04 : 0.14;
+          elevShaft.visible = !isImm;
         }}
       }}
 
       function rebuildRouteGeometry() {{
         clearGroupChildren(routeStaticGroup);
+        routeOverviewTube = null;
+        routeFppLineMesh = null;
         if (!navWaypoints || navWaypoints.length < 2) return;
 
-        const curvePoints = navWaypoints.map(wp => getWaypointDynamicPos(wp));
-        routeCurve = new THREE.CatmullRomCurve3(curvePoints, false, 'catmullrom', 0.16);
-
-        // 1. Continuous Pathway Trajectory Tube (Restrained High-Contrast Amber Gold)
-        const tubeGeo = new THREE.TubeGeometry(routeCurve, Math.max(80, navWaypoints.length * 22), 0.44, 12, false);
-        const tubeMat = new THREE.MeshStandardMaterial({{
-          color: 0xF59E0B,
-          emissive: 0xB45309,
-          emissiveIntensity: 0.65,
-          roughness: 0.28,
-          metalness: 0.55
+        // Ground points flush along walkway/corridor floor surface instead of hovering
+        const curvePoints = navWaypoints.map(wp => {{
+          const gp = getWaypointDynamicPos(wp);
+          gp.y = wp.floor < 0 ? 0.06 : Math.max(0.06, gp.y - 0.16);
+          return gp;
         }});
-        const routeTube = new THREE.Mesh(tubeGeo, tubeMat);
-        routeTube.renderOrder = 10;
-        routeStaticGroup.add(routeTube);
+        routeCurve = new THREE.CatmullRomCurve3(curvePoints, false, 'catmullrom', 0.14);
 
-        // 2. Directional Arrow Chevrons, Junction Waypoints & Floor Transition Indicators
-        const arrowGeo = new THREE.ConeGeometry(0.62, 1.45, 12);
-        arrowGeo.rotateX(Math.PI / 2);
-        const arrowMat = new THREE.MeshStandardMaterial({{ color: 0xFDE047, emissive: 0xCA8A04, emissiveIntensity: 0.45 }});
+        // 1A. Clean Slim Overview Trajectory Ribbon (radius 0.18 -> clear from bird's-eye view)
+        const ovGeo = new THREE.TubeGeometry(routeCurve, Math.max(80, navWaypoints.length * 22), 0.18, 10, false);
+        const ovMat = new THREE.MeshStandardMaterial({{
+          color: 0x10B981,
+          emissive: 0x059669,
+          emissiveIntensity: 0.42,
+          roughness: 0.35,
+          metalness: 0.25,
+          transparent: true,
+          opacity: 0.90
+        }});
+        routeOverviewTube = new THREE.Mesh(ovGeo, ovMat);
+        routeOverviewTube.renderOrder = 10;
+        routeOverviewTube.userData.disposeGeo = true;
+        routeOverviewTube.userData.disposeMat = true;
+        routeStaticGroup.add(routeOverviewTube);
+
+        // 1B. Sleek Grounded First-Person Guide Line (radius 0.055 -> unobtrusive floor guide)
+        const fppGeo = new THREE.TubeGeometry(routeCurve, Math.max(96, navWaypoints.length * 24), 0.055, 8, false);
+        const fppMat = new THREE.MeshStandardMaterial({{
+          color: 0x35D99A,
+          emissive: 0x059669,
+          emissiveIntensity: 0.24,
+          roughness: 0.45,
+          metalness: 0.15,
+          transparent: true,
+          opacity: 0.78
+        }});
+        routeFppLineMesh = new THREE.Mesh(fppGeo, fppMat);
+        routeFppLineMesh.renderOrder = 10;
+        routeFppLineMesh.userData.disposeGeo = true;
+        routeFppLineMesh.userData.disposeMat = true;
+        routeStaticGroup.add(routeFppLineMesh);
+
+        // 2. Subtle Flush Floor Chevrons & Turn/Junction Ring Indicators
+        const arrowShape = new THREE.Shape();
+        arrowShape.moveTo(0, 0.36);
+        arrowShape.lineTo(0.28, -0.20);
+        arrowShape.lineTo(0.11, -0.20);
+        arrowShape.lineTo(0, 0.04);
+        arrowShape.lineTo(-0.11, -0.20);
+        arrowShape.lineTo(-0.28, -0.20);
+        arrowShape.closePath();
+        const chevFlatGeo = new THREE.ShapeGeometry(arrowShape);
+        chevFlatGeo.rotateX(-Math.PI / 2);
+
+        const arrowMat = new THREE.MeshBasicMaterial({{
+          color: 0xF5B942,
+          transparent: true,
+          opacity: 0.85,
+          side: THREE.DoubleSide
+        }});
+        const rampChevMat = new THREE.MeshBasicMaterial({{
+          color: 0x35D99A,
+          transparent: true,
+          opacity: 0.90,
+          side: THREE.DoubleSide
+        }});
 
         for (let i = 0; i < curvePoints.length - 1; i++) {{
           const pA = curvePoints[i];
@@ -2685,83 +2885,93 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           const isOutdoorToIndoor = (navWaypoints[i].floor === -1 && navWaypoints[i + 1].floor >= 0) ||
             (navWaypoints[i].floor >= 0 && navWaypoints[i + 1].floor === -1);
 
-          // Intermediate waypoint bead
+          // Flush Ground Turn/Junction Ring (replaces chunky corridor-blocking floating sphere)
           if (i > 0) {{
             const isIndoor = navWaypoints[i].floor >= 0;
-            const wpBead = new THREE.Mesh(
-              new THREE.SphereGeometry(0.55, 12, 12),
-              new THREE.MeshStandardMaterial({{
-                color: isIndoor ? 0xFBBF24 : 0x35D99A,
-                emissive: isIndoor ? 0xB45309 : 0x16A36A,
-                emissiveIntensity: 0.45
+            const ringMarker = new THREE.Mesh(
+              new THREE.RingGeometry(0.26, 0.42, 20),
+              new THREE.MeshBasicMaterial({{
+                color: isIndoor ? 0x38BDF8 : 0x35D99A,
+                transparent: true,
+                opacity: 0.72,
+                side: THREE.DoubleSide
               }})
             );
-            wpBead.position.copy(pA);
-            wpBead.renderOrder = 11;
-            routeStaticGroup.add(wpBead);
+            ringMarker.rotation.x = -Math.PI / 2;
+            ringMarker.position.set(pA.x, pA.y + 0.03, pA.z);
+            ringMarker.renderOrder = 11;
+            routeStaticGroup.add(ringMarker);
           }}
 
           if (isVertical) {{
             // Distinct Vertical Floor Transfer Ring (Cyan for Elevator, Amber for Stairway)
             const isElev = stepInfo && stepInfo.has_elevator;
             const transRing = new THREE.Mesh(
-              new THREE.TorusGeometry(1.18, 0.16, 10, 24),
+              new THREE.TorusGeometry(0.95, 0.10, 8, 24),
               new THREE.MeshStandardMaterial({{
                 color: isElev ? 0x38BDF8 : 0xF5B942,
                 emissive: isElev ? 0x0284C7 : 0xD97706,
-                emissiveIntensity: 0.55
+                emissiveIntensity: 0.45
               }})
             );
             transRing.rotation.x = Math.PI / 2;
             transRing.position.set(pA.x, (pA.y + pB.y) / 2, pA.z);
+            transRing.userData.overviewOnly = true;
             routeStaticGroup.add(transRing);
           }} else {{
             if (isOutdoorToIndoor) {{
-              // Upright Emerald Entrance Threshold Collar marking Outdoor <-> FET transition
-              const portalCollar = new THREE.Mesh(
-                new THREE.TorusGeometry(1.38, 0.16, 10, 24),
-                new THREE.MeshStandardMaterial({{
+              // Flush Entrance Threshold Ground Arch Pad marking Outdoor <-> Indoor Portal
+              const portalPad = new THREE.Mesh(
+                new THREE.RingGeometry(0.55, 0.85, 24),
+                new THREE.MeshBasicMaterial({{
                   color: 0x35D99A,
-                  emissive: 0x16A36A,
-                  emissiveIntensity: 0.65
+                  transparent: true,
+                  opacity: 0.78,
+                  side: THREE.DoubleSide
                 }})
               );
               const midEnt = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
-              portalCollar.position.set(midEnt.x, midEnt.y + 0.5, midEnt.z);
-              portalCollar.lookAt(pB.x, pB.y + 0.5, pB.z);
-              routeStaticGroup.add(portalCollar);
+              portalPad.rotation.x = -Math.PI / 2;
+              portalPad.position.set(midEnt.x, midEnt.y + 0.04, midEnt.z);
+              routeStaticGroup.add(portalPad);
             }}
             if (segDist > 5.0) {{
-              const segArrowMat = (stepInfo && stepInfo.has_ramp)
-                ? new THREE.MeshStandardMaterial({{ color: 0x35D99A, emissive: 0x16A36A, emissiveIntensity: 0.45 }})
-                : arrowMat;
-              const arrowMesh = new THREE.Mesh(arrowGeo, segArrowMat);
-              const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
-              arrowMesh.position.set(mid.x, mid.y + 0.35, mid.z);
-              arrowMesh.lookAt(pB.x, pB.y + 0.35, pB.z);
-              arrowMesh.renderOrder = 11;
-              routeStaticGroup.add(arrowMesh);
+              const nChevrons = Math.max(1, Math.min(6, Math.floor(segDist / 12.0)));
+              const matToUse = (stepInfo && stepInfo.has_ramp) ? rampChevMat : arrowMat;
+              for (let c = 1; c <= nChevrons; c++) {{
+                const t = c / (nChevrons + 1);
+                const chevMesh = new THREE.Mesh(chevFlatGeo, matToUse);
+                chevMesh.position.lerpVectors(pA, pB, t);
+                chevMesh.position.y += 0.045;
+                chevMesh.lookAt(pB.x, chevMesh.position.y, pB.z);
+                chevMesh.renderOrder = 11;
+                routeStaticGroup.add(chevMesh);
+              }}
             }}
           }}
         }}
 
-        // 3. Origin Beacon Pin (Green Base + Beacon Ring)
+        // 3. Origin Ground Beacon Ring + Subtle Pin
         const startPt = curvePoints[0];
-        const startPin = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 1.05, 3.6, 16), new THREE.MeshStandardMaterial({{
-          color: 0x35D99A, emissive: 0x16A36A, emissiveIntensity: 0.8
+        const startPin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.65, 2.2, 16), new THREE.MeshStandardMaterial({{
+          color: 0x35D99A, emissive: 0x16A36A, emissiveIntensity: 0.55
         }}));
-        startPin.position.set(startPt.x, startPt.y + 1.8, startPt.z);
+        startPin.position.set(startPt.x, startPt.y + 1.1, startPt.z);
         routeStartPinMesh = startPin;
         routeStaticGroup.add(startPin);
 
-        // 4. Destination Target Beacon
+        // 4. Destination Subtle Beacon
         const destPt = curvePoints[curvePoints.length - 1];
-        const destPin = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 16), new THREE.MeshStandardMaterial({{
-          color: 0xEF4444, emissive: 0xB91C1C, emissiveIntensity: 0.85
+        const destPin = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 16), new THREE.MeshStandardMaterial({{
+          color: 0xEF4444, emissive: 0xB91C1C, emissiveIntensity: 0.65, transparent: true, opacity: 0.85
         }}));
-        destPin.position.set(destPt.x, destPt.y + 1.5, destPt.z);
+        destPin.position.set(destPt.x, destPt.y + 0.95, destPt.z);
         routeDestPinMesh = destPin;
         routeStaticGroup.add(destPin);
+
+        if (typeof syncRouteAppearanceForMode === 'function') {{
+          syncRouteAppearanceForMode();
+        }}
       }}
 
       function formatFloorShort(fl) {{
@@ -3993,7 +4203,10 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           }}
         }}
 
-        // Animate Elevator Cab in Vertical Shaft (defer to active FPP cab height when immersed)
+        // Animate Elevator Cab in Vertical Shaft (defer to active FPP cab height & slide doors)
+        if (typeof updateElevatorDoorsAnimation === 'function') {{
+          updateElevatorDoorsAnimation(delta);
+        }}
         if (elevatorCab) {{
           const inFppCab = (typeof fppState !== 'undefined') && (fppState.mode === 'first_person' || fppState.mode === 'third_person') && (fppTrackRaw && fppTrackRaw.length > 1);
           if (!inFppCab) {{
@@ -4067,6 +4280,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       }}
 
       function shutdownTwinResources() {{
+        if (typeof window.__FPP_CLEANUP === 'function') window.__FPP_CLEANUP();
         if (animFrameId !== null) {{
           cancelAnimationFrame(animFrameId);
           animFrameId = null;

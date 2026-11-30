@@ -1,0 +1,1012 @@
+{
+  "base_url": "http://127.0.0.1:8501",
+  "screenshot_count": 18,
+  "unique_md5_count": 18,
+  "recordings": [
+    {
+      "filename": "01_gate_to_fet_walkthrough.webp",
+      "frames": 10,
+      "bytes": 252878,
+      "duration_s": 47.61
+    },
+    {
+      "filename": "04_third_person_walk_pause_resume.webp",
+      "frames": 10,
+      "bytes": 293152,
+      "duration_s": 59.04
+    },
+    {
+      "filename": "02_fet_elevator_transition.webp",
+      "frames": 10,
+      "bytes": 229578,
+      "duration_s": 78.19
+    },
+    {
+      "filename": "03_canteen_entry_and_counter.webp",
+      "frames": 10,
+      "bytes": 292224,
+      "duration_s": 29.41
+    }
+  ],
+  "velocity_samples": [
+    {
+      "sample": 0,
+      "currentSpeedMps": 0.92,
+      "distTraveledM": 0.07,
+      "walkState": "WALKING",
+      "progressPct": 0
+    },
+    {
+      "sample": 1,
+      "currentSpeedMps": 0.92,
+      "distTraveledM": 0.07,
+      "walkState": "WALKING",
+      "progressPct": 0
+    },
+    {
+      "sample": 2,
+      "currentSpeedMps": 1.51,
+      "distTraveledM": 0.19,
+      "walkState": "WALKING",
+      "progressPct": 0
+    },
+    {
+      "sample": 3,
+      "currentSpeedMps": 1.88,
+      "distTraveledM": 0.34,
+      "walkState": "WALKING",
+      "progressPct": 0
+    },
+    {
+      "sample": 4,
+      "currentSpeedMps": 1.88,
+      "distTraveledM": 0.34,
+      "walkState": "WALKING",
+      "progressPct": 0
+    },
+    {
+      "sample": 5,
+      "currentSpeedMps": 1.88,
+      "distTraveledM": 0.34,
+      "walkState": "WALKING",
+      "progressPct": 0
+    }
+  ],
+  "collision_checks": {
+    "boxes_count": 25,
+    "counter_push": {
+      "pos": {
+        "x": 65,
+        "y": 0.34,
+        "z": 22.8
+      },
+      "collided": true,
+      "reason": "Food Serving Counter"
+    },
+    "table_push": {
+      "pos": {
+        "x": 65,
+        "y": 0.34,
+        "z": 19.2
+      },
+      "collided": true,
+      "reason": "Dining Table & Chairs"
+    },
+    "hostel_wall_push": {
+      "pos": {
+        "x": 65,
+        "y": 0.1,
+        "z": -90
+      },
+      "collided": true,
+      "reason": "Campus Perimeter Boundary"
+    },
+    "fet_atrium_push": {
+      "pos": {
+        "x": 0,
+        "y": 6.98,
+        "z": 22.8
+      },
+      "collided": true,
+      "reason": "Atrium Glass Balustrade"
+    },
+    "fet_wall_push": {
+      "pos": {
+        "x": 65,
+        "y": 0.34,
+        "z": 22.8
+      },
+      "collided": true,
+      "reason": "FET Exterior Curtain Wall"
+    },
+    "live_keyW_counter_blocked": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "SBMJCE Canteen Interior",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0.66,
+      "progressPct": 95,
+      "camPos": {
+        "x": 65,
+        "y": 2.02,
+        "z": 15.23
+      },
+      "navPos": {
+        "x": 65,
+        "y": 0.34,
+        "z": 15.23
+      },
+      "yaw": 0,
+      "distTraveledM": 129.58,
+      "totalDistM": 136.01,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "elevDoorOpen": false,
+      "collided": true,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 430,
+        "triangles": 48028,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    }
+  },
+  "console_errors": [],
+  "exceptions": [],
+  "responsive_checks": [
+    {
+      "viewport": "1366x768",
+      "clientWidth": 1366,
+      "scrollWidth": 1366,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "768x1024",
+      "clientWidth": 768,
+      "scrollWidth": 768,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "360x800",
+      "clientWidth": 360,
+      "scrollWidth": 360,
+      "overflowPx": 0
+    },
+    {
+      "viewport": "390x844",
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "overflowPx": 0
+    }
+  ],
+  "states_log": {
+    "01_main_gate": {
+      "mode": "first_person",
+      "walkState": "READY_TO_WALK",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "Main Entrance Gate (NH-948)",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 0,
+      "camPos": {
+        "x": 20,
+        "y": 1.74,
+        "z": 140
+      },
+      "navPos": {
+        "x": 20,
+        "y": 0.06,
+        "z": 140
+      },
+      "yaw": 0.616,
+      "distTraveledM": 0,
+      "totalDistM": 202.94,
+      "trackPointCount": 15,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 1000,
+        "drawCalls": 1497,
+        "triangles": 64118,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "16_paused": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "Main Entrance Gate (NH-948)",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 1.23,
+      "progressPct": 8,
+      "camPos": {
+        "x": 10.77,
+        "y": 1.75,
+        "z": 126.96
+      },
+      "navPos": {
+        "x": 10.77,
+        "y": 0.06,
+        "z": 126.96
+      },
+      "yaw": 0.616,
+      "distTraveledM": 15.98,
+      "totalDistM": 202.94,
+      "trackPointCount": 15,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 1413,
+        "triangles": 63440,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "15_tpp": {
+      "mode": "third_person",
+      "walkState": "WALKING",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "Campus Outdoor Promenade",
+      "fov": 58,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0.92,
+      "progressPct": 32,
+      "camPos": {
+        "x": -14.07,
+        "y": 4.08,
+        "z": 90.53
+      },
+      "navPos": {
+        "x": -14.35,
+        "y": 0.06,
+        "z": 85.82
+      },
+      "yaw": 0.057,
+      "distTraveledM": 65.01,
+      "totalDistM": 202.94,
+      "trackPointCount": 15,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": true,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 1409,
+        "triangles": 63328,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "17_overview": {
+      "mode": "overview",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "Campus Outdoor Promenade",
+      "fov": 45,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 1.23,
+      "progressPct": 40,
+      "camPos": {
+        "x": 26.79,
+        "y": 163.28,
+        "z": 225.6
+      },
+      "navPos": {
+        "x": -15.32,
+        "y": 0.06,
+        "z": 68.92
+      },
+      "yaw": 0.057,
+      "distTraveledM": 81.94,
+      "totalDistM": 202.94,
+      "trackPointCount": 15,
+      "hudVisible": false,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": false,
+      "routeOverviewVisible": true,
+      "navigatorBodyVisible": true,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 1343,
+        "triangles": 63194,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "02_fet_entrance": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "Campus Outdoor Promenade",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 40,
+      "camPos": {
+        "x": 0,
+        "y": 1.93,
+        "z": 50
+      },
+      "navPos": {
+        "x": 0,
+        "y": 0.25,
+        "z": 50
+      },
+      "yaw": 0,
+      "distTraveledM": 81.94,
+      "totalDistM": 202.94,
+      "trackPointCount": 15,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 2016,
+        "triangles": 74632,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "05_elevator_doors_open": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "FET Ground Foyer & Corridor",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 40,
+      "camPos": {
+        "x": -6,
+        "y": 2.66,
+        "z": 22.8
+      },
+      "navPos": {
+        "x": -6,
+        "y": 0.98,
+        "z": 22.8
+      },
+      "yaw": 0,
+      "distTraveledM": 81.94,
+      "totalDistM": 202.94,
+      "trackPointCount": 15,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "elevDoorOpen": true,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 1432,
+        "triangles": 64840,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "06_elevator_interior": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "FET Floor 1 Corridor",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 40,
+      "camPos": {
+        "x": -6.35,
+        "y": 8.66,
+        "z": 19.05
+      },
+      "navPos": {
+        "x": -6.35,
+        "y": 6.98,
+        "z": 19.05
+      },
+      "yaw": -0.46,
+      "distTraveledM": 81.94,
+      "totalDistM": 202.94,
+      "trackPointCount": 15,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "elevDoorOpen": true,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 877,
+        "triangles": 56748,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "07_elevator_dest_floor": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "FET Floor 2 Corridor",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 2.31,
+      "progressPct": 81,
+      "camPos": {
+        "x": -6,
+        "y": 14.67,
+        "z": 20.59
+      },
+      "navPos": {
+        "x": -6,
+        "y": 12.98,
+        "z": 20.6
+      },
+      "yaw": 1.05,
+      "distTraveledM": 164.17,
+      "totalDistM": 202.94,
+      "trackPointCount": 15,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "elevDoorOpen": true,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 520,
+        "triangles": 50212,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "03_fet_corridor": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "FET Floor 2 Corridor",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 91,
+      "camPos": {
+        "x": -19.91,
+        "y": 14.66,
+        "z": 6.26
+      },
+      "navPos": {
+        "x": -19.91,
+        "y": 12.98,
+        "z": 6.26
+      },
+      "yaw": 0.322,
+      "distTraveledM": 184.68,
+      "totalDistM": 202.94,
+      "trackPointCount": 15,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 549,
+        "triangles": 49840,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "04_fet_staircase": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "FET Ground Foyer & Corridor",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 0,
+      "camPos": {
+        "x": 6,
+        "y": 2.66,
+        "z": 23.8
+      },
+      "navPos": {
+        "x": 6,
+        "y": 0.98,
+        "z": 23.8
+      },
+      "yaw": 0,
+      "distTraveledM": 0,
+      "totalDistM": 52.74,
+      "trackPointCount": 15,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 1000,
+        "drawCalls": 393,
+        "triangles": 48336,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "08_campus_pathway": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "Campus Outdoor Promenade",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 55,
+      "camPos": {
+        "x": 37.75,
+        "y": 1.76,
+        "z": 54.55
+      },
+      "navPos": {
+        "x": 37.75,
+        "y": 0.08,
+        "z": 54.55
+      },
+      "yaw": -0.958,
+      "distTraveledM": 90.09,
+      "totalDistM": 163.8,
+      "trackPointCount": 4,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": false,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 1000,
+        "drawCalls": 1875,
+        "triangles": 68958,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "14_junction": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "Campus Outdoor Promenade",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 62,
+      "camPos": {
+        "x": 33.03,
+        "y": 1.75,
+        "z": 57.87
+      },
+      "navPos": {
+        "x": 33.03,
+        "y": 0.07,
+        "z": 57.87
+      },
+      "yaw": -0.958,
+      "distTraveledM": 84.32,
+      "totalDistM": 136.01,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 13,
+        "drawCalls": 1876,
+        "triangles": 68918,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "09_canteen_entrance": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "Canteen Plaza & Entrance",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 62,
+      "camPos": {
+        "x": 65,
+        "y": 1.93,
+        "z": 36
+      },
+      "navPos": {
+        "x": 65,
+        "y": 0.25,
+        "z": 36
+      },
+      "yaw": 0,
+      "distTraveledM": 84.32,
+      "totalDistM": 136.01,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 519,
+        "triangles": 47524,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "10_canteen_interior": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "SBMJCE Canteen Interior",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 1.23,
+      "progressPct": 95,
+      "camPos": {
+        "x": 65,
+        "y": 2.03,
+        "z": 27.2
+      },
+      "navPos": {
+        "x": 65,
+        "y": 0.34,
+        "z": 27.2
+      },
+      "yaw": 0,
+      "distTraveledM": 129.58,
+      "totalDistM": 136.01,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 536,
+        "triangles": 49214,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "12_food_counter": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "SBMJCE Canteen Interior",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 95,
+      "camPos": {
+        "x": 65,
+        "y": 2.02,
+        "z": 22.8
+      },
+      "navPos": {
+        "x": 65,
+        "y": 0.34,
+        "z": 22.8
+      },
+      "yaw": 0,
+      "distTraveledM": 129.58,
+      "totalDistM": 136.01,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "elevDoorOpen": false,
+      "collided": false,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 1428,
+        "triangles": 61562,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    },
+    "recalc_hud": {
+      "mode": "first_person",
+      "walkState": "PAUSED",
+      "positionMode": "SIMULATED_WALKTHROUGH",
+      "areaName": "SBMJCE Canteen Interior",
+      "fov": 75,
+      "eyeHeightM": 1.68,
+      "currentSpeedMps": 0,
+      "progressPct": 95,
+      "camPos": {
+        "x": 65,
+        "y": 2.02,
+        "z": 15.23
+      },
+      "navPos": {
+        "x": 65,
+        "y": 0.34,
+        "z": 15.23
+      },
+      "yaw": 0,
+      "distTraveledM": 129.58,
+      "totalDistM": 136.01,
+      "trackPointCount": 6,
+      "hudVisible": true,
+      "arrivalVisible": false,
+      "canteenOpenDoors": true,
+      "elevDoorOpen": false,
+      "collided": true,
+      "collisionBoxesCount": 25,
+      "routeFppVisible": true,
+      "routeOverviewVisible": false,
+      "navigatorBodyVisible": false,
+      "shadowDiscVisible": true,
+      "perf": {
+        "fps": 12,
+        "drawCalls": 353,
+        "triangles": 45820,
+        "animatedDoorsCount": 63,
+        "canteenCutaway": false,
+        "lightingMode": "afternoon",
+        "isMobileViewport": false
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "filename": "01_main_gate_fpp.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 585823,
+      "md5": "97301ee607a492495624aa32cb5954f9"
+    },
+    {
+      "filename": "02_fet_entrance_fpp.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 545232,
+      "md5": "4dbd11fadadedeca58ce848355c70d7d"
+    },
+    {
+      "filename": "03_fet_corridor_fpp.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 551674,
+      "md5": "7029bae3c6b9df5263ddf13490ae222a"
+    },
+    {
+      "filename": "04_fet_staircase_fpp.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 615762,
+      "md5": "1557497559bb2c284bc207b578d9239f"
+    },
+    {
+      "filename": "05_elevator_doors_opening.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 622000,
+      "md5": "85369591ebece5e4c2afe899cd760145"
+    },
+    {
+      "filename": "06_elevator_interior.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 619799,
+      "md5": "7d65f3d10eac6fa16b09635e1678998c"
+    },
+    {
+      "filename": "07_elevator_destination_floor.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 594208,
+      "md5": "22ddfffcde5b95d76a6881da6d473e21"
+    },
+    {
+      "filename": "08_campus_pathway_fpp.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 639519,
+      "md5": "39568aaa39a3248387d70b3eaa951b5f"
+    },
+    {
+      "filename": "09_canteen_entrance.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 536834,
+      "md5": "f378d8f5deaf847c421ca2592219c4d0"
+    },
+    {
+      "filename": "10_canteen_interior.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 593416,
+      "md5": "fa72e781cd4c2487d55e34d950f6022c"
+    },
+    {
+      "filename": "11_dining_tables_chairs.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 601649,
+      "md5": "9616d58235e40f61fd96ca84a38d2523"
+    },
+    {
+      "filename": "12_food_serving_counter.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 561468,
+      "md5": "27f4cf9116aa193c8e5724d799015c8f"
+    },
+    {
+      "filename": "13_collision_boundary_test.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 536872,
+      "md5": "fc0c6abd2d1039436b8d0b622a154685"
+    },
+    {
+      "filename": "14_junction_turning_fpp.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 653567,
+      "md5": "0eff7cce37e1dd668e4fa681c8d7dcbc"
+    },
+    {
+      "filename": "15_third_person_view.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 606682,
+      "md5": "db16b04fb442ae7afb4040c0e576623b"
+    },
+    {
+      "filename": "16_paused_navigation.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 564077,
+      "md5": "9a9306d9772c1a052a2e6f11bf833ca2"
+    },
+    {
+      "filename": "17_overview_view.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 631557,
+      "md5": "e672c9f57173bd5338e2f9bfa679a615"
+    },
+    {
+      "filename": "18_mobile_fpp_view.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 97473,
+      "md5": "120ff5a1850d9c11162ab39e9c0e4c46"
+    }
+  ]
+}

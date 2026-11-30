@@ -68,12 +68,13 @@ def get_phase18_architecture_spec(campus_map: CampusMap) -> Dict[str, Any]:
         )
 
     canteen_tables: List[Dict[str, float]] = []
-    # 10 dining tables (2 clusters left/right preserving a >= 2.2m center corridor aisle)
+    # 12 dining tables (left/right wings preserving >= 2.6m central accessible aisle & 1.5m turning circle)
     for col_x in (-11.8, -5.8, 5.8, 11.8):
-        for row_z in (-0.8, 3.2):
+        for row_z in (-0.8, 2.9, 6.6):
+            # Leave South vestibule inner bays (-5.8, 6.6) and (5.8, 6.6) clear for wheelchair 1.5m turning circles
+            if abs(col_x) == 5.8 and row_z == 6.6:
+                continue
             canteen_tables.append({"x": col_x, "z": row_z})
-    canteen_tables.append({"x": 5.8, "z": 6.8})
-    canteen_tables.append({"x": 11.8, "z": 6.8})
 
     return {
         "schema_version": "phase18.1",
@@ -176,6 +177,7 @@ def get_phase18_architecture_js() -> str:
       const animatedDoorsList = [];
       let doorsOpenProgress = 0.0;
       let targetDoorsOpen = 0.0;
+      const elevatorLandingDoors = {};
       let canteenRoofGroup = null;
       let canteenCutawayActive = false;
       let activeLightingMode = 'afternoon';
@@ -191,7 +193,7 @@ def get_phase18_architecture_js() -> str:
         brassHandle: regArchMat(new THREE.MeshStandardMaterial({ color: 0xF5B942, roughness: 0.3, metalness: 0.85 })),
         woodDoor: regArchMat(new THREE.MeshStandardMaterial({ color: 0x7C4A2D, roughness: 0.56, metalness: 0.08 })),
         fireDoor: regArchMat(new THREE.MeshStandardMaterial({ color: 0x991B1B, roughness: 0.42, metalness: 0.35 })),
-        elevatorDoor: regArchMat(new THREE.MeshStandardMaterial({ color: 0x94A3B8, roughness: 0.24, metalness: 0.88 })),
+        elevatorDoor: regArchMat(new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.25, metalness: 0.72 })),
         doorGlass: regArchMat(new THREE.MeshStandardMaterial({ color: 0x7DD3FC, roughness: 0.12, metalness: 0.65, transparent: true, opacity: 0.46 })),
         windowPane: regArchMat(new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x0EA5E9, emissiveIntensity: 0.18, roughness: 0.15, metalness: 0.72, transparent: true, opacity: 0.44 })),
         sillStone: regArchMat(new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.78, metalness: 0.05 })),
@@ -201,8 +203,11 @@ def get_phase18_architecture_js() -> str:
         terracotta: regArchMat(new THREE.MeshStandardMaterial({ color: 0xB45309, roughness: 0.68, metalness: 0.08 })),
         tileLight: regArchMat(new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.42, metalness: 0.1 })),
         tileAccent: regArchMat(new THREE.MeshStandardMaterial({ color: 0x1E3A30, roughness: 0.5, metalness: 0.12 })),
-        tableMaple: regArchMat(new THREE.MeshStandardMaterial({ color: 0xB47B44, roughness: 0.5, metalness: 0.06 })),
-        chairTeal: regArchMat(new THREE.MeshStandardMaterial({ color: 0x0F766E, roughness: 0.58, metalness: 0.12 })),
+        tableMaple: regArchMat(new THREE.MeshStandardMaterial({ color: 0xC48A52, roughness: 0.46, metalness: 0.08 })),
+        chairTeal: regArchMat(new THREE.MeshStandardMaterial({ color: 0x0F766E, roughness: 0.52, metalness: 0.12 })),
+        chairFrame: regArchMat(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.78 })),
+        corridorSoffit: regArchMat(new THREE.MeshStandardMaterial({ color: 0x1A3128, roughness: 0.72, metalness: 0.08, side: THREE.DoubleSide })),
+        backsplashTile: regArchMat(new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.35, metalness: 0.1 })),
         graniteCounter: regArchMat(new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.28, metalness: 0.22 })),
         sneezeGlass: regArchMat(new THREE.MeshStandardMaterial({ color: 0xBAE6FD, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.34, depthWrite: false })),
         kitchenSteel: regArchMat(new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.35, metalness: 0.72 })),
@@ -225,7 +230,8 @@ def get_phase18_architecture_js() -> str:
         lampHead: regArchGeo(new THREE.BoxGeometry(0.95, 0.22, 0.42)),
         shrubCluster: regArchGeo(new THREE.DodecahedronGeometry(0.95, 0)),
         ceilingLightBox: regArchGeo(new THREE.BoxGeometry(1.4, 0.08, 0.36)),
-        chairSeat: regArchGeo(new THREE.BoxGeometry(0.46, 0.48, 0.46)),
+        chairSeat: regArchGeo(new THREE.BoxGeometry(0.48, 0.065, 0.46)),
+        chairBack: regArchGeo(new THREE.BoxGeometry(0.46, 0.42, 0.06)),
         binCyl: regArchGeo(new THREE.CylinderGeometry(0.28, 0.24, 0.78, 10))
       };
 
@@ -454,7 +460,7 @@ def get_phase18_architecture_js() -> str:
 
         // Main Portico Double Doors mounted flush on the south facade line (z = 33.35)
         const mainDoor = createDoorGroup({ width: 3.8, height: 3.25, isDouble: true, isGlazed: true });
-        mainDoor.position.set(0, gy + 0.14, 33.35);
+        mainDoor.position.set(0, gy + 0.78, 33.35);
         gGroup.add(mainDoor);
 
         // Building Fascia Signboard mounted on front fascia of Portico Canopy (z = 44.12)
@@ -465,18 +471,18 @@ def get_phase18_architecture_js() -> str:
         // Fire Exits (East + North Double Push-Bar Doors aligned flush with perimeter radius 33.35)
         const eastExit = createDoorGroup({ width: 2.5, height: 2.65, isDouble: true, isFireExit: true });
         eastExit.rotation.y = Math.PI / 2;
-        eastExit.position.set(33.35, gy + 0.14, 0);
+        eastExit.position.set(33.35, gy + 0.78, 0);
         gGroup.add(eastExit);
 
         const northExit = createDoorGroup({ width: 2.5, height: 2.65, isDouble: true, isFireExit: true });
         northExit.rotation.y = Math.PI;
-        northExit.position.set(0, gy + 0.14, -33.35);
+        northExit.position.set(0, gy + 0.78, -33.35);
         gGroup.add(northExit);
 
         // West Wheelchair Ramp Vestibule Entry Door (Facing West Ramp top landing at (-18, 22))
         const westRampDoor = createDoorGroup({ width: 2.2, height: 2.65, isDouble: true, isGlazed: true });
         westRampDoor.rotation.y = -Math.PI / 4;
-        westRampDoor.position.set(-22.2, gy + 0.14, 24.4);
+        westRampDoor.position.set(-22.2, gy + 0.78, 24.4);
         gGroup.add(westRampDoor);
 
         // 2. Divided Architectural Window Bays across ALL 5 Floors (Instanced per Floor)
@@ -509,13 +515,44 @@ def get_phase18_architecture_js() -> str:
             }
           }
 
-          // Bi-Parting Brushed-Steel Elevator Doors across floors 0..4 (X = -6, Z = 16.4)
-          const elDoor = createDoorGroup({ width: 1.85, height: 2.45, isDouble: true, isGlazed: false });
-          elDoor.position.set(-6.0, fy + 0.16, 16.4);
-          elDoor.traverse(ch => {
-            if (ch.isMesh && ch.material === ARCH_MAT.woodDoor) ch.material = ARCH_MAT.elevatorDoor;
-          });
-          flGrp.add(elDoor);
+          // Bi-Parting Sliding Brushed-Steel Elevator Landing Doors on Corridor Side (South +Z face of shaft at X = -6, Z = 19.82)
+          const elPortalGrp = new THREE.Group();
+          elPortalGrp.position.set(-6.0, fy + 0.82, 19.82);
+          const elJambL = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.frameDark);
+          elJambL.scale.set(0.16, 2.7, 0.34);
+          elJambL.position.set(-1.05, 1.35, 0);
+          const elJambR = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.frameDark);
+          elJambR.scale.set(0.16, 2.7, 0.34);
+          elJambR.position.set(1.05, 1.35, 0);
+          const elHeader = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.frameDark);
+          elHeader.scale.set(2.4, 0.42, 0.36);
+          elHeader.position.set(0, 2.72, 0);
+          const elSignPill = createSignboardMesh('ELEVATOR · ' + (fl === 0 ? 'G' : fl + 'F'), 1.9, 0.38, '#38BDF8', '#07130F');
+          elSignPill.position.set(0, 2.74, 0.22);
+          const elDoorL = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.elevatorDoor);
+          elDoorL.scale.set(0.96, 2.52, 0.08);
+          elDoorL.position.set(-0.48, 1.26, 0);
+          const elDoorR = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.elevatorDoor);
+          elDoorR.scale.set(0.96, 2.52, 0.08);
+          elDoorR.position.set(0.48, 1.26, 0);
+          elPortalGrp.add(elJambL, elJambR, elHeader, elSignPill, elDoorL, elDoorR);
+          flGrp.add(elPortalGrp);
+          elevatorLandingDoors[fl] = { left: elDoorL, right: elDoorR, openProg: 0.0 };
+
+          // Inner Corridor Handrails & Wall Dado Framing Strips along Octagonal Corridor Sides
+          for (let seg = 0; seg < 8; seg++) {
+            const ang = (seg * Math.PI) / 4;
+            const rotC = ang;
+            const hx = Math.sin(ang) * 16.05;
+            const hz = Math.cos(ang) * 16.05;
+            fBatch.addBox('stainless', ARCH_MAT.stainless, hx, fy + 1.02, hz, 8.8, 0.06, 0.06, 0, rotC, 0);
+            if (fl < 4) {
+              // Subtle overhead corridor acoustic fascia edge at 4.95m (doesn't occlude overhead isometric angle)
+              const soffX = Math.sin(ang) * 21.8;
+              const soffZ = Math.cos(ang) * 21.8;
+              fBatch.addBox('corridorSoffit', ARCH_MAT.corridorSoffit, soffX, fy + 5.08, soffZ, 11.4, 0.14, 3.8, 0, rotC, 0);
+            }
+          }
         }
 
         // 3. Corridor-Aligned Interior Room Doors (No corridor blockage)
@@ -529,7 +566,7 @@ def get_phase18_architecture_js() -> str:
             isDouble: rd.is_double,
             isGlazed: rd.category === 'library' || rd.category === 'auditorium'
           });
-          roomDoor.position.set(rd.door_x, fy + 0.16, rd.door_z);
+          roomDoor.position.set(rd.door_x, fy + 0.82, rd.door_z);
           roomDoor.rotation.y = rd.yaw_rad;
           fetFloorGroups[fl].add(roomDoor);
         });
@@ -721,45 +758,62 @@ def get_phase18_architecture_js() -> str:
           shellGroup.add(pPed);
         });
 
-        // 3. Detailed Food Serving Counter, Sneeze Guard, Menu Placeholder & Staff Prep Kitchen
+        // 3. Detailed Food Serving Counter, Tray Slide Rail, Sneeze Guard, Menu Placeholder & Staff Prep Kitchen
         const mainCounter = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.graniteCounter);
-        mainCounter.scale.set(19.5, 1.02, 1.35);
-        mainCounter.position.set(0, 0.85, -5.6);
+        mainCounter.scale.set(19.5, 0.96, 1.35);
+        mainCounter.position.set(0, 0.82, -6.0);
         interiorGroup.add(mainCounter);
 
         const counterTop = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.stainless);
-        counterTop.scale.set(19.8, 0.09, 1.48);
-        counterTop.position.set(0, 1.38, -5.6);
+        counterTop.scale.set(19.8, 0.08, 1.52);
+        counterTop.position.set(0, 1.32, -6.0);
         interiorGroup.add(counterTop);
 
+        // Customer Tray Slide Rail along front south edge of Food Counter
+        const trayRail = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.stainless);
+        trayRail.scale.set(19.2, 0.05, 0.34);
+        trayRail.position.set(0, 1.12, -5.12);
+        interiorGroup.add(trayRail);
+
         const sneezeGuard = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.sneezeGlass);
-        sneezeGuard.scale.set(19.2, 0.56, 0.06);
-        sneezeGuard.position.set(0, 1.72, -4.96);
+        sneezeGuard.scale.set(19.2, 0.48, 0.06);
+        sneezeGuard.position.set(0, 1.60, -5.36);
         interiorGroup.add(sneezeGuard);
 
-        // Steam Tray Insets on Counter
+        // Service Bay Dividers & Steam Tray Insets on Counter
         [-6.4, -3.2, 0, 3.2, 6.4].forEach(tx => {
           const tray = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.kitchenSteel);
-          tray.scale.set(2.1, 0.08, 0.82);
-          tray.position.set(tx, 1.44, -5.6);
+          tray.scale.set(2.0, 0.07, 0.80);
+          tray.position.set(tx, 1.38, -6.0);
           interiorGroup.add(tray);
         });
+        [-4.8, 4.8].forEach(px => {
+          const post = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.frameDark);
+          post.scale.set(0.10, 2.2, 0.10);
+          post.position.set(px, 2.42, -5.9);
+          interiorGroup.add(post);
+        });
 
-        // Prep Counters & Refrigeration Cabinets along North Kitchen Wall
+        // Backsplash Accent Panel, Prep Counters & Refrigeration Cabinets along North Kitchen Wall
+        const backsplash = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.backsplashTile);
+        backsplash.scale.set(21.5, 2.8, 0.14);
+        backsplash.position.set(0, 2.4, -10.55);
+        interiorGroup.add(backsplash);
+
         [-11.5, -5.0, 2.0, 9.0].forEach(kx => {
           const prepBench = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.kitchenSteel);
-          prepBench.scale.set(4.6, 1.05, 1.25);
-          prepBench.position.set(kx, 0.86, -8.8);
+          prepBench.scale.set(4.6, 0.98, 1.25);
+          prepBench.position.set(kx, 0.83, -9.1);
           interiorGroup.add(prepBench);
         });
 
-        // Honest Overhead Menu & Zone Signboards inside Canteen
-        const menuSign = createSignboardMesh('MENU BOARD (UNVERIFIED PLACEHOLDER)', 10.5, 1.25, '#F5B942', '#0F172A');
-        menuSign.position.set(0, 3.45, -7.2);
+        // Honest Proportional Menu & Serving Signboards (recessed cleanly above counter, never looming into lens)
+        const menuSign = createSignboardMesh('MENU BOARD (UNVERIFIED PLACEHOLDER)', 7.6, 0.92, '#F5B942', '#0F172A');
+        menuSign.position.set(1.2, 3.35, -8.8);
         interiorGroup.add(menuSign);
 
-        const servingSign = createSignboardMesh('FOOD SERVING COUNTER', 5.4, 0.8, '#38BDF8', '#091A14');
-        servingSign.position.set(-7.6, 3.45, -5.4);
+        const servingSign = createSignboardMesh('FOOD SERVING COUNTER', 4.6, 0.68, '#38BDF8', '#091A14');
+        servingSign.position.set(-5.8, 3.35, -8.8);
         interiorGroup.add(servingSign);
 
         // Waste Sorting Stations near Interior Vestibule Exit
@@ -769,39 +823,69 @@ def get_phase18_architecture_js() -> str:
           interiorGroup.add(bin);
         });
 
-        // 4. 10 Dining Tables + 40 Instanced Individual Chairs (All Batched)
+        // 4. 10 Proportioned Dining Tables + 40 Ergonomic Multi-Part Chairs (Seat, Backrest & 4 Legs Grounded Flush on Floor)
         const diningSpec = (ARCH_SPEC.canteen && ARCH_SPEC.canteen.dining_tables) ? ARCH_SPEC.canteen.dining_tables : [];
-        const chairMatrices = [];
+        const chairSeatMatrices = [];
+        const chairBackMatrices = [];
         const dummy = new THREE.Object3D();
         const tableBatch = createArchBatcher();
 
         diningSpec.forEach(tb => {
-          tableBatch.addBox('tableMaple', ARCH_MAT.tableMaple, tb.x, 1.06, tb.z, 2.3, 0.09, 1.25);
-
-          [[-0.85, -0.4], [0.85, -0.4], [-0.85, 0.4], [0.85, 0.4]].forEach(([lx, lz]) => {
-            tableBatch.addBox('frameDark', ARCH_MAT.frameDark, tb.x + lx, 0.68, tb.z + lz, 0.08, 0.72, 0.08);
+          // Table surface at y = 0.34 (floor) + 0.74 = 1.08 m realistic human height
+          tableBatch.addBox('tableMaple', ARCH_MAT.tableMaple, tb.x, 1.08, tb.z, 2.35, 0.075, 1.28);
+          tableBatch.addBox('frameDark', ARCH_MAT.frameDark, tb.x, 1.02, tb.z, 2.15, 0.055, 1.08);
+          // Grounded table legs (0.34 -> 1.06)
+          [[-0.88, -0.44], [0.88, -0.44], [-0.88, 0.44], [0.88, 0.44]].forEach(([lx, lz]) => {
+            tableBatch.addBox('frameDark', ARCH_MAT.frameDark, tb.x + lx, 0.70, tb.z + lz, 0.08, 0.72, 0.08);
           });
+          // Neutral stainless napkin & water carafe center props (no invented food items/brands)
+          tableBatch.addBox('kitchenSteel', ARCH_MAT.kitchenSteel, tb.x - 0.16, 1.18, tb.z, 0.16, 0.12, 0.10);
+          tableBatch.addBox('stainless', ARCH_MAT.stainless, tb.x + 0.18, 1.21, tb.z, 0.10, 0.18, 0.10);
 
-          // 4 chairs neatly tucked around table perimeter
-          [[-0.55, -0.92, 0], [0.55, -0.92, 0], [-0.55, 0.92, Math.PI], [0.55, 0.92, Math.PI]].forEach(([cx, cz, rot]) => {
-            dummy.position.set(tb.x + cx, 0.56, tb.z + cz);
+          // 4 multi-part chairs neatly tucked around table perimeter
+          [[-0.56, -0.94, 0], [0.56, -0.94, 0], [-0.56, 0.94, Math.PI], [0.56, 0.94, Math.PI]].forEach(([cx, cz, rot]) => {
+            const chX = tb.x + cx;
+            const chZ = tb.z + cz;
+            const backOffZ = (rot === 0) ? -0.21 : 0.21;
+            // Seat cushion at y = 0.34 (floor) + 0.46 = 0.80 m
+            dummy.position.set(chX, 0.80, chZ);
             dummy.rotation.set(0, rot, 0);
             dummy.scale.set(1, 1, 1);
             dummy.updateMatrix();
-            chairMatrices.push(dummy.matrix.clone());
+            chairSeatMatrices.push(dummy.matrix.clone());
+
+            // Contoured Backrest at y = 0.80 + 0.24 = 1.04 m
+            dummy.position.set(chX, 1.04, chZ + backOffZ);
+            dummy.rotation.set(rot === 0 ? -0.06 : 0.06, rot, 0);
+            dummy.scale.set(1, 1, 1);
+            dummy.updateMatrix();
+            chairBackMatrices.push(dummy.matrix.clone());
+
+            // 4 Grounded Slender Chair Legs (y = 0.34 -> 0.78)
+            [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]].forEach(([clx, clz]) => {
+              tableBatch.addBox('chairFrame', ARCH_MAT.chairFrame, chX + clx, 0.56, chZ + clz, 0.045, 0.44, 0.045);
+            });
           });
         });
         tableBatch.flush(interiorGroup);
 
-        const warmInteriorLight = new THREE.PointLight(0xFFF3D6, 0.8, 38);
+        const warmInteriorLight = new THREE.PointLight(0xFFF3D6, 1.1, 44);
         warmInteriorLight.position.set(0, 5.2, 0);
         interiorGroup.add(warmInteriorLight);
+        const counterFillLight = new THREE.PointLight(0xF8FAFC, 0.85, 24);
+        counterFillLight.position.set(0, 3.8, -5.0);
+        interiorGroup.add(counterFillLight);
 
-        if (chairMatrices.length > 0) {
-          const instChairs = new THREE.InstancedMesh(SHARED_ARCH_GEO.chairSeat, ARCH_MAT.chairTeal, chairMatrices.length);
-          chairMatrices.forEach((mtx, idx) => instChairs.setMatrixAt(idx, mtx));
-          instChairs.instanceMatrix.needsUpdate = true;
-          interiorGroup.add(instChairs);
+        if (chairSeatMatrices.length > 0) {
+          const instSeats = new THREE.InstancedMesh(SHARED_ARCH_GEO.chairSeat, ARCH_MAT.chairTeal, chairSeatMatrices.length);
+          chairSeatMatrices.forEach((mtx, idx) => instSeats.setMatrixAt(idx, mtx));
+          instSeats.instanceMatrix.needsUpdate = true;
+          interiorGroup.add(instSeats);
+
+          const instBacks = new THREE.InstancedMesh(SHARED_ARCH_GEO.chairBack, ARCH_MAT.chairTeal, chairBackMatrices.length);
+          chairBackMatrices.forEach((mtx, idx) => instBacks.setMatrixAt(idx, mtx));
+          instBacks.instanceMatrix.needsUpdate = true;
+          interiorGroup.add(instBacks);
         }
 
         // Instanced Warm Interior Ceiling Lighting Panels
