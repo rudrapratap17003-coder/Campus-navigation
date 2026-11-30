@@ -1,0 +1,87 @@
+{
+  "phase": "before",
+  "shots": [
+    {
+      "file": "before_01_2d_campus_map.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 554011
+    },
+    {
+      "file": "before_02_45deg_overview.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 246932
+    },
+    {
+      "file": "before_03_top_aerial.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 190810
+    },
+    {
+      "file": "before_04_fet_exterior.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 281178
+    },
+    {
+      "file": "before_05_fet_interior_2f.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 298430
+    },
+    {
+      "file": "before_06_canteen_exterior.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 200628
+    },
+    {
+      "file": "before_07_canteen_interior.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 207145
+    },
+    {
+      "file": "before_08_hostel_surroundings.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 317466
+    },
+    {
+      "file": "before_09_playground.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 330595
+    },
+    {
+      "file": "before_10_main_entrance_roads.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 276429
+    },
+    {
+      "file": "before_11_morning_lighting.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 271999
+    },
+    {
+      "file": "before_12_evening_lighting.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 259193
+    },
+    {
+      "file": "before_13_first_person_route.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 200206
+    }
+  ],
+  "responsive": [],
+  "console_errors": [],
+  "exceptions": [],
+  "failed_requests": []
+}

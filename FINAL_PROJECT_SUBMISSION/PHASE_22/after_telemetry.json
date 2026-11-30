@@ -1,0 +1,138 @@
+{
+  "phase": "after",
+  "shots": [
+    {
+      "file": "after_01_2d_campus_map.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 554011
+    },
+    {
+      "file": "after_01b_2d_map_plot.png",
+      "width": 890,
+      "height": 560,
+      "bytes": 94348
+    },
+    {
+      "file": "after_02_45deg_overview.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 272634
+    },
+    {
+      "file": "after_03_top_aerial.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 212034
+    },
+    {
+      "file": "after_04_fet_exterior.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 250963
+    },
+    {
+      "file": "after_05_fet_interior_2f.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 293394
+    },
+    {
+      "file": "after_06_canteen_exterior.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 196736
+    },
+    {
+      "file": "after_07_canteen_interior.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 178957
+    },
+    {
+      "file": "after_08_hostel_surroundings.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 309602
+    },
+    {
+      "file": "after_09_playground.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 297112
+    },
+    {
+      "file": "after_10_main_entrance_roads.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 306243
+    },
+    {
+      "file": "after_11_morning_lighting.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 276220
+    },
+    {
+      "file": "after_12_evening_lighting.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 312252
+    },
+    {
+      "file": "after_13_first_person_route.png",
+      "width": 999,
+      "height": 760,
+      "bytes": 206979
+    }
+  ],
+  "responsive": [
+    {
+      "vp": "1920x1080",
+      "w": 1920,
+      "sw": 1920,
+      "overflow": 0,
+      "iframes": 1
+    },
+    {
+      "vp": "1366x768",
+      "w": 1366,
+      "sw": 1366,
+      "overflow": 0,
+      "iframes": 1
+    },
+    {
+      "vp": "1280x720",
+      "w": 1280,
+      "sw": 1280,
+      "overflow": 0,
+      "iframes": 1
+    },
+    {
+      "vp": "768x1024",
+      "w": 768,
+      "sw": 768,
+      "overflow": 0,
+      "iframes": 1
+    },
+    {
+      "vp": "390x844",
+      "w": 390,
+      "sw": 390,
+      "overflow": 0,
+      "iframes": 1
+    }
+  ],
+  "scene_perf_metrics": {
+    "fps": 13,
+    "drawCalls": 1691,
+    "triangles": 58159,
+    "animatedDoorsCount": 63,
+    "canteenCutaway": false,
+    "lightingMode": "afternoon",
+    "isMobileViewport": false
+  },
+  "console_errors": [],
+  "exceptions": [],
+  "failed_requests": []
+}

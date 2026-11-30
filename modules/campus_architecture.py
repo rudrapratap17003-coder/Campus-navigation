@@ -114,45 +114,48 @@ def get_phase18_architecture_spec(campus_map: CampusMap) -> Dict[str, Any]:
         "lighting_presets": {
             "morning": {
                 "label": "Morning",
-                "bg": "#0C1F1A",
-                "fog": "#0C1F1A",
-                "sun_pos": [135, 130, 95],
-                "sun_color": "#FFF7ED",
-                "sun_intensity": 1.32,
-                "hemi_sky": "#E0F2FE",
-                "hemi_ground": "#0C291D",
-                "hemi_intensity": 0.96,
+                "bg": "#316487",
+                "fog": "#316487",
+                "sun_pos": [148, 86, 98],
+                "sun_color": "#FFE4B5",
+                "sun_intensity": 1.44,
+                "hemi_sky": "#E8F5FE",
+                "hemi_ground": "#234B30",
+                "hemi_intensity": 0.98,
                 "ambient_intensity": 0.56,
-                "exposure": 1.24,
-                "lamp_emissive": 0.18,
+                "exposure": 1.15,
+                "lamp_emissive": 0.10,
+                "window_emissive": 0.08,
             },
             "afternoon": {
                 "label": "Afternoon",
-                "bg": "#07130F",
-                "fog": "#07130F",
-                "sun_pos": [110, 180, 105],
-                "sun_color": "#FFFFFF",
-                "sun_intensity": 1.28,
-                "hemi_sky": "#D1FAE5",
-                "hemi_ground": "#061E14",
-                "hemi_intensity": 0.92,
-                "ambient_intensity": 0.58,
-                "exposure": 1.22,
-                "lamp_emissive": 0.25,
+                "bg": "#214D6B",
+                "fog": "#214D6B",
+                "sun_pos": [115, 195, 110],
+                "sun_color": "#FFFDF9",
+                "sun_intensity": 1.32,
+                "hemi_sky": "#E0F2FE",
+                "hemi_ground": "#1B3B24",
+                "hemi_intensity": 0.94,
+                "ambient_intensity": 0.52,
+                "exposure": 1.10,
+                "lamp_emissive": 0.14,
+                "window_emissive": 0.08,
             },
             "evening": {
                 "label": "Evening",
-                "bg": "#040A12",
-                "fog": "#040A12",
-                "sun_pos": [-115, 68, 125],
-                "sun_color": "#FDBA74",
-                "sun_intensity": 0.85,
-                "hemi_sky": "#60A5FA",
-                "hemi_ground": "#03100A",
-                "hemi_intensity": 0.62,
+                "bg": "#0B162B",
+                "fog": "#0B162B",
+                "sun_pos": [-128, 44, 118],
+                "sun_color": "#FF9E58",
+                "sun_intensity": 0.92,
+                "hemi_sky": "#5F8BB8",
+                "hemi_ground": "#091812",
+                "hemi_intensity": 0.58,
                 "ambient_intensity": 0.42,
-                "exposure": 1.15,
-                "lamp_emissive": 0.92,
+                "exposure": 1.18,
+                "lamp_emissive": 1.38,
+                "window_emissive": 0.44,
             },
         },
         "camera_bounds": {
@@ -187,38 +190,71 @@ def get_phase18_architecture_js() -> str:
       function regArchMat(m) { phase18Disposables.materials.push(m); return m; }
       function regArchTex(t) { phase18Disposables.textures.push(t); return t; }
 
+      function createProceduralSkyEnvTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 0, 128);
+        g.addColorStop(0.0, '#1B4B72');
+        g.addColorStop(0.42, '#88C4E8');
+        g.addColorStop(0.50, '#E2F1FA');
+        g.addColorStop(0.55, '#4A6E57');
+        g.addColorStop(1.0, '#173422');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 128);
+        const tex = regArchTex(new THREE.CanvasTexture(c));
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      const proceduralEnvTex = createProceduralSkyEnvTexture();
+
       const ARCH_MAT = {
-        frameDark: regArchMat(new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.36, metalness: 0.78 })),
-        stainless: regArchMat(new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.25, metalness: 0.86 })),
-        brassHandle: regArchMat(new THREE.MeshStandardMaterial({ color: 0xF5B942, roughness: 0.3, metalness: 0.85 })),
-        woodDoor: regArchMat(new THREE.MeshStandardMaterial({ color: 0x7C4A2D, roughness: 0.56, metalness: 0.08 })),
+        frameDark: regArchMat(new THREE.MeshStandardMaterial({ color: 0x24303F, roughness: 0.34, metalness: 0.78 })),
+        frameBronze: regArchMat(new THREE.MeshStandardMaterial({ color: 0x4A372B, roughness: 0.38, metalness: 0.65 })),
+        stainless: regArchMat(new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.24, metalness: 0.88 })),
+        brassHandle: regArchMat(new THREE.MeshStandardMaterial({ color: 0xF5B942, roughness: 0.28, metalness: 0.85 })),
+        woodDoor: regArchMat(new THREE.MeshStandardMaterial({ color: 0x8C5836, roughness: 0.54, metalness: 0.08 })),
         fireDoor: regArchMat(new THREE.MeshStandardMaterial({ color: 0x991B1B, roughness: 0.42, metalness: 0.35 })),
-        elevatorDoor: regArchMat(new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.25, metalness: 0.72 })),
-        doorGlass: regArchMat(new THREE.MeshStandardMaterial({ color: 0x7DD3FC, roughness: 0.12, metalness: 0.65, transparent: true, opacity: 0.46 })),
-        windowPane: regArchMat(new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x0EA5E9, emissiveIntensity: 0.18, roughness: 0.15, metalness: 0.72, transparent: true, opacity: 0.44 })),
-        sillStone: regArchMat(new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.78, metalness: 0.05 })),
-        stuccoWarm: regArchMat(new THREE.MeshStandardMaterial({ color: 0xD6C7B2, roughness: 0.82, metalness: 0.04 })),
-        stuccoSlate: regArchMat(new THREE.MeshStandardMaterial({ color: 0x2C3F37, roughness: 0.74, metalness: 0.08 })),
-        canteenWall: regArchMat(new THREE.MeshStandardMaterial({ color: 0x475B51, roughness: 0.72, metalness: 0.08 })),
-        terracotta: regArchMat(new THREE.MeshStandardMaterial({ color: 0xB45309, roughness: 0.68, metalness: 0.08 })),
-        tileLight: regArchMat(new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.42, metalness: 0.1 })),
-        tileAccent: regArchMat(new THREE.MeshStandardMaterial({ color: 0x1E3A30, roughness: 0.5, metalness: 0.12 })),
-        tableMaple: regArchMat(new THREE.MeshStandardMaterial({ color: 0xC48A52, roughness: 0.46, metalness: 0.08 })),
+        elevatorDoor: regArchMat(new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.24, metalness: 0.74 })),
+        doorGlass: regArchMat(new THREE.MeshPhysicalMaterial({ color: 0x76C7F0, emissive: 0x0EA5E9, emissiveIntensity: 0.08, roughness: 0.08, metalness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.06, reflectivity: 0.94, envMap: proceduralEnvTex, envMapIntensity: 1.35, transparent: true, opacity: 0.46 })),
+        windowPane: regArchMat(new THREE.MeshPhysicalMaterial({ color: 0x5FB7E8, emissive: 0x0284C7, emissiveIntensity: 0.10, roughness: 0.08, metalness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.06, reflectivity: 0.94, envMap: proceduralEnvTex, envMapIntensity: 1.38, transparent: true, opacity: 0.42 })),
+        windowGlassBlue: regArchMat(new THREE.MeshPhysicalMaterial({ color: 0x5FB7E8, emissive: 0x0284C7, emissiveIntensity: 0.10, roughness: 0.08, metalness: 0.20, clearcoat: 1.0, clearcoatRoughness: 0.06, reflectivity: 0.94, envMap: proceduralEnvTex, envMapIntensity: 1.38, transparent: true, opacity: 0.42 })),
+        windowGlassNeutral: regArchMat(new THREE.MeshPhysicalMaterial({ color: 0xB8C7D6, emissive: 0x475569, emissiveIntensity: 0.08, roughness: 0.09, metalness: 0.24, clearcoat: 1.0, clearcoatRoughness: 0.07, reflectivity: 0.90, envMap: proceduralEnvTex, envMapIntensity: 1.35, transparent: true, opacity: 0.48 })),
+        windowGlassGreen: regArchMat(new THREE.MeshPhysicalMaterial({ color: 0x70C5A9, emissive: 0x0F766E, emissiveIntensity: 0.08, roughness: 0.09, metalness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.07, reflectivity: 0.90, envMap: proceduralEnvTex, envMapIntensity: 1.32, transparent: true, opacity: 0.44 })),
+        sillStone: regArchMat(new THREE.MeshStandardMaterial({ color: 0x9CA6B2, roughness: 0.72, metalness: 0.06 })),
+        stuccoWarm: regArchMat(new THREE.MeshStandardMaterial({ color: 0xEAE2D3, roughness: 0.78, metalness: 0.04 })),
+        stuccoSlate: regArchMat(new THREE.MeshStandardMaterial({ color: 0x35404B, roughness: 0.78, metalness: 0.08 })),
+        canteenWall: regArchMat(new THREE.MeshStandardMaterial({ color: 0xEFE6D6, roughness: 0.76, metalness: 0.04 })),
+        canteenTrimSage: regArchMat(new THREE.MeshStandardMaterial({ color: 0x3C6B59, roughness: 0.56, metalness: 0.16 })),
+        canteenTimber: regArchMat(new THREE.MeshStandardMaterial({ color: 0x9A633C, roughness: 0.62, metalness: 0.06 })),
+        academicBlue: regArchMat(new THREE.MeshStandardMaterial({ color: 0x4A6B88, roughness: 0.58, metalness: 0.16 })),
+        hostelOchre: regArchMat(new THREE.MeshStandardMaterial({ color: 0xD2A968, roughness: 0.68, metalness: 0.06 })),
+        terracotta: regArchMat(new THREE.MeshStandardMaterial({ color: 0xB86A4D, roughness: 0.68, metalness: 0.06 })),
+        tileLight: regArchMat(new THREE.MeshStandardMaterial({ color: 0xD9E0E6, roughness: 0.42, metalness: 0.08 })),
+        tileAccent: regArchMat(new THREE.MeshStandardMaterial({ color: 0x2F5E4E, roughness: 0.5, metalness: 0.1 })),
+        tableMaple: regArchMat(new THREE.MeshStandardMaterial({ color: 0xC48A52, roughness: 0.48, metalness: 0.06 })),
         chairTeal: regArchMat(new THREE.MeshStandardMaterial({ color: 0x0F766E, roughness: 0.52, metalness: 0.12 })),
         chairFrame: regArchMat(new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.78 })),
-        corridorSoffit: regArchMat(new THREE.MeshStandardMaterial({ color: 0x1A3128, roughness: 0.72, metalness: 0.08, side: THREE.DoubleSide })),
+        corridorSoffit: regArchMat(new THREE.MeshStandardMaterial({ color: 0x2E3B46, roughness: 0.70, metalness: 0.10, side: THREE.DoubleSide })),
         backsplashTile: regArchMat(new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.35, metalness: 0.1 })),
         graniteCounter: regArchMat(new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.28, metalness: 0.22 })),
-        sneezeGlass: regArchMat(new THREE.MeshStandardMaterial({ color: 0xBAE6FD, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.34, depthWrite: false })),
+        sneezeGlass: regArchMat(new THREE.MeshPhysicalMaterial({ color: 0xBAE6FD, roughness: 0.06, metalness: 0.12, clearcoat: 1.0, transparent: true, opacity: 0.34, depthWrite: false })),
         kitchenSteel: regArchMat(new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.35, metalness: 0.72 })),
-        rampDeck: regArchMat(new THREE.MeshStandardMaterial({ color: 0x10B981, roughness: 0.68, metalness: 0.08 })),
-        rampBorder: regArchMat(new THREE.MeshStandardMaterial({ color: 0x35D99A, roughness: 0.55, metalness: 0.12 })),
+        rampDeck: regArchMat(new THREE.MeshStandardMaterial({ color: 0x16A36A, roughness: 0.65, metalness: 0.08 })),
+        rampBorder: regArchMat(new THREE.MeshStandardMaterial({ color: 0x35D99A, roughness: 0.52, metalness: 0.12 })),
+        parkingPad: regArchMat(new THREE.MeshStandardMaterial({ color: 0x37414B, roughness: 0.86, metalness: 0.05 })),
+        parkingAdaBlue: regArchMat(new THREE.MeshStandardMaterial({ color: 0x2563EB, roughness: 0.72, metalness: 0.08 })),
         ceilingLed: regArchMat(new THREE.MeshStandardMaterial({ color: 0xF8FAFC, emissive: 0xE0F2FE, emissiveIntensity: 0.75, roughness: 0.2 })),
-        streetLampGlow: regArchMat(new THREE.MeshStandardMaterial({ color: 0xFEF08A, emissive: 0xFBBF24, emissiveIntensity: 0.32, roughness: 0.2 })),
-        shrubLeaf: regArchMat(new THREE.MeshStandardMaterial({ color: 0x1E5631, roughness: 0.88 })),
+        streetLampGlow: regArchMat(new THREE.MeshStandardMaterial({ color: 0xFEF08A, emissive: 0xFBBF24, emissiveIntensity: 0.28, roughness: 0.2 })),
+        shrubLeaf: regArchMat(new THREE.MeshStandardMaterial({ color: 0x26663B, roughness: 0.86 })),
+        shrubLight: regArchMat(new THREE.MeshStandardMaterial({ color: 0x3A834D, roughness: 0.84 })),
+        planterStone: regArchMat(new THREE.MeshStandardMaterial({ color: 0xB8C0C8, roughness: 0.78 })),
         fenceMesh: regArchMat(new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.65, wireframe: false })),
-        balustradeGlass: regArchMat(new THREE.MeshStandardMaterial({ color: 0x7DD3FC, roughness: 0.1, metalness: 0.4, transparent: true, opacity: 0.28, depthWrite: false })),
-        signBack: regArchMat(new THREE.MeshStandardMaterial({ color: 0x07130F, roughness: 0.4, metalness: 0.45 }))
+        balustradeGlass: regArchMat(new THREE.MeshPhysicalMaterial({ color: 0x7DD3FC, roughness: 0.08, metalness: 0.18, clearcoat: 0.9, transparent: true, opacity: 0.30, depthWrite: false })),
+        signBack: regArchMat(new THREE.MeshStandardMaterial({ color: 0x091A14, roughness: 0.4, metalness: 0.45 }))
       };
 
       const SHARED_ARCH_GEO = {
@@ -352,37 +388,45 @@ def get_phase18_architecture_js() -> str:
         return doorRoot;
       }
 
+      function resolveGlassVariant(variant) {
+        if (variant === 'green') return { key: 'windowGlassGreen', mat: ARCH_MAT.windowGlassGreen };
+        if (variant === 'neutral') return { key: 'windowGlassNeutral', mat: ARCH_MAT.windowGlassNeutral };
+        return { key: 'windowGlassBlue', mat: ARCH_MAT.windowGlassBlue };
+      }
+
       function createWindowBay(opts = {}) {
         const w = opts.width || 4.8;
         const h = opts.height || 2.4;
         const cols = Math.max(1, opts.cols || 3);
         const depth = opts.depth || 0.2;
+        const frameMat = opts.warmFrame ? ARCH_MAT.frameBronze : ARCH_MAT.frameDark;
+        const gVar = resolveGlassVariant(opts.variant || 'blue');
         const winGrp = new THREE.Group();
 
-        const pane = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.windowPane);
+        const pane = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, gVar.mat);
         pane.scale.set(w - 0.14, h - 0.14, depth * 0.45);
         pane.position.y = h * 0.5;
         winGrp.add(pane);
 
-        // Top header, bottom frame & projecting stone sill
-        const hdr = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.frameDark);
-        hdr.scale.set(w + 0.16, 0.12, depth);
+        // Top header, transom divider, bottom frame & projecting limestone sill
+        const hdr = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, frameMat);
+        hdr.scale.set(w + 0.18, 0.13, depth);
         hdr.position.y = h;
         winGrp.add(hdr);
 
-        const transom = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.frameDark);
+        const transom = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, frameMat);
         transom.scale.set(w, 0.08, depth);
         transom.position.y = h * 0.68;
         winGrp.add(transom);
 
         const sill = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.sillStone);
-        sill.scale.set(w + 0.28, 0.14, depth + 0.22);
+        sill.scale.set(w + 0.30, 0.15, depth + 0.24);
         sill.position.y = 0.02;
         winGrp.add(sill);
 
         for (let i = 0; i <= cols; i++) {
           const mx = -w / 2 + (w * i) / cols;
-          const mull = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.frameDark);
+          const mull = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, frameMat);
           mull.scale.set(0.09, h, depth);
           mull.position.set(mx, h * 0.5, 0);
           winGrp.add(mull);
@@ -423,13 +467,14 @@ def get_phase18_architecture_js() -> str:
         const h = opts.height || 2.4;
         const cols = Math.max(1, opts.cols || 3);
         const depth = opts.depth || 0.2;
+        const gVar = resolveGlassVariant(opts.variant || 'blue');
         const cos = Math.cos(rotY);
         const sin = Math.sin(rotY);
         function addLocal(matKey, mat, lx, ly, lz = 0, sx, sy, sz) {
           batch.addBox(matKey, mat, cx + lx * cos + lz * sin, cy + ly, cz - lx * sin + lz * cos, sx, sy, sz, 0, rotY, 0);
         }
-        addLocal('windowPane', ARCH_MAT.windowPane, 0, h * 0.5, 0, w - 0.14, h - 0.14, depth * 0.45);
-        addLocal('frameDark', ARCH_MAT.frameDark, 0, h, 0, w + 0.16, 0.12, depth);
+        addLocal(gVar.key, gVar.mat, 0, h * 0.5, 0, w - 0.14, h - 0.14, depth * 0.45);
+        addLocal('frameDark', ARCH_MAT.frameDark, 0, h, 0, w + 0.18, 0.12, depth);
         addLocal('frameDark', ARCH_MAT.frameDark, 0, h * 0.68, 0, w, 0.08, depth);
         addLocal('sillStone', ARCH_MAT.sillStone, 0, 0.02, 0, w + 0.28, 0.14, depth + 0.22);
         for (let i = 0; i <= cols; i++) {
@@ -496,11 +541,11 @@ def get_phase18_architecture_js() -> str:
             const radius = 33.4;
             // Skip front ground portico center glazing bay to avoid overlapping doors
             if (fl === 0 && seg === 0) continue;
-            collectWindowBayInto(fBatch, Math.sin(ang) * radius, fy + 1.15, Math.cos(ang) * radius, ang, { width: 9.8, height: 2.9, cols: 4, depth: 0.24 });
+            collectWindowBayInto(fBatch, Math.sin(ang) * radius, fy + 1.15, Math.cos(ang) * radius, ang, { width: 9.8, height: 2.9, cols: 4, depth: 0.24, variant: 'blue' });
 
             // Inner courtyard clerestory windows overlooking central amphitheater (1F-4F)
             if (fl >= 1 && !isMobileViewport) {
-              collectWindowBayInto(fBatch, Math.sin(ang) * 16.5, fy + 1.25, Math.cos(ang) * 16.5, ang + Math.PI, { width: 5.4, height: 2.1, cols: 3, depth: 0.16 });
+              collectWindowBayInto(fBatch, Math.sin(ang) * 16.5, fy + 1.25, Math.cos(ang) * 16.5, ang + Math.PI, { width: 5.4, height: 2.1, cols: 3, depth: 0.16, variant: 'neutral' });
             }
           }
 
@@ -661,11 +706,11 @@ def get_phase18_architecture_js() -> str:
           ew.castShadow = true;
           shellGroup.add(ew);
 
-          // Window Bays along East & West elevations
+          // Window Bays along East & West elevations (green-tinted architectural glass + warm bronze frames)
           [-4.8, 4.8].forEach(wz => {
-            const win = createWindowBay({ width: 6.2, height: 2.8, cols: 3, depth: 0.22 });
+            const win = createWindowBay({ width: 6.8, height: 3.1, cols: 3, depth: 0.22, variant: 'green', warmFrame: true });
             win.rotation.y = wx > 0 ? Math.PI / 2 : -Math.PI / 2;
-            win.position.set(wx + (wx > 0 ? 0.24 : -0.24), 1.55, wz);
+            win.position.set(wx + (wx > 0 ? 0.24 : -0.24), 1.45, wz);
             shellGroup.add(win);
           });
         });
@@ -678,10 +723,16 @@ def get_phase18_architecture_js() -> str:
           sw.castShadow = true;
           shellGroup.add(sw);
 
-          const winS = createWindowBay({ width: 9.6, height: 2.9, cols: 4, depth: 0.22 });
-          winS.position.set(sx, 1.55, d / 2 - 0.02);
+          const winS = createWindowBay({ width: 10.6, height: 3.25, cols: 4, depth: 0.22, variant: 'green', warmFrame: true });
+          winS.position.set(sx, 1.35, d / 2 - 0.02);
           shellGroup.add(winS);
         });
+
+        // Muted sage-green upper cornice trim attached to toggleable roofGroup so Canteen Cutaway opens completely
+        const topSageTrim = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.canteenTrimSage);
+        topSageTrim.scale.set(w + 0.3, 0.45, d + 0.3);
+        topSageTrim.position.set(0, wallH + 0.18, 0);
+        roofGroup.add(topSageTrim);
 
         // South Portico Lintel above Double Doors
         const doorLintel = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.canteenWall);
@@ -701,18 +752,34 @@ def get_phase18_architecture_js() -> str:
         porchDeck.receiveShadow = true;
         shellGroup.add(porchDeck);
 
-        const porchCanopy = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.terracotta);
+        const porchCanopy = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.canteenTrimSage);
         porchCanopy.scale.set(22.4, 0.42, 4.4);
         porchCanopy.position.set(0, 4.35, d / 2 + 2.0);
         porchCanopy.castShadow = true;
         shellGroup.add(porchCanopy);
 
+        const porchWoodFascia = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.canteenTimber);
+        porchWoodFascia.scale.set(22.5, 0.18, 4.5);
+        porchWoodFascia.position.set(0, 4.08, d / 2 + 2.0);
+        shellGroup.add(porchWoodFascia);
+
         [-8.8, -3.4, 3.4, 8.8].forEach(cx => {
-          const pCol = new THREE.Mesh(SHARED_ARCH_GEO.columnRound, ARCH_MAT.stuccoWarm);
+          const pCol = new THREE.Mesh(SHARED_ARCH_GEO.columnRound, ARCH_MAT.canteenTimber);
           pCol.scale.set(0.85, 4.0, 0.85);
           pCol.position.set(cx, 2.2, d / 2 + 3.8);
           pCol.castShadow = true;
           shellGroup.add(pCol);
+        });
+
+        // Framed exterior planter boxes cleanly flanking the Canteen corners (outside wheelchair ramp & doorway)
+        [-17.2, 17.2].forEach(px => {
+          const pBox = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.planterStone);
+          pBox.scale.set(2.4, 0.52, 1.4);
+          pBox.position.set(px, 0.26, d / 2 + 2.4);
+          const pLeaf = new THREE.Mesh(SHARED_ARCH_GEO.shrubCluster, ARCH_MAT.shrubLeaf);
+          pLeaf.scale.set(0.95, 0.65, 0.72);
+          pLeaf.position.set(px, 0.85, d / 2 + 2.4);
+          shellGroup.add(pBox, pLeaf);
         });
 
         // Prominent CANTEEN Signboard on Porch Fascia
@@ -950,69 +1017,117 @@ def get_phase18_architecture_js() -> str:
         const h = bld.height || 10;
 
         if (bid === 'BLD_HOSTELS') {
-          [-10.5, 10.5].forEach((wx, idx) => {
+          [-11.5, 11.5].forEach((wx, idx) => {
             const wingDoor = createDoorGroup({ width: 2.2, height: 2.5, isDouble: true, isGlazed: true });
-            wingDoor.position.set(wx, 0.18, d * 0.45);
+            wingDoor.position.set(wx, 0.18, 17.0);
             bGroup.add(wingDoor);
 
             for (let fl = 0; fl < 3; fl++) {
-              const win = createWindowBay({ width: 12.2, height: 2.1, cols: 5, depth: 0.18 });
-              win.position.set(wx, 3.6 + fl * 3.8, d * 0.45 + 0.1);
-              bGroup.add(win);
+              const winS = createWindowBay({ width: 12.6, height: 2.1, cols: 5, depth: 0.2, variant: 'neutral', warmFrame: true });
+              winS.position.set(wx, 3.5 + fl * 3.8, 17.05);
+              bGroup.add(winS);
+
+              const winN = createWindowBay({ width: 12.6, height: 2.1, cols: 5, depth: 0.2, variant: 'neutral', warmFrame: true });
+              winN.rotation.y = Math.PI;
+              winN.position.set(wx, 3.5 + fl * 3.8, -17.05);
+              bGroup.add(winN);
             }
             const sign = createSignboardMesh(idx === 0 ? 'HOSTEL WING WEST' : 'HOSTEL WING EAST', 8.5, 0.95, '#60A5FA');
-            sign.position.set(wx, 3.1, d * 0.46 + 0.25);
+            sign.position.set(wx, 3.1, 17.22);
             bGroup.add(sign);
           });
         } else if (bid === 'BLD_ADMIN') {
-          const admDoor = createDoorGroup({ width: 2.8, height: 2.8, isDouble: true, isGlazed: true });
-          admDoor.position.set(0, 0.4, d * 0.46);
+          const admDoor = createDoorGroup({ width: 3.0, height: 2.9, isDouble: true, isGlazed: true });
+          admDoor.position.set(0, 0.4, d * 0.46 + 0.1);
           bGroup.add(admDoor);
-          const admWin = createWindowBay({ width: 16.0, height: 2.6, cols: 6, depth: 0.2 });
-          admWin.position.set(0, 5.1, d * 0.46);
-          bGroup.add(admWin);
+          const admCurtain = createWindowBay({ width: 12.0, height: 3.2, cols: 5, depth: 0.22, variant: 'neutral' });
+          admCurtain.position.set(0, 4.9, d * 0.46 + 0.12);
+          bGroup.add(admCurtain);
+          [-w * 0.5 - 0.05, w * 0.5 + 0.05].forEach(ex => {
+            const sideWin = createWindowBay({ width: 12.4, height: 2.6, cols: 4, depth: 0.2, variant: 'neutral' });
+            sideWin.rotation.y = ex > 0 ? Math.PI / 2 : -Math.PI / 2;
+            sideWin.position.set(ex, 4.6, 0);
+            bGroup.add(sideWin);
+          });
+          [-8.2, 8.2].forEach(px => {
+            const plBox = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.planterStone);
+            plBox.scale.set(2.2, 0.48, 1.5);
+            plBox.position.set(px, 0.24, d * 0.48 + 1.8);
+            const plShrub = new THREE.Mesh(SHARED_ARCH_GEO.shrubCluster, ARCH_MAT.shrubLeaf);
+            plShrub.scale.set(0.82, 0.58, 0.65);
+            plShrub.position.set(px, 0.78, d * 0.48 + 1.8);
+            bGroup.add(plBox, plShrub);
+          });
           const admSign = createSignboardMesh('ADMINISTRATION BLOCK', 10.2, 1.05, '#35D99A');
-          admSign.position.set(0, 4.15, d * 0.48);
+          admSign.position.set(0, 4.15, d * 0.48 + 0.1);
           bGroup.add(admSign);
         } else if (bid === 'BLD_EAST_ACADEMIC') {
           const eastDoor = createDoorGroup({ width: 2.6, height: 2.7, isDouble: true, isGlazed: true });
           eastDoor.rotation.y = -Math.PI / 2;
-          eastDoor.position.set(-w * 0.46, 0.2, 0);
+          eastDoor.position.set(-20.1, 0.2, 0);
           bGroup.add(eastDoor);
-          const eastWin = createWindowBay({ width: 18.0, height: 2.6, cols: 6, depth: 0.2 });
-          eastWin.rotation.y = -Math.PI / 2;
-          eastWin.position.set(-w * 0.46, 5.2, 0);
-          bGroup.add(eastWin);
+          for (let fl = 0; fl < 2; fl++) {
+            const eastWinW = createWindowBay({ width: 22.0, height: 2.6, cols: 7, depth: 0.22, variant: 'blue' });
+            eastWinW.rotation.y = -Math.PI / 2;
+            eastWinW.position.set(-20.1, 3.8 + fl * 4.4, 0);
+            bGroup.add(eastWinW);
+
+            const eastWinS = createWindowBay({ width: 18.0, height: 2.6, cols: 6, depth: 0.22, variant: 'blue' });
+            eastWinS.position.set(8.0, 3.6 + fl * 4.2, 13.1);
+            bGroup.add(eastWinS);
+          }
+          // Vertical muted architectural blue sunshade fins along East hall wing
+          for (let fz = -9; fz <= 9; fz += 6) {
+            const fin = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.academicBlue);
+            fin.scale.set(0.55, 10.4, 0.35);
+            fin.position.set(20.1, 5.2, fz);
+            bGroup.add(fin);
+          }
           const eastSign = createSignboardMesh('EAST ACADEMIC COMPLEX', 10.6, 1.05, '#35D99A');
           eastSign.rotation.y = -Math.PI / 2;
-          eastSign.position.set(-w * 0.48, 3.9, 0);
+          eastSign.position.set(-20.3, 3.9, 0);
           bGroup.add(eastSign);
         } else if (bid === 'BLD_COLOSSEUM') {
+          const arenaGlass = createWindowBay({ width: 12.0, height: 3.4, cols: 5, depth: 0.24, variant: 'neutral' });
+          arenaGlass.position.set(0, 4.2, 19.6);
+          bGroup.add(arenaGlass);
           const arenaDoor = createDoorGroup({ width: 3.6, height: 3.1, isDouble: true, isGlazed: true });
           arenaDoor.position.set(0, 0.2, 20.1);
           bGroup.add(arenaDoor);
           const colSign = createSignboardMesh('THE COLOSSEUM ARENA', 11.4, 1.15, '#F5B942');
-          colSign.position.set(0, 4.8, 20.3);
+          colSign.position.set(0, 8.2, 20.3);
           bGroup.add(colSign);
         } else if (bid === 'BLD_AQUATICS') {
           const aqDoor = createDoorGroup({ width: 2.4, height: 2.5, isDouble: true, isGlazed: true });
           aqDoor.position.set(0, 0.2, d * 0.48);
           bGroup.add(aqDoor);
+          const aqSideWin = createWindowBay({ width: 14.0, height: 2.8, cols: 5, depth: 0.18, variant: 'blue' });
+          aqSideWin.rotation.y = Math.PI / 2;
+          aqSideWin.position.set(-9.9, 1.5, 0);
+          bGroup.add(aqSideWin);
         } else if (bid === 'BLD_AEROSPACE') {
-          const hDoor = createDoorGroup({ width: 3.8, height: 3.2, isDouble: true, isFireExit: false });
+          const hDoor = createDoorGroup({ width: 3.8, height: 3.2, isDouble: true, isGlazed: true });
           hDoor.position.set(0, 0.2, d * 0.48);
           bGroup.add(hDoor);
+          const clere = createWindowBay({ width: 18.0, height: 1.5, cols: 6, depth: 0.2, variant: 'blue' });
+          clere.rotation.y = Math.PI / 2;
+          clere.position.set(11.1, 3.2, 0);
+          bGroup.add(clere);
           const hSign = createSignboardMesh('AEROSPACE RESEARCH HANGAR', 11.2, 1.0, '#60A5FA');
           hSign.position.set(0, 4.4, d * 0.5);
           bGroup.add(hSign);
         } else if (bid === 'BLD_HOSTEL_NORTH') {
-          [-16, 16].forEach(hx => {
-            const win = createWindowBay({ width: 14.0, height: 2.2, cols: 5, depth: 0.18 });
-            win.position.set(hx, 4.0, d * 0.46);
+          [-17, 0, 17].forEach(hx => {
+            const win = createWindowBay({ width: 10.6, height: 2.2, cols: 4, depth: 0.18, variant: 'neutral', warmFrame: true });
+            win.position.set(hx, 3.8, 7.05);
             bGroup.add(win);
+            const winBack = createWindowBay({ width: 10.6, height: 2.2, cols: 4, depth: 0.18, variant: 'neutral', warmFrame: true });
+            winBack.rotation.y = Math.PI;
+            winBack.position.set(hx, 3.8, -7.05);
+            bGroup.add(winBack);
           });
           const nhSign = createSignboardMesh('NORTH HOSTEL CLUSTER', 10.4, 0.95, '#60A5FA');
-          nhSign.position.set(0, 3.4, d * 0.48);
+          nhSign.position.set(0, 7.6, 7.25);
           bGroup.add(nhSign);
         } else if (bid === 'BLD_WEST_SUBSTATION') {
           const utilDoor = createDoorGroup({ width: 1.6, height: 2.2, isDouble: false, isFireExit: true });
@@ -1038,57 +1153,78 @@ def get_phase18_architecture_js() -> str:
         const blds = DATA.buildings || [];
         for (let i = 0; i < blds.length; i++) {
           const b = blds[i];
-          const hw = (b.width || 24) * 0.5 + pad + 1.5;
-          const hd = (b.depth || 20) * 0.5 + pad + 1.5;
+          const hw = (b.width || 24) * 0.5 + pad + 1.8;
+          const hd = (b.depth || 20) * 0.5 + pad + 1.8;
           if (Math.abs(x - b.center_x) < hw && Math.abs(z - b.center_z) < hd) return false;
         }
+        // Protect FET radial portico & West accessible ramp apron explicitly
+        if (Math.hypot(x, z) < 42.5 + pad) return false;
+        if (Math.abs(x) < 12 && z >= 28 && z <= 48) return false;
+
         const roads = DATA.roads || [];
         for (let i = 0; i < roads.length; i++) {
           const pts = roads[i].points || [];
-          const halfW = (roads[i].width_m || 5.0) * 0.5 + pad;
+          const halfW = (roads[i].width_m || 5.0) * 0.5 + pad + 0.6;
           for (let j = 0; j < pts.length - 1; j++) {
             if (distToSegmentSq(x, z, pts[j][0], pts[j][1], pts[j + 1][0], pts[j + 1][1]) < halfW * halfW) {
               return false;
             }
           }
         }
+        // Protect ALL outdoor walkable pathways & wheelchair turning zones from tree/bush placement
+        const pws = DATA.pathways || [];
+        const pathClearSq = Math.max(2.6, pad) * Math.max(2.6, pad);
+        for (let i = 0; i < pws.length; i++) {
+          const pe = pws[i];
+          if (pe.is_cross_floor || pe.source_floor !== -1) continue;
+          const sp = pe.source_pos, dp = pe.dest_pos;
+          if (!sp || !dp) continue;
+          if (distToSegmentSq(x, z, sp.x, sp.z, dp.x, dp.z) < pathClearSq) return false;
+        }
         // Protect Sports Plaza (65, -5), North Twin Courts (56, -56), South Retention Pond (-34, 98), Parking Zones
-        if (Math.abs(x - 65) < 20 && Math.abs(z + 5) < 14) return false;
-        if (Math.abs(x - 56) < 15 && Math.abs(z + 56) < 12) return false;
-        if (Math.abs(x + 34) < 18 && Math.abs(z - 98) < 14) return false;
-        if (Math.abs(x - 25) < 12 && Math.abs(z - 105) < 10) return false;
-        if (Math.abs(x + 48) < 11 && Math.abs(z - 12) < 10) return false;
+        if (Math.abs(x - 65) < 21 && Math.abs(z + 5) < 15) return false;
+        if (Math.abs(x - 56) < 16 && Math.abs(z + 56) < 13) return false;
+        if (Math.abs(x + 34) < 19 && Math.abs(z - 98) < 15) return false;
+        if (Math.abs(x - 25) < 13 && Math.abs(z - 105) < 10) return false;
+        if (Math.abs(x + 48) < 12 && Math.abs(z - 12) < 10) return false;
         return true;
       }
 
       function buildCampusEnvironmentInfra(outdoorGroup, stripeMat, mullionMat) {
         const dummy = new THREE.Object3D();
 
-        // 1. Instanced Shrubs / Hedges along Main Campus Lawn & Quadrangle Borders
-        const shrubCoords = [];
-        for (let i = 0; i < 160; i++) {
+        // 1. Two-Tone Instanced Shrubs / Hedges along Clear Lawn Borders & Quad Gardens
+        const shrubDarkCoords = [];
+        const shrubLightCoords = [];
+        for (let i = 0; i < 200; i++) {
           const a = i * 2.39996;
-          const r = 46 + (i % 19) * 5.8;
+          const r = 46 + (i % 21) * 5.6;
           const sx = Math.cos(a) * r + 18;
           const sz = Math.sin(a) * r - 12;
-          if (sx > -90 && sx < 168 && sz > -146 && sz < 136 && isClearForLandscaping(sx, sz, 3.0)) {
-            shrubCoords.push([sx, sz, 0.72 + (i % 4) * 0.16]);
+          if (sx > -90 && sx < 168 && sz > -146 && sz < 136 && isClearForLandscaping(sx, sz, 2.8)) {
+            if (i % 3 === 0) shrubLightCoords.push([sx, sz, 0.68 + (i % 3) * 0.14]);
+            else shrubDarkCoords.push([sx, sz, 0.72 + (i % 4) * 0.14]);
           }
         }
-        const shrubLimit = Math.min(isMobileViewport ? 48 : 85, shrubCoords.length);
-        if (shrubLimit > 0) {
-          const instShrubs = new THREE.InstancedMesh(SHARED_ARCH_GEO.shrubCluster, ARCH_MAT.shrubLeaf, shrubLimit);
-          for (let i = 0; i < shrubLimit; i++) {
-            const [sx, sz, sc] = shrubCoords[i];
-            dummy.position.set(sx, 0.55 * sc, sz);
-            dummy.scale.set(sc * 1.15, sc * 0.78, sc * 1.15);
-            dummy.rotation.set(0, i * 0.6, 0);
-            dummy.updateMatrix();
-            instShrubs.setMatrixAt(i, dummy.matrix);
+        [
+          [shrubDarkCoords, ARCH_MAT.shrubLeaf, isMobileViewport ? 42 : 70],
+          [shrubLightCoords, ARCH_MAT.shrubLight, isMobileViewport ? 22 : 38]
+        ].forEach(([coords, sMat, cap]) => {
+          const lim = Math.min(cap, coords.length);
+          if (lim > 0) {
+            const inst = new THREE.InstancedMesh(SHARED_ARCH_GEO.shrubCluster, sMat, lim);
+            for (let i = 0; i < lim; i++) {
+              const [sx, sz, sc] = coords[i];
+              dummy.position.set(sx, 0.52 * sc, sz);
+              dummy.scale.set(sc * 1.18, sc * 0.76, sc * 1.18);
+              dummy.rotation.set(0, i * 0.7, 0);
+              dummy.updateMatrix();
+              inst.setMatrixAt(i, dummy.matrix);
+            }
+            inst.instanceMatrix.needsUpdate = true;
+            outdoorGroup.add(inst);
           }
-          instShrubs.instanceMatrix.needsUpdate = true;
-          outdoorGroup.add(instShrubs);
-        }
+        });
 
         // 2. Instanced Campus Streetlights along NH-948, Entrance Ave, FET Loop & Canteen Promenade
         const lampPts = [
@@ -1115,37 +1251,55 @@ def get_phase18_architecture_js() -> str:
           outdoorGroup.add(polesInst, headsInst);
         }
 
-        // 3. Crisp Parking Stall Stripes (Accessible Parking A & FET West Parking)
-        [[25, 105, 5], [-48, 12, 4]].forEach(([px, pz, bays]) => {
-          const pad = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.stuccoSlate);
-          pad.scale.set(bays * 3.4 + 2, 0.08, 7.6);
-          pad.position.set(px, 0.04, pz);
+        // 3. Crisp Parking Zones (Accessible Parking A & FET West Parking with kerb border & ADA bay)
+        [[25, 105, 5, true], [-48, 12, 4, false]].forEach(([px, pz, bays, hasAdaBay]) => {
+          const kerb = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.planterStone);
+          kerb.scale.set(bays * 3.4 + 2.6, 0.08, 8.2);
+          kerb.position.set(px, 0.02, pz);
+          outdoorGroup.add(kerb);
+
+          const pad = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.parkingPad);
+          pad.scale.set(bays * 3.4 + 2.0, 0.09, 7.6);
+          pad.position.set(px, 0.045, pz);
+          pad.receiveShadow = true;
           outdoorGroup.add(pad);
+
+          if (hasAdaBay) {
+            const adaPad = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.parkingAdaBlue);
+            adaPad.scale.set(3.0, 0.095, 5.2);
+            adaPad.position.set(px - bays * 1.7 + 1.7, 0.05, pz);
+            outdoorGroup.add(adaPad);
+          }
           for (let b = 0; b <= bays; b++) {
             const bx = px - (bays * 1.7) + b * 3.4;
             const line = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, stripeMat);
-            line.scale.set(0.14, 0.09, 5.4);
+            line.scale.set(0.14, 0.10, 5.4);
             line.position.set(bx, 0.055, pz);
             outdoorGroup.add(line);
           }
           const parkSign = createSignboardMesh('ACCESSIBLE PARKING', 4.4, 0.8, '#60A5FA', '#0F172A');
-          parkSign.position.set(px, 2.3, pz - 4.0);
+          parkSign.position.set(px, 2.3, pz - 4.2);
           outdoorGroup.add(parkSign);
         });
 
-        // 4. Cricket Stadium Sightscreen & Playground Perimeter Fence Posts
+        // 4. Cricket Stadium Sightscreen & Playground Perimeter Seating
         const sightscreen = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, stripeMat);
         sightscreen.scale.set(11.0, 4.2, 0.55);
         sightscreen.position.set(30, 2.1, -121);
         outdoorGroup.add(sightscreen);
 
-        // Outdoor Park Benches around Central Quad & FET Portico Plaza
-        [[24, 52, 0], [34, 52, 0], [50, 36, Math.PI], [-8, 40, 0], [8, 40, 0]].forEach(([bx, bz, rot]) => {
-          const bench = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.tableMaple);
-          bench.scale.set(2.2, 0.42, 0.72);
-          bench.position.set(bx, 0.36, bz);
-          bench.rotation.y = rot;
-          outdoorGroup.add(bench);
+        // Two-part Park Benches in Shaded Plaza & Parkland Corners (strictly checked against pathways)
+        [[24, 52, 0], [34, 52, 0], [50, 36, Math.PI], [-9, 44, 0], [9, 44, 0], [-22, 84, Math.PI * 0.25], [80, -18, -Math.PI * 0.5]].forEach(([bx, bz, rot]) => {
+          if (!isClearForLandscaping(bx, bz, 1.2) && Math.hypot(bx, bz) < 42.5) return;
+          const bSeat = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.tableMaple);
+          bSeat.scale.set(2.2, 0.14, 0.68);
+          bSeat.position.set(bx, 0.44, bz);
+          bSeat.rotation.y = rot;
+          const bBase = new THREE.Mesh(SHARED_ARCH_GEO.unitBox, ARCH_MAT.frameDark);
+          bBase.scale.set(1.9, 0.36, 0.52);
+          bBase.position.set(bx, 0.20, bz);
+          bBase.rotation.y = rot;
+          outdoorGroup.add(bSeat, bBase);
         });
 
         // Campus Directional Signposts at Major Junctions
@@ -1175,6 +1329,7 @@ def get_phase18_architecture_js() -> str:
         if (ctx.scene) {
           ctx.scene.background.set(p.bg);
           if (ctx.scene.fog) ctx.scene.fog.color.set(p.fog);
+          ctx.scene.environment = proceduralEnvTex;
         }
         if (ctx.sunLight) {
           ctx.sunLight.position.set(p.sun_pos[0], p.sun_pos[1], p.sun_pos[2]);
@@ -1188,7 +1343,12 @@ def get_phase18_architecture_js() -> str:
         }
         if (ctx.ambientLight) ctx.ambientLight.intensity = p.ambient_intensity;
         if (ctx.renderer) ctx.renderer.toneMappingExposure = p.exposure;
-        ARCH_MAT.streetLampGlow.emissiveIntensity = p.lamp_emissive || 0.35;
+        ARCH_MAT.streetLampGlow.emissiveIntensity = p.lamp_emissive || 0.25;
+        const winEm = p.window_emissive || 0.08;
+        ARCH_MAT.windowGlassBlue.emissiveIntensity = winEm;
+        ARCH_MAT.windowGlassNeutral.emissiveIntensity = winEm;
+        ARCH_MAT.windowGlassGreen.emissiveIntensity = winEm;
+        ARCH_MAT.doorGlass.emissiveIntensity = winEm;
 
         document.querySelectorAll('.lighting-preset-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.lighting === mode);
@@ -1227,6 +1387,9 @@ def get_phase18_architecture_js() -> str:
             lightingMode: activeLightingMode,
             isMobileViewport: isMobileViewport
           };
+          if (document.body) {
+            document.body.dataset.scenePerf = JSON.stringify(window.SCENE_PERF_METRICS);
+          }
         }
       }
 

@@ -696,13 +696,13 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
     /* Location Inspector Drawer */
     #location-card {{
       position: absolute;
-      top: 96px;
+      top: 146px;
       right: 14px;
       bottom: auto;
       left: auto;
       width: 272px;
       max-width: calc(100% - 28px);
-      max-height: calc(100% - 175px);
+      max-height: calc(100% - 220px);
       overflow-y: auto;
       background: rgba(13, 31, 24, 0.94);
       border: 1px solid rgba(53, 217, 154, 0.4);
@@ -1342,8 +1342,8 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 
       // 1. Scene, Camera, and Renderer Setup
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x07130F);
-      scene.fog = new THREE.FogExp2(0x07130F, 0.0022);
+      scene.background = new THREE.Color(0x1D3B50);
+      scene.fog = new THREE.FogExp2(0x1D3B50, 0.00175);
 
       const defaultTarget = new THREE.Vector3(24, 4, -8);
       const defaultBaseCam = new THREE.Vector3(28, 152, 206);
@@ -1367,7 +1367,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.22;
+      renderer.toneMappingExposure = 1.12;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -1381,15 +1381,15 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       controls.touches = {{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }};
       controls.target.copy(defaultTarget);
 
-      // Restrained Architectural High-Clarity Lighting Rig
-      const hemiLight = new THREE.HemisphereLight(0xD1FAE5, 0x061E14, 0.90);
+      // Restrained Natural Architectural Daylight Rig
+      const hemiLight = new THREE.HemisphereLight(0xE0F2FE, 0x1B3B24, 0.94);
       scene.add(hemiLight);
 
-      const ambientLight = new THREE.AmbientLight(0x133829, 0.58);
+      const ambientLight = new THREE.AmbientLight(0xDCECE2, 0.52);
       scene.add(ambientLight);
 
-      const sunLight = new THREE.DirectionalLight(0xFFFFFF, 1.25);
-      sunLight.position.set(110, 180, 105);
+      const sunLight = new THREE.DirectionalLight(0xFFFDF9, 1.34);
+      sunLight.position.set(115, 195, 110);
       sunLight.castShadow = true;
       sunLight.shadow.mapSize.width = 2048;
       sunLight.shadow.mapSize.height = 2048;
@@ -1399,11 +1399,11 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       sunLight.shadow.camera.right = 165;
       sunLight.shadow.camera.top = 165;
       sunLight.shadow.camera.bottom = -165;
-      sunLight.shadow.bias = -0.0005;
+      sunLight.shadow.bias = -0.0004;
       scene.add(sunLight);
 
-      const blueFill = new THREE.DirectionalLight(0x7DD3FC, 0.48);
-      blueFill.position.set(-120, 85, -120);
+      const blueFill = new THREE.DirectionalLight(0x93C5FD, 0.42);
+      blueFill.position.set(-120, 88, -120);
       scene.add(blueFill);
 
       // Groups for Layer & View Control
@@ -1428,41 +1428,49 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       scene.add(routeGroup);
       scene.add(selectionHaloGroup);
 
-      // 2. Material Palette (Restrained Architectural PBR Quality)
-      const concreteMat = new THREE.MeshStandardMaterial({{ color: 0x243D31, roughness: 0.78, metalness: 0.08 }});
-      const slabMat = new THREE.MeshStandardMaterial({{ color: 0x16382A, roughness: 0.52, metalness: 0.22 }});
-      const upperSlabMat = slabMat.clone();
+      // 2. Material Palette (Coordinated Architectural PBR Colors & Multi-Tint Glass)
+      const concreteMat = new THREE.MeshStandardMaterial({{ color: 0xDCE3E8, roughness: 0.72, metalness: 0.06 }});
+      const slabMat = new THREE.MeshStandardMaterial({{ color: 0xCED7DF, roughness: 0.64, metalness: 0.10 }});
+      const upperSlabMat = new THREE.MeshStandardMaterial({{ color: 0xD6DEE5, roughness: 0.62, metalness: 0.12 }});
       let fetRoofTrim = null;
-      const corridorRingMat = new THREE.MeshStandardMaterial({{ color: 0x35644E, roughness: 0.56, metalness: 0.14 }});
-      const wallPartitionMat = new THREE.MeshStandardMaterial({{ color: 0x356852, roughness: 0.5, metalness: 0.2, transparent: true, opacity: 0.88 }});
-      const glassCurtainMat = new THREE.MeshStandardMaterial({{ color: 0x38BDF8, roughness: 0.12, metalness: 0.78, transparent: true, opacity: 0.20, depthWrite: false }});
-      const mullionMat = new THREE.MeshStandardMaterial({{ color: 0x1E293B, roughness: 0.35, metalness: 0.85 }});
-      const parapetMat = new THREE.MeshStandardMaterial({{ color: 0x152820, roughness: 0.72 }});
-      const waterMat = new THREE.MeshStandardMaterial({{ color: 0x0284C7, roughness: 0.1, metalness: 0.8, transparent: true, opacity: 0.85 }});
-      const turfMat = new THREE.MeshStandardMaterial({{ color: 0x143D28, roughness: 0.95 }});
-      const pitchMat = new THREE.MeshStandardMaterial({{ color: 0xA38054, roughness: 0.9 }});
-      const trackMat = new THREE.MeshStandardMaterial({{ color: 0x8A2F24, roughness: 0.8 }});
-      const woodMat = new THREE.MeshStandardMaterial({{ color: 0x78350F, roughness: 0.6 }});
-      const metalTechMat = new THREE.MeshStandardMaterial({{ color: 0x0F172A, roughness: 0.35, metalness: 0.8 }});
-      const deskMat = new THREE.MeshStandardMaterial({{ color: 0x475569, roughness: 0.5 }});
-      const monitorMat = new THREE.MeshStandardMaterial({{ color: 0x0284C7, emissive: 0x0284C7, emissiveIntensity: 0.6 }});
+      const corridorRingMat = new THREE.MeshStandardMaterial({{ color: 0x7A8784, roughness: 0.56, metalness: 0.10 }});
+      const wallPartitionMat = new THREE.MeshStandardMaterial({{ color: 0x5B7A72, roughness: 0.55, metalness: 0.14, transparent: true, opacity: 0.88 }});
+      const glassCurtainMat = new THREE.MeshPhysicalMaterial({{ color: 0x3E98CF, roughness: 0.08, metalness: 0.22, clearcoat: 1.0, clearcoatRoughness: 0.06, reflectivity: 0.94, transparent: true, opacity: 0.33, depthWrite: false }});
+      const glassCurtainNeutralMat = new THREE.MeshPhysicalMaterial({{ color: 0xB8C7D6, roughness: 0.09, metalness: 0.24, clearcoat: 1.0, clearcoatRoughness: 0.07, reflectivity: 0.92, transparent: true, opacity: 0.42, depthWrite: false }});
+      const glassCurtainGreenMat = new THREE.MeshPhysicalMaterial({{ color: 0x70C5A9, roughness: 0.09, metalness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.07, reflectivity: 0.90, transparent: true, opacity: 0.38, depthWrite: false }});
+      const mullionMat = new THREE.MeshStandardMaterial({{ color: 0x263240, roughness: 0.34, metalness: 0.80 }});
+      const parapetMat = new THREE.MeshStandardMaterial({{ color: 0x3F4B58, roughness: 0.66, metalness: 0.18 }});
+      const academicWhiteMat = new THREE.MeshStandardMaterial({{ color: 0xECEFF3, roughness: 0.72, metalness: 0.06 }});
+      const academicBlueMat = new THREE.MeshStandardMaterial({{ color: 0x4A6B88, roughness: 0.56, metalness: 0.16 }});
+      const adminStoneMat = new THREE.MeshStandardMaterial({{ color: 0xEDE8DE, roughness: 0.76, metalness: 0.04 }});
+      const adminGreyMat = new THREE.MeshStandardMaterial({{ color: 0x6A7785, roughness: 0.68, metalness: 0.10 }});
+      const hangarMetalMat = new THREE.MeshStandardMaterial({{ color: 0xCBD5E1, roughness: 0.44, metalness: 0.42 }});
+      const waterMat = new THREE.MeshPhysicalMaterial({{ color: 0x0EA5E9, roughness: 0.08, metalness: 0.15, clearcoat: 1.0, clearcoatRoughness: 0.05, transparent: true, opacity: 0.84 }});
+      const turfMat = new THREE.MeshStandardMaterial({{ color: 0x226136, roughness: 0.94 }});
+      const pitchMat = new THREE.MeshStandardMaterial({{ color: 0xC4A274, roughness: 0.88 }});
+      const trackMat = new THREE.MeshStandardMaterial({{ color: 0x9E4739, roughness: 0.82 }});
+      const woodMat = new THREE.MeshStandardMaterial({{ color: 0x8F5A38, roughness: 0.62 }});
+      const metalTechMat = new THREE.MeshStandardMaterial({{ color: 0x1E293B, roughness: 0.35, metalness: 0.8 }});
+      const deskMat = new THREE.MeshStandardMaterial({{ color: 0x64748B, roughness: 0.52 }});
+      const monitorMat = new THREE.MeshStandardMaterial({{ color: 0x0284C7, emissive: 0x0284C7, emissiveIntensity: 0.55 }});
 
-      // 3. Outdoor Campus Landscape (Full Aerial-Matched Terrain, Roads, Gardens & Pond)
+      // 3. Outdoor Campus Landscape (Realistic Lawn Terrain, Roads, Gardens & Pond)
       const terrainGeo = new THREE.PlaneGeometry(540, 540);
-      const terrainMat = new THREE.MeshStandardMaterial({{ color: 0x091A12, roughness: 0.95 }});
+      const terrainMat = new THREE.MeshStandardMaterial({{ color: 0x1B4026, roughness: 0.94 }});
       const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
       terrainMesh.rotation.x = -Math.PI / 2;
       terrainMesh.position.set(22, -0.15, -4);
       terrainMesh.receiveShadow = true;
       outdoorGroup.add(terrainMesh);
 
-      const courtSurfaceMat = new THREE.MeshStandardMaterial({{ color: 0x9A3412, roughness: 0.85 }});
-      const terracottaRoofMat = new THREE.MeshStandardMaterial({{ color: 0xB45309, roughness: 0.72, metalness: 0.08 }});
-      const sandWallMat = new THREE.MeshStandardMaterial({{ color: 0x334155, roughness: 0.65, metalness: 0.12 }});
-      const hostelWallMat = new THREE.MeshStandardMaterial({{ color: 0x3A4F41, roughness: 0.72, metalness: 0.1 }});
-      const windowGlowMat = new THREE.MeshStandardMaterial({{ color: 0x38BDF8, emissive: 0x0EA5E9, emissiveIntensity: 0.25, roughness: 0.2 }});
+      const courtSurfaceMat = new THREE.MeshStandardMaterial({{ color: 0xB55835, roughness: 0.84 }});
+      const terracottaRoofMat = new THREE.MeshStandardMaterial({{ color: 0xB86A4D, roughness: 0.70, metalness: 0.06 }});
+      const hostelWallMat = new THREE.MeshStandardMaterial({{ color: 0xE3D4BE, roughness: 0.78, metalness: 0.04 }});
+      const hostelOchreMat = new THREE.MeshStandardMaterial({{ color: 0xCFA663, roughness: 0.72, metalness: 0.06 }});
+      const hostelTrimWhiteMat = new THREE.MeshStandardMaterial({{ color: 0xF2ECE1, roughness: 0.74, metalness: 0.04 }});
+      const windowGlowMat = new THREE.MeshPhysicalMaterial({{ color: 0xB8C7D6, emissive: 0x334155, emissiveIntensity: 0.14, roughness: 0.12, metalness: 0.25, clearcoat: 0.9 }});
 
-      // Campus Zones & Gardens (South Parkland, North Recreation Lawn, Quad)
+      // Campus Zones & Landscaped Gardens (South Parkland, North Recreation Lawn, Central Quad)
       (DATA.zones || []).forEach(zn => {{
         const poly = zn.polygon || [];
         if (poly.length < 4) return;
@@ -1473,11 +1481,12 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         const w = maxX - minX, d = maxZ - minZ;
         const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
         const isGreen = zn.layer === 'gardens_open_spaces';
+        const isQuad = String(zn.id || '').includes('QUAD');
         const zMat = new THREE.MeshStandardMaterial({{
-          color: isGreen ? 0x113621 : 0x0E241B,
+          color: isQuad ? 0x2F5E3C : (isGreen ? 0x255934 : 0x263438),
           roughness: 0.92,
           transparent: true,
-          opacity: isGreen ? 0.9 : 0.55
+          opacity: isGreen ? 0.88 : 0.42
         }});
         const zMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d), zMat);
         zMesh.rotation.x = -Math.PI / 2;
@@ -1486,11 +1495,19 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         outdoorGroup.add(zMesh);
       }});
 
-      // Water Features (South Retention Pond)
+      // Central Quad Decorative Stone Promenade Paving Pad (between Entrance Ave & FET Steps)
+      const quadPlazaMat = new THREE.MeshStandardMaterial({{ color: 0x6E7875, roughness: 0.82 }});
+      const quadPlaza = new THREE.Mesh(new THREE.PlaneGeometry(34, 24), quadPlazaMat);
+      quadPlaza.rotation.x = -Math.PI / 2;
+      quadPlaza.position.set(22, -0.02, 54);
+      quadPlaza.receiveShadow = true;
+      outdoorGroup.add(quadPlaza);
+
+      // Water Features (South Retention Pond with stone coping & crystal reflective water)
       (DATA.water_features || []).forEach(wf => {{
         if (String(wf.id || '').includes('POOL')) return;
         const rimGeo = new THREE.PlaneGeometry((wf.width || 24) + 3.5, (wf.depth || 16) + 3.5);
-        const rimMesh = new THREE.Mesh(rimGeo, new THREE.MeshStandardMaterial({{ color: 0x475569, roughness: 0.9 }}));
+        const rimMesh = new THREE.Mesh(rimGeo, adminGreyMat);
         rimMesh.rotation.x = -Math.PI / 2;
         rimMesh.position.set(wf.center_x || -34, -0.01, wf.center_z || 98);
         outdoorGroup.add(rimMesh);
@@ -1501,14 +1518,21 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         outdoorGroup.add(pondMesh);
       }});
 
-      // Complete Campus Road Network & Perimeter Streets
-      const roadMat = new THREE.MeshStandardMaterial({{ color: 0x19211D, roughness: 0.85 }});
-      const curbMat = new THREE.MeshStandardMaterial({{ color: 0x334155, roughness: 0.8 }});
-      const stripeMat = new THREE.MeshBasicMaterial({{ color: 0xCBD5E1 }});
+      // Realistic Road Hierarchy: Main Dark Asphalt, Secondary Lighter Asphalt, Footpaths & Kerbs
+      const roadMainMat = new THREE.MeshStandardMaterial({{ color: 0x1D2328, roughness: 0.86, metalness: 0.04 }});
+      const roadSecondaryMat = new THREE.MeshStandardMaterial({{ color: 0x2E3640, roughness: 0.84, metalness: 0.05 }});
+      const roadMat = roadMainMat;
+      const footpathMat = new THREE.MeshStandardMaterial({{ color: 0x8F999D, roughness: 0.80, metalness: 0.04 }});
+      const curbMat = new THREE.MeshStandardMaterial({{ color: 0x7A838E, roughness: 0.78 }});
+      const stripeMat = new THREE.MeshBasicMaterial({{ color: 0xE2E8F0 }});
+      const edgeLineMat = new THREE.MeshBasicMaterial({{ color: 0xCBD5E1, transparent: true, opacity: 0.72 }});
 
       (DATA.roads || []).forEach(rd => {{
         const pts = rd.points || [];
         const rw = rd.width_m || 5.0;
+        const rtype = String(rd.road_type || 'campus_road');
+        const isMainRoad = (rtype === 'highway' || rtype === 'arterial' || rtype === 'campus_avenue');
+        const activeRoadMat = isMainRoad ? roadMainMat : roadSecondaryMat;
         for (let i = 0; i < pts.length - 1; i++) {{
           const [x1, z1] = pts[i];
           const [x2, z2] = pts[i + 1];
@@ -1517,24 +1541,46 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           const ang = Math.atan2(x2 - x1, z2 - z1);
           const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
 
-          const curbMesh = new THREE.Mesh(new THREE.PlaneGeometry(rw + 1.1, segLen + rw * 0.4), curbMat);
+          // Concrete roadside footpaths flanking major campus avenues
+          if (isMainRoad) {{
+            const sidewalkMesh = new THREE.Mesh(new THREE.PlaneGeometry(rw + 3.0, segLen + rw * 0.45), footpathMat);
+            sidewalkMesh.rotation.x = -Math.PI / 2;
+            sidewalkMesh.rotation.z = -ang;
+            sidewalkMesh.position.set(mx, 0.004, mz);
+            sidewalkMesh.receiveShadow = true;
+            outdoorGroup.add(sidewalkMesh);
+          }}
+
+          const curbMesh = new THREE.Mesh(new THREE.PlaneGeometry(rw + 1.0, segLen + rw * 0.4), curbMat);
           curbMesh.rotation.x = -Math.PI / 2;
           curbMesh.rotation.z = -ang;
-          curbMesh.position.set(mx, 0.008, mz);
+          curbMesh.position.set(mx, 0.010, mz);
           curbMesh.receiveShadow = true;
           outdoorGroup.add(curbMesh);
 
-          const segMesh = new THREE.Mesh(new THREE.PlaneGeometry(rw, segLen + rw * 0.3), roadMat);
+          const segMesh = new THREE.Mesh(new THREE.PlaneGeometry(rw, segLen + rw * 0.3), activeRoadMat);
           segMesh.rotation.x = -Math.PI / 2;
           segMesh.rotation.z = -ang;
           segMesh.position.set(mx, 0.018, mz);
           segMesh.receiveShadow = true;
           outdoorGroup.add(segMesh);
 
+          // Crisp subtle edge shoulder lines on main arterial/highway roads
+          if (isMainRoad) {{
+            const perpX = Math.cos(ang), perpZ = -Math.sin(ang);
+            [-rw * 0.44, rw * 0.44].forEach(latOff => {{
+              const sLine = new THREE.Mesh(new THREE.PlaneGeometry(0.14, segLen), edgeLineMat);
+              sLine.rotation.x = -Math.PI / 2;
+              sLine.rotation.z = -ang;
+              sLine.position.set(mx + perpX * latOff, 0.024, mz + perpZ * latOff);
+              outdoorGroup.add(sLine);
+            }});
+          }}
+
           const dashCount = Math.max(1, Math.floor(segLen / 10));
           for (let d = 0; d < dashCount; d++) {{
             const t = (d + 0.5) / dashCount;
-            const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.32, Math.min(4.2, segLen / dashCount * 0.45)), stripeMat);
+            const dash = new THREE.Mesh(new THREE.PlaneGeometry(isMainRoad ? 0.30 : 0.22, Math.min(4.0, segLen / dashCount * 0.44)), stripeMat);
             dash.rotation.x = -Math.PI / 2;
             dash.rotation.z = -ang;
             dash.position.set(x1 + (x2 - x1) * t, 0.028, z1 + (z2 - z1) * t);
@@ -1543,11 +1589,28 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         }}
       }});
 
+      // Subtle White Directional Road Arrows along NH-948 & Main Entrance Avenue
+      const arrowBarGeo = new THREE.PlaneGeometry(0.24, 1.8);
+      [
+        [20, 128, 0], [20, 102, 0], [20, 74, 0],
+        [-20, 150, Math.PI / 2], [60, 150, -Math.PI / 2]
+      ].forEach(([ax, az, arot]) => {{
+        const stem = new THREE.Mesh(arrowBarGeo, edgeLineMat);
+        stem.rotation.x = -Math.PI / 2;
+        stem.rotation.z = arot;
+        stem.position.set(ax, 0.030, az);
+        const head = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 3), edgeLineMat);
+        head.rotation.x = -Math.PI / 2;
+        head.rotation.z = arot;
+        head.position.set(ax - Math.sin(arot) * 1.1, 0.031, az - Math.cos(arot) * 1.1);
+        outdoorGroup.add(stem, head);
+      }});
+
       // Central Sports Playground Plaza & North Twin Clay Courts
       function buildCourtPlaza(cx, cz, w, d, twin) {{
         const g = new THREE.Group();
         g.position.set(cx, 0, cz);
-        const pad = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, d), roadMat);
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(w, 0.22, d), curbMat);
         pad.position.y = 0.11;
         pad.receiveShadow = true;
         g.add(pad);
@@ -1567,6 +1630,10 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           lineMesh.rotation.x = -Math.PI / 2;
           lineMesh.position.y = 0.25;
           g.add(lineMesh);
+          const courtBorder = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.88, 0.16), stripeMat);
+          courtBorder.rotation.x = -Math.PI / 2;
+          courtBorder.position.y = 0.25;
+          g.add(courtBorder);
           [[-w * 0.46, -d * 0.46], [w * 0.46, -d * 0.46], [-w * 0.46, d * 0.46], [w * 0.46, d * 0.46]].forEach(([px, pz]) => {{
             const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 8.5, 8), mullionMat);
             pole.position.set(px, 4.25, pz);
@@ -1578,29 +1645,52 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       buildCourtPlaza(65, -5, 32, 20, false);
       buildCourtPlaza(56, -56, 22, 16, true);
 
-      // Main Gate Entrance Arch & Zebra Crosswalk (Aligned to OUT_GATE_MAIN at x=20, z=140)
+      // Zebra Crosswalks at Main Gate (20, 145), Quad Ave (20, 92), FET East Crossing (48, 22) & Canteen South (65, 36)
+      const zebraStripeMat = new THREE.MeshBasicMaterial({{ color: 0xF8FAFC }});
       for (let zx = 13; zx <= 27; zx += 1.75) {{
-        const zebraGeo = new THREE.PlaneGeometry(0.95, 11);
-        const zebraMat = new THREE.MeshBasicMaterial({{ color: 0xF8FAFC }});
-        const zebra = new THREE.Mesh(zebraGeo, zebraMat);
+        const zebra = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 9.5), zebraStripeMat);
         zebra.rotation.x = -Math.PI / 2;
         zebra.position.set(zx, 0.032, 145);
         outdoorGroup.add(zebra);
       }}
+      [
+        [20, 92, 0, 5.2, 3.2],
+        [48, 22, Math.PI / 2, 4.6, 2.8],
+        [65, 36, 0, 4.8, 2.8]
+      ].forEach(([cx, cz, crot, spanW, barLen]) => {{
+        for (let off = -spanW * 0.42; off <= spanW * 0.42; off += 1.15) {{
+          const bar = new THREE.Mesh(new THREE.PlaneGeometry(0.58, barLen), zebraStripeMat);
+          bar.rotation.x = -Math.PI / 2;
+          bar.rotation.z = crot;
+          bar.position.set(cx + Math.cos(crot) * off, 0.032, cz - Math.sin(crot) * off);
+          outdoorGroup.add(bar);
+        }}
+      }});
 
-      const gateArchMat = new THREE.MeshStandardMaterial({{ color: 0x1E3B2F, metalness: 0.65, roughness: 0.3 }});
-      const gateTrimMat = new THREE.MeshStandardMaterial({{ color: 0x35D99A, metalness: 0.4, roughness: 0.35 }});
+      const gateArchMat = new THREE.MeshStandardMaterial({{ color: 0xE6ECF0, metalness: 0.22, roughness: 0.42 }});
+      const gateTrimMat = new THREE.MeshStandardMaterial({{ color: 0x263240, metalness: 0.65, roughness: 0.3 }});
       const p1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 8.2, 1.8), gateArchMat);
       p1.position.set(11.5, 4.1, 140);
       const p2 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 8.2, 1.8), gateArchMat);
       p2.position.set(28.5, 4.1, 140);
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(20, 1.5, 2.2), gateArchMat);
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(20, 1.5, 2.2), gateTrimMat);
       beam.position.set(20, 8.4, 140);
-      const accentBar = new THREE.Mesh(new THREE.BoxGeometry(18, 0.25, 2.3), gateTrimMat);
+      const accentBar = new THREE.Mesh(new THREE.BoxGeometry(18, 0.25, 2.3), new THREE.MeshStandardMaterial({{ color: 0x35D99A, metalness: 0.35, roughness: 0.38 }}));
       accentBar.position.set(20, 7.65, 140);
       outdoorGroup.add(p1, p2, beam, accentBar);
 
 /*__PHASE18_ARCH_HELPERS__*/
+      if (typeof proceduralEnvTex !== 'undefined') {{
+        scene.environment = proceduralEnvTex;
+        glassCurtainMat.envMap = proceduralEnvTex;
+        glassCurtainMat.envMapIntensity = 1.38;
+        glassCurtainNeutralMat.envMap = proceduralEnvTex;
+        glassCurtainNeutralMat.envMapIntensity = 1.35;
+        glassCurtainGreenMat.envMap = proceduralEnvTex;
+        glassCurtainGreenMat.envMapIntensity = 1.32;
+        waterMat.envMap = proceduralEnvTex;
+        waterMat.envMapIntensity = 1.25;
+      }}
       buildCampusEnvironmentInfra(outdoorGroup, stripeMat, mullionMat);
 
       // 4. Distinct Outdoor Campus Buildings (All 11 Aerial-Matched Structures)
@@ -1639,25 +1729,34 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         bGroup.position.set(bld.center_x, 0, bld.center_z);
 
         if (bld.id === 'BLD_COLOSSEUM') {{
-          const baseCyl = new THREE.Mesh(new THREE.CylinderGeometry(19, 20, 9.5, 32), concreteMat);
+          const baseCyl = new THREE.Mesh(new THREE.CylinderGeometry(19, 20, 9.5, 32), academicWhiteMat);
           baseCyl.scale.set(1.12, 1.0, 0.82);
           baseCyl.position.y = 4.75;
           baseCyl.castShadow = true;
           bGroup.add(baseCyl);
 
+          const basePlinth = new THREE.Mesh(new THREE.CylinderGeometry(20.4, 20.6, 1.2, 32), adminGreyMat);
+          basePlinth.scale.set(1.12, 1.0, 0.82);
+          basePlinth.position.y = 0.6;
+          bGroup.add(basePlinth);
+
           for (let i = 0; i < 16; i++) {{
             const angle = (i / 16) * Math.PI * 2;
-            const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 10.5, 10), mullionMat);
+            const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.56, 10.5, 10), academicWhiteMat);
             pil.position.set(Math.cos(angle) * 21.8, 5.25, Math.sin(angle) * 16.0);
             bGroup.add(pil);
           }}
-          const dome = new THREE.Mesh(new THREE.SphereGeometry(17.5, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.36), parapetMat);
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(17.5, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.36), academicBlueMat);
           dome.scale.set(1.12, 1.0, 0.82);
           dome.position.y = 8.6;
           bGroup.add(dome);
 
+          const oculus = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 7.4, 1.1, 20), glassCurtainNeutralMat);
+          oculus.position.y = 14.3;
+          bGroup.add(oculus);
+
         }} else if (bld.id === 'BLD_AQUATICS') {{
-          const poolDeck = new THREE.Mesh(new THREE.BoxGeometry(38, 0.9, 24), concreteMat);
+          const poolDeck = new THREE.Mesh(new THREE.BoxGeometry(38, 0.9, 24), academicWhiteMat);
           poolDeck.position.y = 0.45;
           poolDeck.receiveShadow = true;
           bGroup.add(poolDeck);
@@ -1674,13 +1773,18 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
             bGroup.add(lmesh);
           }}
           for (let sb = -6; sb <= 6; sb += 2) {{
-            const block = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.7), mullionMat);
+            const block = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.55, 0.7), academicBlueMat);
             block.position.set(-16.0, 1.15, sb);
             bGroup.add(block);
           }}
           const canopy = new THREE.Mesh(new THREE.BoxGeometry(10, 4.5, 22), glassCurtainMat);
           canopy.position.set(-15, 3.0, 0);
           bGroup.add(canopy);
+          [-9.5, 0, 9.5].forEach(az => {{
+            const rib = new THREE.Mesh(new THREE.BoxGeometry(10.4, 0.35, 0.42), academicWhiteMat);
+            rib.position.set(-15, 5.25, az);
+            bGroup.add(rib);
+          }});
 
         }} else if (bld.id === 'BLD_CRICKET') {{
           const track = new THREE.Mesh(new THREE.CylinderGeometry(28.5, 28.5, 0.18, 40), trackMat);
@@ -1706,14 +1810,18 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           rope.position.y = 0.32;
           bGroup.add(rope);
 
-          const stand = new THREE.Mesh(new THREE.BoxGeometry(18, 4.2, 5.5), concreteMat);
+          const stand = new THREE.Mesh(new THREE.BoxGeometry(18, 4.2, 5.5), adminGreyMat);
           stand.position.set(0, 2.1, -25.5);
-          bGroup.add(stand);
+          const standRoof = new THREE.Mesh(new THREE.BoxGeometry(19.2, 0.5, 6.6), academicWhiteMat);
+          standRoof.position.set(0, 5.4, -25.5);
+          const pavilionAccent = new THREE.Mesh(new THREE.BoxGeometry(19.4, 0.28, 6.8), academicBlueMat);
+          pavilionAccent.position.set(0, 5.75, -25.5);
+          bGroup.add(stand, standRoof, pavilionAccent);
 
         }} else if (bld.id === 'BLD_DINING') {{
           buildCanteenComplex(bld, bGroup);
         }} else if (bld.id === 'BLD_HOSTELS') {{
-          // Twin Symmetrical Multi-Wing Courtyard Hostels (Screenshot 132418.png)
+          // Twin Symmetrical Courtyard Hostels: Warm Beige, Soft Terracotta, Muted Ochre & White
           [-11.5, 11.5].forEach((ox) => {{
             const wingGroup = new THREE.Group();
             wingGroup.position.set(ox, 0, 0);
@@ -1730,58 +1838,71 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
             const southBridge = new THREE.Mesh(new THREE.BoxGeometry(17.1, 14.5, 5.5), hostelWallMat);
             southBridge.position.set(0, 7.25, 14.2);
             southBridge.castShadow = true;
-            const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.8, 35.0), terracottaRoofMat);
-            roofTrim.position.y = 14.9;
+            const corniceTrim = new THREE.Mesh(new THREE.BoxGeometry(17.8, 0.42, 34.8), hostelTrimWhiteMat);
+            corniceTrim.position.y = 14.65;
+            const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(18.2, 0.85, 35.2), terracottaRoofMat);
+            roofTrim.position.y = 15.25;
             const courtYard = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 22.0), turfMat);
             courtYard.rotation.x = -Math.PI / 2;
             courtYard.position.y = 0.08;
 
             for (let fl = 1; fl <= 3; fl++) {{
-              const band = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.45, 34.4), windowGlowMat);
-              band.position.y = fl * 3.6;
-              wingGroup.add(band);
+              const band = new THREE.Mesh(new THREE.BoxGeometry(17.3, 0.35, 34.2), hostelOchreMat);
+              band.position.y = fl * 3.6 - 0.35;
+              const winBand = new THREE.Mesh(new THREE.BoxGeometry(17.45, 0.55, 34.35), windowGlowMat);
+              winBand.position.y = fl * 3.6 + 0.15;
+              wingGroup.add(band, winBand);
             }}
-            wingGroup.add(westBar, eastBar, northBridge, southBridge, roofTrim, courtYard);
+            wingGroup.add(westBar, eastBar, northBridge, southBridge, corniceTrim, roofTrim, courtYard);
             bGroup.add(wingGroup);
           }});
 
         }} else if (bld.id === 'BLD_ADMIN') {{
-          const aBody = new THREE.Mesh(new THREE.BoxGeometry(28, 9.5, 20), sandWallMat);
+          const aBase = new THREE.Mesh(new THREE.BoxGeometry(28.8, 1.0, 20.8), adminGreyMat);
+          aBase.position.y = 0.5;
+          const aBody = new THREE.Mesh(new THREE.BoxGeometry(28, 9.5, 20), adminStoneMat);
           aBody.position.y = 4.75;
           aBody.castShadow = true;
-          bGroup.add(aBody);
+          const aCornice = new THREE.Mesh(new THREE.BoxGeometry(28.8, 0.6, 20.8), adminGreyMat);
+          aCornice.position.y = 9.75;
+          bGroup.add(aBase, aBody, aCornice);
 
           const porticoRoof = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 6.5), parapetMat);
           porticoRoof.position.set(0, 9.8, 11.2);
           bGroup.add(porticoRoof);
 
           [-5, -1.7, 1.7, 5].forEach(px => {{
-            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 9.5, 12), mullionMat);
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 9.5, 12), adminStoneMat);
             col.position.set(px, 4.75, 13.0);
             bGroup.add(col);
           }});
 
         }} else if (bld.id === 'BLD_EAST_ACADEMIC') {{
-          // East Global Campus Multi-Wing Complex (Screenshot 132429.png)
-          const mainWing = new THREE.Mesh(new THREE.BoxGeometry(12, 12, 34), sandWallMat);
+          // East Academic Complex: Warm White + Muted Steel Blue + Glass Skybridge
+          const mainWing = new THREE.Mesh(new THREE.BoxGeometry(12, 12, 34), academicWhiteMat);
           mainWing.position.set(-14, 6, 0);
           mainWing.castShadow = true;
+          const mainCrown = new THREE.Mesh(new THREE.BoxGeometry(12.4, 0.65, 34.4), academicBlueMat);
+          mainCrown.position.set(-14, 12.2, 0);
           const hallWing = new THREE.Mesh(new THREE.BoxGeometry(24, 10.5, 26), concreteMat);
           hallWing.position.set(8, 5.25, 0);
           hallWing.castShadow = true;
           const linkBridge = new THREE.Mesh(new THREE.BoxGeometry(16, 9, 10), glassCurtainMat);
           linkBridge.position.set(-2, 4.5, 0);
-          const eastRoof = new THREE.Mesh(new THREE.BoxGeometry(25, 0.8, 27), terracottaRoofMat);
+          const eastRoof = new THREE.Mesh(new THREE.BoxGeometry(24.8, 0.75, 26.8), academicBlueMat);
           eastRoof.position.set(8, 10.8, 0);
-          bGroup.add(mainWing, hallWing, linkBridge, eastRoof);
+          bGroup.add(mainWing, mainCrown, hallWing, linkBridge, eastRoof);
 
         }} else if (bld.id === 'BLD_AEROSPACE') {{
-          const hangarCyl = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 26, 20, 1, false, 0, Math.PI), concreteMat);
+          const hangarCyl = new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 26, 20, 1, false, 0, Math.PI), hangarMetalMat);
           hangarCyl.rotation.z = Math.PI / 2;
           hangarCyl.position.y = 0.2;
-          bGroup.add(hangarCyl);
+          const archBand = new THREE.Mesh(new THREE.CylinderGeometry(11.15, 11.15, 3.2, 20, 1, false, 0, Math.PI), academicBlueMat);
+          archBand.rotation.z = Math.PI / 2;
+          archBand.position.y = 0.2;
+          bGroup.add(hangarCyl, archBand);
 
-          const apron = new THREE.Mesh(new THREE.PlaneGeometry(28, 14), roadMat);
+          const apron = new THREE.Mesh(new THREE.PlaneGeometry(28, 14), roadSecondaryMat);
           apron.rotation.x = -Math.PI / 2;
           apron.position.set(0, 0.04, 12);
           bGroup.add(apron);
@@ -1791,20 +1912,22 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
             const blk = new THREE.Mesh(new THREE.BoxGeometry(14, 10, 14), hostelWallMat);
             blk.position.set(ox, 5, 0);
             blk.castShadow = true;
-            const roof = new THREE.Mesh(new THREE.BoxGeometry(15.2, 1.2, 15.2), terracottaRoofMat);
-            roof.position.set(ox, 10.6, 0);
-            bGroup.add(blk, roof);
+            const eave = new THREE.Mesh(new THREE.BoxGeometry(14.8, 0.45, 14.8), hostelTrimWhiteMat);
+            eave.position.set(ox, 10.1, 0);
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(15.2, 1.15, 15.2), terracottaRoofMat);
+            roof.position.set(ox, 10.8, 0);
+            bGroup.add(blk, eave, roof);
           }});
 
         }} else if (bld.id === 'BLD_WEST_SUBSTATION') {{
           const yard = new THREE.Mesh(new THREE.BoxGeometry(16, 0.4, 14), curbMat);
           yard.position.y = 0.2;
-          const xformer = new THREE.Mesh(new THREE.BoxGeometry(8, 3.8, 6), mullionMat);
+          const xformer = new THREE.Mesh(new THREE.BoxGeometry(8, 3.8, 6), adminGreyMat);
           xformer.position.y = 2.1;
           bGroup.add(yard, xformer);
 
         }} else {{
-          const generic = new THREE.Mesh(new THREE.BoxGeometry(bld.width || 24, bld.height || 8, bld.depth || 20), concreteMat);
+          const generic = new THREE.Mesh(new THREE.BoxGeometry(bld.width || 24, bld.height || 8, bld.depth || 20), academicWhiteMat);
           generic.position.y = (bld.height || 8) / 2;
           bGroup.add(generic);
         }}
@@ -1835,64 +1958,100 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
       playTag.position.set(65, 6.5, -5);
       outdoorGroup.add(playTag);
 
-      // Instanced Trees & Campus Landscaping Vegetation (130 zero-draw-cost instances)
-      const treeCount = 130;
-      const trunkGeo = new THREE.CylinderGeometry(0.3, 0.45, 3.5, 8);
-      const foliageGeo = new THREE.SphereGeometry(2.4, 10, 8);
-      const trunkMat = new THREE.MeshStandardMaterial({{ color: 0x3E2723, roughness: 0.9 }});
-      const foliageMat = new THREE.MeshStandardMaterial({{ color: 0x1E4620, roughness: 0.85 }});
+      // Multi-Species Instanced Trees Along Pathways, Avenues, Pond & Open Spaces (Zero Pathway Obstruction)
+      const treeCap = 190;
+      const trunkGeo = new THREE.CylinderGeometry(0.24, 0.42, 3.4, 8);
+      const trunkMat = new THREE.MeshStandardMaterial({{ color: 0x5C3D28, roughness: 0.90 }});
 
-      const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
-      const folInst = new THREE.InstancedMesh(foliageGeo, foliageMat, treeCount);
-      trunkInst.castShadow = true;
-      folInst.castShadow = true;
+      // Archetype A: Broadleaf Two-Tier Canopy Trees (deep forest olive green)
+      const broadLowerGeo = new THREE.SphereGeometry(2.15, 10, 8);
+      const broadUpperGeo = new THREE.SphereGeometry(1.45, 9, 7);
+      const broadMat = new THREE.MeshStandardMaterial({{ color: 0x225E35, roughness: 0.86 }});
+
+      // Archetype B: Slender Columnar / Cypress Boulevard Trees
+      const cypressConeGeo = new THREE.ConeGeometry(1.45, 5.2, 9);
+      const cypressMat = new THREE.MeshStandardMaterial({{ color: 0x1A4D2B, roughness: 0.88 }});
+
+      // Archetype C: Dappled Light-Sage Ornamental Umbrella Plaza Trees
+      const plazaCrownGeo = new THREE.SphereGeometry(2.3, 10, 8);
+      const plazaMat = new THREE.MeshStandardMaterial({{ color: 0x377A49, roughness: 0.84 }});
+
+      const broadCandidates = [];
+      const cypressCandidates = [];
+      const plazaCandidates = [];
+
+      // Avenue & Highway Edge Trees (clearly offset from 10m NH-948 & 6m Entrance Avenue + footpaths)
+      for (let tx = -75; tx <= 155; tx += 20) {{
+        broadCandidates.push({{ x: tx, z: 137 }});
+        broadCandidates.push({{ x: tx, z: 162 }});
+      }}
+      for (let az = 54; az <= 130; az += 14) {{
+        cypressCandidates.push({{ x: 10.5, z: az }});
+        cypressCandidates.push({{ x: 29.5, z: az }});
+      }}
+      // South Parkland & Pond Shade Grove (mixed broadleaf + plaza canopy)
+      for (let gx = -68; gx <= 6; gx += 14) {{
+        for (let gz = 62; gz <= 128; gz += 15) {{
+          if (gx > -49 && gx < -19 && gz > 85 && gz < 113) continue;
+          if ((gx + gz) % 3 === 0) plazaCandidates.push({{ x: gx, z: gz }});
+          else broadCandidates.push({{ x: gx, z: gz }});
+        }}
+      }}
+      // FET Boulevard, Hostels, Canteen & Playground Surrounding Groves
+      for (let nx = -10; nx <= 96; nx += 13) {{
+        broadCandidates.push({{ x: nx, z: -47 }});
+        cypressCandidates.push({{ x: nx, z: -64 }});
+      }}
+      for (let tz = -40; tz <= 120; tz += 18) {{
+        broadCandidates.push({{ x: -74, z: tz }});
+        broadCandidates.push({{ x: 156, z: tz }});
+      }}
+      // Landscaped accent pockets beside Central Quad, Hostels & Playground outer margin
+      [
+        [-28, 42], [44, 42], [46, 8], [86, 42], [90, -10], [88, -32],
+        [44, -24], [-42, 34], [-42, -30], [18, -42], [42, 66], [-4, 62]
+      ].forEach(([px, pz], idx) => {{
+        if (idx % 2 === 0) plazaCandidates.push({{ x: px, z: pz }});
+        else cypressCandidates.push({{ x: px, z: pz }});
+      }});
 
       const dummy = new THREE.Object3D();
-      const treeCoords = [];
-      for (let tx = -75; tx <= 155; tx += 22) {{
-        treeCoords.push({{ x: tx, z: 138 }});
-        treeCoords.push({{ x: tx, z: 162 }});
-      }}
-      // South Parkland & Pond Shade Grove
-      for (let gx = -66; gx <= 8; gx += 15) {{
-        for (let gz = 62; gz <= 128; gz += 18) {{
-          if (gx > -48 && gx < -20 && gz > 86 && gz < 112) continue;
-          treeCoords.push({{ x: gx, z: gz }});
-        }}
-      }}
-      // North Lawn & Perimeter Avenue Trees
-      for (let nx = -6; nx <= 66; nx += 14) {{
-        treeCoords.push({{ x: nx, z: -47 }});
-        treeCoords.push({{ x: nx, z: -64 }});
-      }}
-      for (let tz = -35; tz <= 120; tz += 22) {{
-        treeCoords.push({{ x: -74, z: tz }});
-        treeCoords.push({{ x: 158, z: tz }});
+      function spawnTreeArchetype(list, crownGeos, crownMat, yCrownOffsets, baseScale, isTall) {{
+        const valid = list.filter(c => isClearForLandscaping(c.x, c.z, 2.9)).slice(0, Math.floor(treeCap / 3));
+        if (!valid.length) return;
+        const tInst = new THREE.InstancedMesh(trunkGeo, trunkMat, valid.length);
+        tInst.castShadow = true;
+        const cInsts = crownGeos.map(g => {{
+          const m = new THREE.InstancedMesh(g, crownMat, valid.length);
+          m.castShadow = true;
+          return m;
+        }});
+        valid.forEach((c, i) => {{
+          const sc = baseScale + ((Math.abs(Math.round(c.x * 7 + c.z * 11)) % 7) * 0.045);
+          dummy.position.set(c.x, 1.7 * sc, c.z);
+          dummy.rotation.set(0, ((i * 53) % 10) * 0.6, 0);
+          dummy.scale.set(sc, sc, sc);
+          dummy.updateMatrix();
+          tInst.setMatrixAt(i, dummy.matrix);
+
+          cInsts.forEach((ci, k) => {{
+            dummy.position.set(c.x + (k === 1 ? 0.55 * sc : 0), yCrownOffsets[k] * sc, c.z + (k === 1 ? 0.35 * sc : 0));
+            dummy.scale.set(isTall ? sc * 0.95 : sc * (k === 0 ? 1.05 : 0.95), isTall ? sc * 1.18 : (crownGeos.length === 1 && !isTall ? sc * 0.72 : sc), sc);
+            dummy.updateMatrix();
+            ci.setMatrixAt(i, dummy.matrix);
+          }});
+        }});
+        tInst.instanceMatrix.needsUpdate = true;
+        outdoorGroup.add(tInst);
+        cInsts.forEach(ci => {{
+          ci.instanceMatrix.needsUpdate = true;
+          outdoorGroup.add(ci);
+        }});
       }}
 
-      const usedTreeCount = Math.min(treeCount, treeCoords.length);
-      for (let i = 0; i < treeCount; i++) {{
-        if (i < usedTreeCount && isClearForLandscaping(treeCoords[i].x, treeCoords[i].z, 2.8)) {{
-          const c = treeCoords[i];
-          const scale = 0.85 + ((i * 37) % 10) * 0.035;
-          dummy.position.set(c.x, 1.75 * scale, c.z);
-          dummy.scale.set(scale, scale, scale);
-          dummy.updateMatrix();
-          trunkInst.setMatrixAt(i, dummy.matrix);
-
-          dummy.position.y = 4.2 * scale;
-          dummy.updateMatrix();
-          folInst.setMatrixAt(i, dummy.matrix);
-        }} else {{
-          dummy.scale.set(0, 0, 0);
-          dummy.updateMatrix();
-          trunkInst.setMatrixAt(i, dummy.matrix);
-          folInst.setMatrixAt(i, dummy.matrix);
-        }}
-      }}
-      trunkInst.instanceMatrix.needsUpdate = true;
-      folInst.instanceMatrix.needsUpdate = true;
-      outdoorGroup.add(trunkInst, folInst);
+      spawnTreeArchetype(broadCandidates, [broadLowerGeo, broadUpperGeo], broadMat, [3.95, 5.15], 0.88, false);
+      spawnTreeArchetype(cypressCandidates, [cypressConeGeo], cypressMat, [4.6], 0.92, true);
+      spawnTreeArchetype(plazaCandidates, [plazaCrownGeo], plazaMat, [4.05], 0.86, false);
 
       // 5. Reconstruct FET 5-Floor Detailed Building
       function createOctagonalFloorSlab(radius, thickness) {{
@@ -2023,7 +2182,7 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           const len = Math.hypot(x2 - x1, z2 - z1);
           const ang = Math.atan2(x2 - x1, z2 - z1);
 
-          // Glass Curtain Wall (restrained opacity, no depth occlusion of interior route)
+          // Glass Curtain Wall (blue-tinted clearcoat glass — crisp reflections without hiding interior routes)
           const cWall = new THREE.Mesh(new THREE.BoxGeometry(0.28, wallH, len), glassCurtainMat);
           cWall.position.set(midX, floorElevations[fl] + wallH / 2, midZ);
           cWall.rotation.y = ang;
@@ -2031,11 +2190,17 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
           fetFloorGroups[fl].add(cWall);
           exteriorCurtainWalls.push(cWall);
 
-          // Thin Horizontal Spandrel Sill Beam
-          const spandrel = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, len), parapetMat);
+          // Modern White Spandrel & Charcoal Aluminum Glazing Trim
+          const spandrel = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.42, len), fl === 4 ? parapetMat : upperSlabMat);
           spandrel.position.set(midX, floorElevations[fl] + 0.35, midZ);
           spandrel.rotation.y = ang;
           fetFloorGroups[fl].add(spandrel);
+
+          // Architectural Muted Steel-Blue Louver Trim Strip between Floors
+          const louverBand = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.14, len), academicBlueMat);
+          louverBand.position.set(midX, floorElevations[fl] + wallH - 0.12, midZ);
+          louverBand.rotation.y = ang;
+          fetFloorGroups[fl].add(louverBand);
 
           // Structural Corner Mullion Column (leave Ground Floor South Portico center bay clear at s === 2)
           if (!(fl === 0 && s === 2)) {{
@@ -2076,19 +2241,21 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
 
         // Ground Floor Entrance Portico & West ADA Ramp (aligned cleanly to OUT_FET_WEST_RAMP & entrance foyer)
         if (fl === 0) {{
-          // Grand Entrance Portico Canopy & Entrance Plinth Steps
-          const portico = new THREE.Mesh(new THREE.BoxGeometry(18, 1.0, 11), concreteMat);
+          // Grand Entrance Portico Canopy & Entrance Plinth Steps (Modern White & Slate Trim)
+          const portico = new THREE.Mesh(new THREE.BoxGeometry(18, 1.0, 11), academicWhiteMat);
           portico.position.set(0, 5.5, 38.5);
-          fetFloorGroups[0].add(portico);
+          const porticoFascia = new THREE.Mesh(new THREE.BoxGeometry(18.3, 0.34, 11.3), parapetMat);
+          porticoFascia.position.set(0, 6.08, 38.5);
+          fetFloorGroups[0].add(portico, porticoFascia);
 
           for (let ps = 0; ps < 3; ps++) {{
-            const stepPlinth = new THREE.Mesh(new THREE.BoxGeometry(16 + ps * 1.4, 0.22, 4.5 + ps * 0.9), concreteMat);
+            const stepPlinth = new THREE.Mesh(new THREE.BoxGeometry(16 + ps * 1.4, 0.22, 4.5 + ps * 0.9), adminGreyMat);
             stepPlinth.position.set(0, 0.11 + (2 - ps) * 0.22, 42.5 + ps * 0.6);
             fetFloorGroups[0].add(stepPlinth);
           }}
 
           [-7.2, 7.2].forEach(cx => {{
-            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.65, 5.5, 16), concreteMat);
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.65, 5.5, 16), academicWhiteMat);
             col.position.set(cx, 2.75, 42.5);
             fetFloorGroups[0].add(col);
           }});
@@ -2109,16 +2276,16 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
             fetFloorGroups[0].add(rail);
           }});
 
-          // Central Courtyard Concentric Amphitheater Steps
+          // Central Courtyard Concentric Amphitheater Steps (Warm Sandstone Grey)
           for (let step = 1; step <= 6; step++) {{
             const stepGeo = new THREE.CylinderGeometry(step * 2.8, step * 2.8, 0.4, 32, 1, false, 0, Math.PI);
-            const stepMat = new THREE.MeshStandardMaterial({{ color: 0x1B4332, roughness: 0.7 }});
+            const stepMat = new THREE.MeshStandardMaterial({{ color: 0x7A8682, roughness: 0.72 }});
             const stepMesh = new THREE.Mesh(stepGeo, stepMat);
             stepMesh.position.set(0, 0.2 + (6 - step) * 0.32, 0);
             stepMesh.rotation.y = Math.PI / 2;
             fetFloorGroups[0].add(stepMesh);
           }}
-          const stage = new THREE.Mesh(new THREE.BoxGeometry(10, 0.6, 7), concreteMat);
+          const stage = new THREE.Mesh(new THREE.BoxGeometry(10, 0.6, 7), woodMat);
           stage.position.set(0, 0.4, -4);
           fetFloorGroups[0].add(stage);
         }}
@@ -2680,10 +2847,11 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         const width = edge.is_outdoor ? 2.5 : 1.4;
 
         const pathGeo = new THREE.PlaneGeometry(width, dist);
+        const isStoneWalk = edge.source_floor === -1 && !edge.is_blocked;
         const pathMat = new THREE.MeshStandardMaterial({{
-          color: new THREE.Color(edge.color),
-          roughness: 0.6,
-          metalness: 0.2,
+          color: new THREE.Color(isStoneWalk ? '#9AA5A0' : edge.color),
+          roughness: isStoneWalk ? 0.82 : 0.6,
+          metalness: isStoneWalk ? 0.05 : 0.2,
           side: THREE.DoubleSide
         }});
         const pathMesh = new THREE.Mesh(pathGeo, pathMat);
@@ -2693,6 +2861,24 @@ def render_jain_digital_twin_html(payload: Dict[str, Any], height: int = 760) ->
         const angle = Math.atan2(p2.x - p1.x, p2.z - p1.z);
         pathMesh.rotation.z = -angle;
         pathMesh.receiveShadow = true;
+
+        // Clean accessibility border trim on outdoor stone footpaths (keeps route ribbons clear above ground)
+        if (isStoneWalk) {{
+          const edgeStripGeo = new THREE.PlaneGeometry(width + 0.34, dist);
+          const edgeStripMat = new THREE.MeshStandardMaterial({{
+            color: new THREE.Color(edge.color),
+            roughness: 0.7,
+            metalness: 0.1,
+            transparent: true,
+            opacity: 0.72,
+            side: THREE.DoubleSide
+          }});
+          const edgeStripMesh = new THREE.Mesh(edgeStripGeo, edgeStripMat);
+          edgeStripMesh.position.set((p1.x + p2.x) / 2, yLevel - 0.008, (p1.z + p2.z) / 2);
+          edgeStripMesh.rotation.x = -Math.PI / 2;
+          edgeStripMesh.rotation.z = -angle;
+          outdoorGroup.add(edgeStripMesh);
+        }}
 
         if (edge.source_floor === -1) {{
           outdoorGroup.add(pathMesh);

@@ -661,7 +661,7 @@ def create_indoor_map_figure(
                     )
                 )
 
-        # Campus roadways & highways
+        # Campus roadways & highways (main arterials vs secondary campus loops)
         if show_roads_layer:
             for idx_r, rd in enumerate(roads_data):
                 pts = rd.get("points", [])
@@ -670,13 +670,28 @@ def create_indoor_map_figure(
                 rxs = [p[0] for p in pts]
                 rys = [p[1] for p in pts]
                 rtype = rd.get("road_type", "campus_road")
+                is_main_road = rtype in ("highway", "arterial", "campus_avenue")
                 rw = 13 if rtype == "highway" else (9 if rtype in ("arterial", "campus_avenue") else 7)
+                road_fill = "rgba(51, 65, 85, 0.62)" if is_main_road else "rgba(100, 116, 139, 0.36)"
+                line_dash_color = "rgba(226, 232, 240, 0.68)" if is_main_road else "rgba(203, 213, 225, 0.42)"
+                if is_main_road:
+                    fig.add_trace(
+                        go.Scatter(
+                            x=rxs,
+                            y=rys,
+                            mode="lines",
+                            line=dict(color="rgba(148, 163, 184, 0.28)", width=rw + 4),
+                            hoverinfo="skip",
+                            showlegend=False,
+                            legendgroup="campus_roads",
+                        )
+                    )
                 fig.add_trace(
                     go.Scatter(
                         x=rxs,
                         y=rys,
                         mode="lines",
-                        line=dict(color="rgba(100, 116, 139, 0.42)", width=rw),
+                        line=dict(color=road_fill, width=rw),
                         name="Campus Roadways" if idx_r == 0 else None,
                         hoverinfo="text",
                         hovertext=f"<b>🛣️ {rd.get('name', 'Campus Road')}</b><br>Width: ~{rd.get('width_m', 5)}m · {rd.get('verification_status', 'IMAGE_DERIVED')}",
@@ -689,20 +704,112 @@ def create_indoor_map_figure(
                         x=rxs,
                         y=rys,
                         mode="lines",
-                        line=dict(color="rgba(226, 232, 240, 0.48)", width=1.4, dash="dash"),
+                        line=dict(color=line_dash_color, width=1.5 if is_main_road else 1.1, dash="dash"),
                         hoverinfo="skip",
                         showlegend=False,
                         legendgroup="campus_roads",
                     )
                 )
 
-        # Building footprints & interactive hover polygons
+        # Landscaped garden & parkland canopy clusters (2D sync with 3D trees, strictly off pathways & roads)
+        if show_gardens_layer and (locals().get("zones_data")):
+            import math as _math
+            _out_nodes_2d = [
+                (nd.get("coordinates") or (nd.get("x", 0.0), nd.get("y", 0.0)))
+                for _, nd in campus_map.graph.nodes(data=True)
+                if nd.get("floor") == -1
+            ]
+            _out_edges_2d = [
+                (
+                    campus_map.graph.nodes[u].get("coordinates") or (campus_map.graph.nodes[u].get("x", 0.0), campus_map.graph.nodes[u].get("y", 0.0)),
+                    campus_map.graph.nodes[v].get("coordinates") or (campus_map.graph.nodes[v].get("x", 0.0), campus_map.graph.nodes[v].get("y", 0.0)),
+                )
+                for u, v in campus_map.graph.edges()
+                if campus_map.graph.nodes[u].get("floor") == -1 and campus_map.graph.nodes[v].get("floor") == -1
+            ]
+
+            def _seg_dist_2d(px: float, py: float, p1: Any, p2: Any) -> float:
+                dx = float(p2[0]) - float(p1[0])
+                dy = float(p2[1]) - float(p1[1])
+                l2 = dx * dx + dy * dy
+                t = max(0.0, min(1.0, ((px - float(p1[0])) * dx + (py - float(p1[1])) * dy) / l2)) if l2 > 1e-6 else 0.0
+                return _math.hypot(px - (float(p1[0]) + t * dx), py - (float(p1[1]) + t * dy))
+
+            def _in_poly_2d(px: float, py: float, poly: List[List[float]]) -> bool:
+                inside = False
+                n = len(poly)
+                for i in range(n):
+                    j = (i - 1) % n
+                    xi, yi = float(poly[i][0]), float(poly[i][1])
+                    xj, yj = float(poly[j][0]), float(poly[j][1])
+                    if ((yi > py) != (yj > py)) and (px < (xj - xi) * (py - yi) / ((yj - yi) or 1e-9) + xi):
+                        inside = not inside
+                return inside
+
+            _canopy_x: List[float] = []
+            _canopy_y: List[float] = []
+            for _zn in (locals().get("zones_data") or []):
+                if str(_zn.get("layer", "")).lower() != "gardens_open_spaces":
+                    continue
+                _zpoly = _zn.get("polygon", [])
+                if len(_zpoly) < 3:
+                    continue
+                _zxs = [float(p[0]) for p in _zpoly]
+                _zys = [float(p[1]) for p in _zpoly]
+                _gx = min(_zxs) + 5.0
+                while _gx <= max(_zxs) - 4.0:
+                    _gy = min(_zys) + 5.0
+                    while _gy <= max(_zys) - 4.0:
+                        if _in_poly_2d(_gx, _gy, _zpoly):
+                            _clear = not any(_math.hypot(_gx - nx, _gy - ny) < 8.5 for nx, ny in _out_nodes_2d)
+                            if _clear:
+                                _clear = not any(_seg_dist_2d(_gx, _gy, e1, e2) < 8.5 for e1, e2 in _out_edges_2d)
+                            if _clear:
+                                for _rd in (locals().get("roads_data") or []):
+                                    _rpts = _rd.get("points", [])
+                                    _rhw = float(_rd.get("width_m", 5.0)) * 0.6 + 6.5
+                                    for _ri in range(len(_rpts) - 1):
+                                        if _seg_dist_2d(_gx, _gy, _rpts[_ri], _rpts[_ri + 1]) < _rhw:
+                                            _clear = False
+                                            break
+                                    if not _clear:
+                                        break
+                            if _clear:
+                                for _wf in (locals().get("water_features") or []):
+                                    _wp = _wf.get("polygon", [])
+                                    if _wp and _in_poly_2d(_gx, _gy, _wp):
+                                        _clear = False
+                                        break
+                            if _clear:
+                                _canopy_x.append(round(_gx, 1))
+                                _canopy_y.append(round(_gy, 1))
+                        _gy += 14.0
+                    _gx += 14.0
+            if _canopy_x:
+                fig.add_trace(
+                    go.Scatter(
+                        x=_canopy_x,
+                        y=_canopy_y,
+                        mode="markers",
+                        marker=dict(
+                            size=11,
+                            color="rgba(34, 197, 94, 0.24)",
+                            line=dict(color="rgba(22, 163, 74, 0.48)", width=1.1),
+                        ),
+                        name="Parkland Tree Canopies",
+                        hoverinfo="skip",
+                        showlegend=True,
+                        legendgroup="campus_gardens",
+                    )
+                )
+
+        # Building footprints & interactive hover polygons (coordinated with 3D facade palette)
         _bld_layer_colors = {
-            "academic_buildings": ("rgba(56, 189, 248, 0.18)", "#38BDF8"),
-            "hostels": ("rgba(245, 158, 11, 0.18)", "#F59E0B"),
-            "food_dining": ("rgba(251, 146, 60, 0.22)", "#FB923C"),
-            "sports_recreation": ("rgba(234, 179, 8, 0.16)", "#EAB308"),
-            "accessibility_infrastructure": ("rgba(100, 116, 139, 0.20)", "#94A3B8"),
+            "academic_buildings": ("rgba(125, 211, 252, 0.20)", "#7DD3FC"),
+            "hostels": ("rgba(217, 160, 102, 0.22)", "#D9A066"),
+            "food_dining": ("rgba(134, 239, 172, 0.20)", "#86EFAC"),
+            "sports_recreation": ("rgba(96, 165, 250, 0.18)", "#60A5FA"),
+            "accessibility_infrastructure": ("rgba(148, 163, 184, 0.22)", "#CBD5E1"),
         }
         for bld in blds:
             blayer = str(bld.get("layer", "academic_buildings")).lower()
